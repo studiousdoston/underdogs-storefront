@@ -17,10 +17,47 @@
   margin-bottom: 6px;
 }
 
-.actions {
+.lineMath {
+  color: #888;
+  font-variant-numeric: tabular-nums;
+}
+
+.lineTotal {
+  color: #333;
+  font-weight: 600;
+}
+
+.footer {
   display: flex;
   justify-content: space-between;
-  margin-top: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eee;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #333;
+  flex-wrap: wrap;
+}
+
+.discount {
+  color: #c0392b;
+}
+
+.grandTotal {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
 }
 
 .cancel,

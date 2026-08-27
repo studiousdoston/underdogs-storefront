@@ -62,6 +62,8 @@ export default function Orders() {
                   price: i.itemPriceAtPurchase,
                   quantity: i.itemQuantity,
                 }))}
+                productTotal={order.orderTotal}
+                delivery={order.orderDelivery}
                 onCancel={(id) => dispatch(deleteOrder(id))}
                 onPay={(id) => dispatch(payOrder(id))}
               />
