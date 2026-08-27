@@ -32,7 +32,7 @@ class ProductService {
     }
   }
 
-  //! ------- getClothes -------
+  //! ------- getAccessories -------
   public async getAccessories(
     params: GetAccessoriesParams,
   ): Promise<GetAccessoriesResponse> {
@@ -45,7 +45,10 @@ class ProductService {
       throw err;
     }
   }
+
   
+
+
   //! ------- searchProducts -------
   public async searchProducts(query: string, limit = 6): Promise<Product[]> {
     try {
@@ -84,6 +87,18 @@ class ProductService {
       return result.data.data;
     } catch (err) {
       console.log("ERROR, getRelatedProducts:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getProductsByCollab -------
+  public async getProductsByCollab(collabSlug: string): Promise<Product[]> {
+    try {
+      const url = `${this.path}/product/collections/${collabSlug}`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getProductsByCollab:", err);
       throw err;
     }
   }

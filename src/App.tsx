@@ -16,6 +16,7 @@ import { CartDrawer } from "./components/Modals/CartDrawer";
 import { useAppDispatch } from "./hooks";
 import { useEffect } from "react";
 import { fetchMe } from "./features/auth/memberSlice";
+import CollabDetail from "./pages/CollabDetail";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -23,7 +24,7 @@ function App() {
   useEffect(() => {
     dispatch(fetchMe());
   }, [dispatch]);
-  
+
   return (
     <AuthModalProvider>
       <SearchModalProvider>
@@ -37,11 +38,12 @@ function App() {
                 <Route path="/accessories" element={<Accessories />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/orders" element={<Orders />} />
+                <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
               </Routes>
             </div>
             <AuthModal />
             <SearchModal />
-            <CartDrawer />    
+            <CartDrawer />
           </BrowserRouter>
         </CartModalProvider>
       </SearchModalProvider>

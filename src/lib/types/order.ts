@@ -19,8 +19,8 @@ export interface Order {
   orderTotal: number;
   orderDelivery: number;
   orderLocation?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface OrderInquiry {

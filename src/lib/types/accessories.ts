@@ -15,8 +15,8 @@ export interface Accessory {
   accessoryDescription: string;
   accessoryImages: string[];
   accessorySoldNum: number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AccessoryVariant {

@@ -7,16 +7,17 @@ import { ProductSection } from "../../components/ProductSection";
 import { BrandVideo } from "./BrandVideo";
 import { normalizeProduct } from "@/lib/utils/normalizeProducts";
 import { ProductCardSkeleton } from "@/components/Loader";
-import { normalizeCollab } from "@/lib/utils/normalizwCollab";
 import styles from "./Home.module.css";
+import { CollabCard } from "@/components/CollabCard";
+import type { Collab } from "@/lib/types/collab";
 
 const API_URL = "http://localhost:3030/product";
 
 export default function Home() {
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [newDrops, setNewDrops] = useState<Product[]>([]);
-  const [collabs, setCollabs] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [collabs, setCollabs] = useState<Collab[]>([]);
 
   useEffect(() => {
     async function fetchHomeData() {
@@ -39,7 +40,7 @@ export default function Home() {
           setNewDrops(newDropsJson.data.map(normalizeProduct));
         }
         if (Array.isArray(collabsJson.data)) {
-          setCollabs(collabsJson.data.map(normalizeCollab));
+          setCollabs(collabsJson.data);
         }
       } catch (err) {
         console.error("Failed to fetch home page data:", err);
@@ -104,7 +105,16 @@ export default function Home() {
           ))
         ) : collabs.length > 0 ? (
           collabs.map((collab) => (
-            <ProductCard key={`collab-${collab.id}`} {...collab} />
+            <Link
+              key={`collab-${collab._id}`}
+              to={`/collabs/${collab.collabSlug}`}
+              className={styles.productLink}
+            >
+              <CollabCard
+                name={collab.collabName}
+                imageUrl={collab.collabImage}
+              />
+            </Link>
           ))
         ) : (
           <p>No collabs found.</p>

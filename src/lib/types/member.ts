@@ -12,8 +12,8 @@ export interface Member {
   memberDescription?: string;
   memberImage?: string;
   memberPoints: number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 export interface MemberInput {
   memberType?: MemberType;
