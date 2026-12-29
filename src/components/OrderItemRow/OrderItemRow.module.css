@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+/* Same look as the cart item photos, a bit smaller */
+.image {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* Takes the free space; min-width 0 lets long names wrap on phones */
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Price per item above the line total, right aligned */
+.prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}

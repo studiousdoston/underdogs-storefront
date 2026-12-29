@@ -11,6 +11,7 @@ export type OrderItemDto = {
   itemOriginalPrice?: number; // missing on old orders
   itemDiscount?: number; // missing on old orders
   itemQuantity: number;
+  itemImage?: string; // first product image path; missing if it had none
 };
 
 export type OrderDto = {
@@ -46,10 +47,17 @@ class OrderService {
   }
 
   //! ------- payOrder -------
-  public async payOrder(orderId: string): Promise<OrderDto> {
+  public async payOrder(
+    orderId: string,
+    addressId: string,
+  ): Promise<OrderDto> {
     try {
       const url = `${this.path}/member/${orderId}/pay`;
-      const result = await axios.patch(url, {}, { withCredentials: true });
+      const result = await axios.patch(
+        url,
+        { addressId },
+        { withCredentials: true },
+      );
       return result.data.data;
     } catch (err) {
       console.log("ERROR, payOrder:", err);

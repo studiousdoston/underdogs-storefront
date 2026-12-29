@@ -1,5 +1,11 @@
 import type { OrderItemDto } from "@/services/OrderService";
 import { roundPrice } from "@/lib/utils/price";
+import { resolveImageUrl } from "@/lib/types/product";
+
+// Full image URL, or the product placeholder when the item has no image
+export function getOrderItemImageUrl(item: OrderItemDto): string {
+  return resolveImageUrl(item.itemImage);
+}
 
 // Old order items have no itemOriginalPrice, so they count as no discount
 export function getOrderItemOriginalPrice(item: OrderItemDto): number {

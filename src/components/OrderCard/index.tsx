@@ -1,12 +1,13 @@
 import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
+import { Link } from "react-router-dom";
 import styles from "./OrderCard.module.css";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
 import { OrderStatus } from "@/lib/enums/order.enum";
 import type { OrderItemDto } from "@/services/OrderService";
 import { getOrderOriginalTotal } from "@/lib/utils/orderTotals";
 import { PriceSummary } from "../PriceSummary";
-import { OrderItemRow } from "./OrderItemRow";
+import { OrderItemRow } from "../OrderItemRow";
 
 type OrderCardProps = {
   orderId: string;
@@ -15,7 +16,6 @@ type OrderCardProps = {
   delivery: number; // saved by the backend: shipping fee
   status: "IN_CART" | "PAID" | "DELIVERED" | "CANCELLED";
   onCancel: (orderId: string) => void;
-  onPay: (orderId: string) => void;
 };
 
 export function OrderCard({
@@ -25,7 +25,6 @@ export function OrderCard({
   delivery,
   status,
   onCancel,
-  onPay,
 }: OrderCardProps) {
   async function handleCancelClick() {
     const confirmed = await sweetConfirmDialog(
@@ -66,13 +65,15 @@ export function OrderCard({
             >
               Cancel
             </Button>
+            {/* Paying needs a delivery address, which is chosen on Checkout */}
             <Button
+              component={Link}
+              to="/checkout"
               variant="solid"
               color="primary"
-              className={styles.pay}
-              onClick={() => onPay(orderId)}
+              className={styles.checkout}
             >
-              Pay
+              Continue to checkout
             </Button>
           </div>
         )}

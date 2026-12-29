@@ -1,17 +1,13 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { StoreHeader } from "../../components/StoreHeader";
 import { PageIntro } from "../../components/PageIntro";
 import { OrderTabs } from "../../components/OrderTabs";
 import { OrderCard } from "../../components/OrderCard";
-import { OrderSidebar } from "../../components/OrderSidebar";
 import { Footer } from "../../components/Footer";
 import styles from "./Orders.module.css";
 import { useAppDispatch, useAppSelector } from "../../hooks";
-import {
-  fetchMyOrders,
-  payOrder,
-  deleteOrder,
-} from "../../features/order/orderSlice";
+import { fetchMyOrders, deleteOrder } from "../../features/order/orderSlice";
 import { Typography } from "@mui/joy";
 
 const TAB_TO_STATUS: Record<string, "IN_CART" | "PAID" | "DELIVERED"> = {
@@ -23,7 +19,13 @@ const TAB_TO_STATUS: Record<string, "IN_CART" | "PAID" | "DELIVERED"> = {
 export default function Orders() {
   const dispatch = useAppDispatch();
   const { orders, status } = useAppSelector((state) => state.order);
-  const [activeTab, setActiveTab] = useState("In the cart");
+  // Checkout sends { tab: "On the process" } after paying
+  const requestedTab = (useLocation().state as { tab?: string } | null)?.tab;
+  const [activeTab, setActiveTab] = useState(
+    requestedTab && requestedTab in TAB_TO_STATUS
+      ? requestedTab
+      : "In the cart",
+  );
 
   useEffect(() => {
     dispatch(fetchMyOrders());
@@ -45,7 +47,7 @@ export default function Orders() {
 
       <div className={styles.content}>
         <div className={styles.main}>
-          <OrderTabs onChange={setActiveTab} />
+          <OrderTabs activeTab={activeTab} onChange={setActiveTab} />
 
           {status === "loading" ? (
             <Typography level="body-sm">Loading orders...</Typography>
@@ -61,13 +63,10 @@ export default function Orders() {
                 orderTotal={order.orderTotal}
                 delivery={order.orderDelivery}
                 onCancel={(id) => dispatch(deleteOrder(id))}
-                onPay={(id) => dispatch(payOrder(id))}
               />
             ))
           )}
         </div>
-
-        <OrderSidebar />
       </div>
 
       <Footer />

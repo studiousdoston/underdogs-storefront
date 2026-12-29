@@ -110,7 +110,7 @@ export function DeliveryAddress() {
 
   return (
     <section className={styles.box}>
-      <Typography level="title-lg" className={styles.heading}>
+      <Typography level="title-lg" sx={{ mb: 2 }}>
         Delivery address
       </Typography>
       {renderContent()}

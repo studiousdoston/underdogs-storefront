@@ -46,7 +46,7 @@ export function CartDrawer() {
     const result = await dispatch(checkout());
     if (checkout.fulfilled.match(result)) {
       closeCart();
-      navigate("/orders");
+      navigate("/checkout"); // choose an address and pay there
     }
   }
 

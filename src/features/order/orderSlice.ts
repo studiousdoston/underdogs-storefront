@@ -4,6 +4,8 @@ import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
+import { getApiErrorMessage } from "@/lib/utils/apiError";
+import { logout } from "@/features/auth/memberSlice";
 
 const orderService = new OrderService();
 
@@ -13,17 +15,23 @@ export const fetchMyOrders = createAsyncThunk("order/fetchMine", async () => {
   return result.data;
 });
 
-//* PAY
-export const payOrder = createAsyncThunk(
+//* PAY (addressId: the delivery address chosen on the Checkout page)
+export const payOrder = createAsyncThunk<
+  OrderDto,
+  { orderId: string; addressId: string },
+  { rejectValue: string }
+>(
   "order/pay",
-  async (orderId: string, { rejectWithValue }) => {
+  async ({ orderId, addressId }, { dispatch, rejectWithValue }) => {
     try {
-      const result = await orderService.payOrder(orderId);
+      const result = await orderService.payOrder(orderId, addressId);
       await sweetTopSmallSuccessAlert("Order paid!");
       return result;
     } catch (err) {
       await sweetErrorHandling(err);
-      return rejectWithValue(err);
+      // e.g. "Prices have changed": reload so new totals show without a refresh
+      dispatch(fetchMyOrders());
+      return rejectWithValue(getApiErrorMessage(err));
     }
   },
 );
@@ -76,7 +84,9 @@ const orderSlice = createSlice({
       })
       .addCase(deleteOrder.fulfilled, (state, action) => {
         state.orders = state.orders.filter((o) => o._id !== action.payload);
-      });
+      })
+      // The next customer must not see these orders
+      .addCase(logout.fulfilled, () => initialState);
   },
 });
 

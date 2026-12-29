@@ -2,6 +2,7 @@ import Typography from "@mui/joy/Typography";
 import type { OrderItemDto } from "@/services/OrderService";
 import {
   getOrderItemDiscount,
+  getOrderItemImageUrl,
   getOrderItemLineTotal,
   getOrderItemOriginalPrice,
 } from "@/lib/utils/orderTotals";
@@ -11,13 +12,21 @@ import styles from "./OrderItemRow.module.css";
 
 type OrderItemRowProps = {
   item: OrderItemDto;
+  showImage?: boolean; // the Checkout page shows photos; the Orders page does not
 };
 
 //* Name, size and quantity on the left; price per item and line total on the right
-export function OrderItemRow({ item }: OrderItemRowProps) {
+export function OrderItemRow({ item, showImage = false }: OrderItemRowProps) {
   return (
     <div className={styles.row}>
-      <div>
+      {showImage && (
+        <img
+          src={getOrderItemImageUrl(item)}
+          alt={item.itemName}
+          className={styles.image}
+        />
+      )}
+      <div className={styles.info}>
         <Typography level="body-sm">{item.itemName}</Typography>
         <Typography level="body-xs">
           Size {item.itemSize} · Qty {item.itemQuantity}

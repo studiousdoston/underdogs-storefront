@@ -31,7 +31,11 @@
   gap: 12px;
 }
 
-.cancel,
-.pay {
+.cancel {
   width: 140px;
+}
+
+/* Grows for the longer "Continue to checkout" text */
+.checkout {
+  min-width: 140px;
 }

@@ -2,7 +2,7 @@ import Typography from "@mui/joy/Typography";
 import { StoreHeader } from "@/components/StoreHeader";
 import { Footer } from "@/components/Footer";
 import { useAppSelector } from "@/hooks";
-import { DeliveryAddress } from "./DeliveryAddress";
+import { CheckoutContent } from "./CheckoutContent";
 import { LoginPrompt } from "./LoginPrompt";
 import styles from "./Checkout.module.css";
 
@@ -16,12 +16,13 @@ export default function Checkout() {
       <StoreHeader />
 
       <div className={styles.page}>
-        <Typography level="h2" className={styles.title}>
+        {/* Spacing via sx: Joy's Typography margin beats CSS modules */}
+        <Typography level="h2" className={styles.title} sx={{ mb: 5 }}>
           Checkout
         </Typography>
 
         {user ? (
-          <DeliveryAddress />
+          <CheckoutContent />
         ) : checkingLogin ? (
           <Typography level="body-md">Loading...</Typography>
         ) : (
