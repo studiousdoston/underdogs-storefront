@@ -4,6 +4,7 @@ export type Cloth = {
   _id: string;
   clothName: string;
   clothPrice: number;
+  clothDiscount?: number; // percent off, e.g. 20 = -20%
   clothCategory: ClothCategory;
   clothDescription: string;
   clothVariants: ClothVariant[];

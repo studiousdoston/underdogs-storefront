@@ -9,9 +9,30 @@
   font-size: 14px;
 }
 
+/* Center the price (and the old + final price when discounted) under the name */
+.price {
+  text-align: center;
+}
+
 .rating {
   text-align: center;
   margin-top: 4px;
   color: #f5a623;
 }
 
+/* Wraps the image so the discount badge can sit on top of it */
+.media {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: #d32f2f;
+  color: #fff;
+  font-size: 14px;
+}

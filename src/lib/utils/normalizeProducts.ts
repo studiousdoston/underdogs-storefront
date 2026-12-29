@@ -18,6 +18,7 @@ export function normalizeProduct(rawItem: any): Product {
     id: rawItem._id,
     name: isCloth ? rawItem.clothName : rawItem.accessoryName,
     price: isCloth ? rawItem.clothPrice : rawItem.accessoryPrice,
+    discount: (isCloth ? rawItem.clothDiscount : rawItem.accessoryDiscount) ?? 0,
     soldCount: isCloth ? rawItem.clothSoldNum : rawItem.accessorySoldNum,
     imageUrl,
     rating: 5,

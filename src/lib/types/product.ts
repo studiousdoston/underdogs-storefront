@@ -16,6 +16,27 @@ export function getProductPrice(product: Product): number {
   return isCloth(product) ? product.clothPrice : product.accessoryPrice;
 }
 
+//* DISCOUNT
+export function getProductDiscount(product: Product): number {
+  return (
+    (isCloth(product) ? product.clothDiscount : product.accessoryDiscount) ?? 0
+  );
+}
+
+// Same 2-decimal rounding as the backend's src/libs/utils/price.ts
+export function getDiscountedPrice(price: number, discount: number): number {
+  return (
+    Math.round(((price * (100 - discount)) / 100 + Number.EPSILON) * 100) / 100
+  );
+}
+
+export function getProductFinalPrice(product: Product): number {
+  return getDiscountedPrice(
+    getProductPrice(product),
+    getProductDiscount(product),
+  );
+}
+
 export function getProductDescription(product: Product): string {
   return isCloth(product)
     ? product.clothDescription

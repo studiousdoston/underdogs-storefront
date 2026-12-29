@@ -1,0 +1,11 @@
+/* Original price, crossed out */
+.original {
+  color: #999;
+  margin-right: 8px;
+}
+
+/* Price after discount */
+.final {
+  color: #d32f2f;
+  font-weight: 700;
+}

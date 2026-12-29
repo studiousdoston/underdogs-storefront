@@ -8,6 +8,7 @@ import { SizeSelector } from "../../components/SizeSelector";
 import { ProductSection } from "../../components/ProductSection";
 import { ProductCard } from "../../components/ProductCard";
 import { Footer } from "../../components/Footer";
+import { Price } from "@/components/Price";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
   fetchProductById,
@@ -17,6 +18,8 @@ import {
 import {
   getProductName,
   getProductPrice,
+  getProductDiscount,
+  getProductFinalPrice,
   getProductDescription,
   getProductImages,
   getProductVariants,
@@ -51,7 +54,7 @@ export default function ProductDetail() {
         itemSize: selectedSize as ItemSize,
         itemQuantity: 1,
         itemName: getProductName(product),
-        itemPrice: getProductPrice(product),
+        itemPrice: getProductFinalPrice(product), // discounted, matches backend total
         imageUrl: getProductImages(product)[0],
       }),
     );
@@ -120,9 +123,12 @@ export default function ProductDetail() {
           <Typography level="body-sm" className={styles.rating}>
             ★★★★★ ({getProductSoldNum(product)})
           </Typography>
-          <Typography level="title-lg" className={styles.price}>
-            ${getProductPrice(product).toFixed(2)}
-          </Typography>
+          <Price
+            price={getProductPrice(product)}
+            discount={getProductDiscount(product)}
+            level="title-lg"
+            className={styles.price}
+          />
 
           <SizeSelector
             sizes={variants}
@@ -151,6 +157,7 @@ export default function ProductDetail() {
               imageUrl={getProductImages(item)[0]}
               name={getProductName(item)}
               price={getProductPrice(item)}
+              discount={getProductDiscount(item)}
               soldCount={getProductSoldNum(item)}
             />
           </Link>

@@ -10,9 +10,11 @@ import ProductService from "../../../services/ProductService";
 import {
   getProductName,
   getProductPrice,
+  getProductDiscount,
   getProductImages,
   type Product,
 } from "../../../lib/types/product";
+import { Price } from "../../Price";
 import styles from "./SearchModal.module.css";
 
 const HEADER_HEIGHT = "48px";
@@ -119,9 +121,12 @@ export function SearchModal() {
                     <Typography level="body-sm">
                       {getProductName(item)}
                     </Typography>
-                    <Typography level="body-sm" fontWeight="lg">
-                      ${getProductPrice(item).toFixed(2)}
-                    </Typography>
+                    <Price
+                      price={getProductPrice(item)}
+                      discount={getProductDiscount(item)}
+                      level="body-sm"
+                      fontWeight="lg"
+                    />
                   </div>
                 </Link>
               ))

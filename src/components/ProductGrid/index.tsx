@@ -3,6 +3,7 @@ import type { Product } from "@/lib/types/product";
 import {
   getProductName,
   getProductPrice,
+  getProductDiscount,
   getProductImages,
   getProductSoldNum,
 } from "@/lib/types/product";
@@ -46,6 +47,7 @@ export function ProductGrid({ products, loading }: ProductGridProps) {
             imageUrl={getProductImages(item)[0]}
             name={getProductName(item)}
             price={getProductPrice(item)}
+            discount={getProductDiscount(item)}
             soldCount={getProductSoldNum(item)}
           />
         </Link>

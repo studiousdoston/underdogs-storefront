@@ -10,6 +10,7 @@ export interface Accessory {
   accessoryStatus: AccessoryStatus;
   accessoryName: string;
   accessoryPrice: number;
+  accessoryDiscount?: number; // percent off, e.g. 20 = -20%
   accessoryCategory: AccessoryCategory;
   accessoryVariants: AccessoryVariant[];
   accessoryDescription: string;
