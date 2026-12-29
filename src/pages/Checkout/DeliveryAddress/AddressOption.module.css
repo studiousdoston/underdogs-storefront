@@ -1,0 +1,13 @@
+.option {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+/* Lined up under the address text, past the radio circle */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  margin-left: 24px;
+}

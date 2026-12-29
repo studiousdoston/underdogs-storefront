@@ -1,0 +1,10 @@
+/* Same card look as the order cards */
+.box {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.heading {
+  margin-bottom: 16px;
+}

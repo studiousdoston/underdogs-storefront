@@ -1,0 +1,8 @@
+/* Address and button side by side; the button wraps below on phones */
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}

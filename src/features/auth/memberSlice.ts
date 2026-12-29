@@ -47,11 +47,17 @@ const memberSlice = createSlice({
       .addCase(signup.fulfilled, (state, action) => {
         state.user = action.payload;
       })
+      // status tracks the login check, so pages can wait for it
+      .addCase(fetchMe.pending, (state) => {
+        state.status = "loading";
+      })
       .addCase(fetchMe.fulfilled, (state, action) => {
         state.user = action.payload;
+        state.status = "succeeded";
       })
       .addCase(fetchMe.rejected, (state) => {
         state.user = null;
+        state.status = "failed";
       })
       .addCase(logout.fulfilled, (state) => {
         state.user = null;

@@ -16,3 +16,7 @@ export const theme = extendTheme({
     "title-lg": { letterSpacing: "0.03em" },
   },
 });
+
+// For text people must read closely (addresses, form fields); Bebas Neue is display-only
+export const READABLE_FONT =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
