@@ -27,7 +27,7 @@ import {
 import styles from "./ProductDetail.module.css";
 import { useCartModal } from "@/context/CartModalContext";
 import { ItemSize, ItemType } from "@/lib/enums/order.enum";
-import { addItem } from "@/features/cart/CartSlice";
+import { addItem } from "@/features/cart/cartSlice";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();

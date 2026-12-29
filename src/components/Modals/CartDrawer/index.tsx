@@ -14,14 +14,16 @@ import {
   decreaseQuantity,
   removeItem,
   checkout,
-} from "@/features/cart/CartSlice";
+} from "@/features/cart/cartSlice";
 
 export function CartDrawer() {
   const { isOpenCart, closeCart } = useCartModal();
   const { open: openAuthModal } = useAuthModal();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { items, checkoutStatus } = useAppSelector((state) => state.cart);
+  const { items, checkoutStatus, error } = useAppSelector(
+    (state) => state.cart,
+  );
   const { user } = useAppSelector((state) => state.member);
 
   const subtotal = items.reduce(
@@ -110,6 +112,17 @@ export function CartDrawer() {
             <Typography level="title-md">Subtotal</Typography>
             <Typography level="title-md">${subtotal.toFixed(2)}</Typography>
           </div>
+          {/* Checkout failure message from the backend, shown inside the cart */}
+          {error && (
+            <Typography
+              level="body-sm"
+              role="alert"
+              color="danger"
+              sx={{ mb: 1.5 }}
+            >
+              {error}
+            </Typography>
+          )}
           <Button
             size="lg"
             className={styles.checkout}

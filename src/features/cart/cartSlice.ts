@@ -3,6 +3,7 @@ import {
   createAsyncThunk,
   type PayloadAction,
 } from "@reduxjs/toolkit";
+import { isAxiosError } from "axios";
 import CartService from "../../services/CartService";
 import { ItemSize, ItemType } from "../../lib/enums/order.enum";
 import type { RootState } from "../../store"; // adjust path to your store types
@@ -39,19 +40,28 @@ function saveCartToStorage(items: CartLineItem[]) {
 }
 
 //* CHECKOUT
-export const checkout = createAsyncThunk(
-  "cart/checkout",
-  async (_, { getState }) => {
-    const state = getState() as RootState;
-    const items = state.cart.items.map((i) => ({
-      productId: i.productId,
-      itemType: i.itemType,
-      itemSize: i.itemSize,
-      itemQuantity: i.itemQuantity,
-    }));
+export const checkout = createAsyncThunk<
+  Awaited<ReturnType<CartService["createOrderBulk"]>>,
+  void,
+  { rejectValue: string }
+>("cart/checkout", async (_, { getState, rejectWithValue }) => {
+  const state = getState() as RootState;
+  const items = state.cart.items.map((i) => ({
+    productId: i.productId,
+    itemType: i.itemType,
+    itemSize: i.itemSize,
+    itemQuantity: i.itemQuantity,
+  }));
+  try {
     return await cartService.createOrderBulk(items);
-  },
-);
+  } catch (err) {
+    // Reject with the backend's message so the cart can show why checkout failed
+    if (isAxiosError(err) && err.response) {
+      return rejectWithValue(err.response.data?.message ?? "Checkout failed");
+    }
+    return rejectWithValue("Could not reach the store. Please try again.");
+  }
+});
 
 type CartState = {
   items: CartLineItem[];
@@ -82,6 +92,7 @@ const cartSlice = createSlice({
       } else {
         state.items.push(incoming);
       }
+      state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
 
@@ -95,6 +106,7 @@ const cartSlice = createSlice({
           i.itemSize === action.payload.itemSize,
       );
       if (item) item.itemQuantity += 1;
+      state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
 
@@ -108,6 +120,7 @@ const cartSlice = createSlice({
           i.itemSize === action.payload.itemSize,
       );
       if (item && item.itemQuantity > 1) item.itemQuantity -= 1;
+      state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
 
@@ -122,10 +135,12 @@ const cartSlice = createSlice({
             i.itemSize === action.payload.itemSize
           ),
       );
+      state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
     clearCart: (state) => {
       state.items = [];
+      state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage([]);
     },
   },
@@ -143,7 +158,8 @@ const cartSlice = createSlice({
       })
       .addCase(checkout.rejected, (state, action) => {
         state.checkoutStatus = "failed";
-        state.error = action.error.message ?? "Checkout failed";
+        // Backend message from rejectWithValue; fallback if the thunk threw instead
+        state.error = action.payload ?? action.error.message ?? "Checkout failed";
       });
   },
 });
