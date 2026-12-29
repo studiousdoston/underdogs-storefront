@@ -114,7 +114,10 @@ export function CartDrawer() {
         </div>
 
         <div className={styles.footer}>
-          <CartSummary items={items} shipping={shipping} />
+          {items.length > 0 && (
+            <CartSummary items={items} shipping={shipping} />
+          )}
+          
           {/* Checkout failure message from the backend, shown inside the cart */}
           {error && (
             <Typography
