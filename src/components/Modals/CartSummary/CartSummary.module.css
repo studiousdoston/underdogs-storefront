@@ -1,0 +1,7 @@
+/* Totals and free shipping message above the checkout error and button */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}

@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/lib/enums/order.enum";
+import type { ItemSize, OrderStatus } from "@/lib/enums/order.enum";
 import axios from "axios";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
@@ -6,15 +6,18 @@ const serverApi = import.meta.env.VITE_SERVER_API as string;
 export type OrderItemDto = {
   _id: string;
   itemName: string;
-  itemPriceAtPurchase: number;
+  itemSize: ItemSize;
+  itemPriceAtPurchase: number; // price paid per item, after discount
+  itemOriginalPrice?: number; // missing on old orders
+  itemDiscount?: number; // missing on old orders
   itemQuantity: number;
 };
 
 export type OrderDto = {
   _id: string;
   orderStatus: OrderStatus;
-  orderTotal: number;
-  orderDelivery: number;
+  orderTotal: number; // products after discounts, without shipping
+  orderDelivery: number; // shipping fee
   items: OrderItemDto[];
 };
 

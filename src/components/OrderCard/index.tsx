@@ -3,15 +3,16 @@ import Button from "@mui/joy/Button";
 import styles from "./OrderCard.module.css";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
 import { OrderStatus } from "@/lib/enums/order.enum";
-
-const DISCOUNT_THRESHOLD = 100;
-const DISCOUNT_RATE = 0.05;
+import type { OrderItemDto } from "@/services/OrderService";
+import { getOrderOriginalTotal } from "@/lib/utils/orderTotals";
+import { PriceSummary } from "../PriceSummary";
+import { OrderItemRow } from "./OrderItemRow";
 
 type OrderCardProps = {
   orderId: string;
-  items: { name: string; price: number; quantity: number }[];
-  productTotal: number;
-  delivery: number;
+  items: OrderItemDto[];
+  orderTotal: number; // saved by the backend: products after discounts
+  delivery: number; // saved by the backend: shipping fee
   status: "IN_CART" | "PAID" | "DELIVERED" | "CANCELLED";
   onCancel: (orderId: string) => void;
   onPay: (orderId: string) => void;
@@ -20,7 +21,7 @@ type OrderCardProps = {
 export function OrderCard({
   orderId,
   items,
-  productTotal,
+  orderTotal,
   delivery,
   status,
   onCancel,
@@ -35,10 +36,6 @@ export function OrderCard({
     if (confirmed) onCancel(orderId);
   }
 
-  const hasDiscount = productTotal > DISCOUNT_THRESHOLD;
-  const discountAmount = hasDiscount ? productTotal * DISCOUNT_RATE : 0;
-  const grandTotal = productTotal - discountAmount + delivery;
-
   return (
     <div className={styles.card}>
       <Typography level="title-sm" className={styles.label}>
@@ -46,29 +43,17 @@ export function OrderCard({
       </Typography>
 
       {items.map((item) => (
-        <div key={item.name} className={styles.row}>
-          <span className={styles.name}>{item.name}</span>
-          <span className={styles.lineMath}>
-            ${item.price.toFixed(2)} × {item.quantity} ={" "}
-            <span className={styles.lineTotal}>
-              ${(item.price * item.quantity).toFixed(2)}
-            </span>
-          </span>
-        </div>
+        <OrderItemRow key={item._id} item={item} />
       ))}
 
       <div className={styles.footer}>
+        {/* Saved backend totals, so the amount shown is the amount to pay */}
         <div className={styles.summary}>
-          <span>Product price ${productTotal.toFixed(2)}</span>
-          {hasDiscount && (
-            <span className={styles.discount}>
-              − Discount (5%) ${discountAmount.toFixed(2)}
-            </span>
-          )}
-          <span>+ Delivery ${delivery.toFixed(2)}</span>
-          <span className={styles.grandTotal}>
-            = Total ${grandTotal.toFixed(2)}
-          </span>
+          <PriceSummary
+            products={getOrderOriginalTotal(items)}
+            productsAfterDiscount={orderTotal}
+            shipping={delivery}
+          />
         </div>
 
         {status === OrderStatus.IN_CART && (

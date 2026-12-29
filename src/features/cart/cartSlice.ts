@@ -5,10 +5,22 @@ import {
 } from "@reduxjs/toolkit";
 import { isAxiosError } from "axios";
 import CartService from "../../services/CartService";
+import ProductService from "@/services/ProductService";
+import SettingService from "@/services/SettingService";
+import {
+  getProductDiscount,
+  getProductFinalPrice,
+  getProductName,
+  getProductPrice,
+  type Product,
+} from "@/lib/types/product";
+import type { ShippingSettings } from "@/lib/types/setting";
 import { ItemSize, ItemType } from "../../lib/enums/order.enum";
 import type { RootState } from "../../store"; // adjust path to your store types
 
 const cartService = new CartService();
+const productService = new ProductService();
+const settingService = new SettingService();
 const STORAGE_KEY = "underdogs_cart";
 
 export type CartLineItem = {
@@ -17,7 +29,9 @@ export type CartLineItem = {
   itemSize: ItemSize;
   itemQuantity: number;
   itemName: string;
-  itemPrice: number;
+  itemPrice: number; // final price after discount
+  itemOriginalPrice?: number; // missing on items saved before discounts existed
+  itemDiscount?: number;
   imageUrl: string;
 };
 
@@ -63,16 +77,63 @@ export const checkout = createAsyncThunk<
   }
 });
 
+//* REFRESH CART (current names, prices and discounts)
+export const refreshCart = createAsyncThunk(
+  "cart/refresh",
+  async (_, { getState }) => {
+    const ids = getUniqueProductIds((getState() as RootState).cart.items);
+    return await loadProducts(ids);
+  },
+  // Skip the requests when the cart is empty
+  {
+    condition: (_, { getState }) =>
+      (getState() as RootState).cart.items.length > 0,
+  },
+);
+
+function getUniqueProductIds(items: CartLineItem[]): string[] {
+  return [...new Set(items.map((i) => i.productId))];
+}
+
+// Products that failed to load are left out, so their items stay unchanged
+async function loadProducts(ids: string[]): Promise<Product[]> {
+  const results = await Promise.allSettled(
+    ids.map((id) => productService.getProductById(id)),
+  );
+  return results
+    .filter(
+      (r): r is PromiseFulfilledResult<Product> => r.status === "fulfilled",
+    )
+    .map((r) => r.value);
+}
+
+function applyCurrentPrices(item: CartLineItem, product: Product) {
+  item.itemName = getProductName(product);
+  item.itemPrice = getProductFinalPrice(product);
+  item.itemOriginalPrice = getProductPrice(product);
+  item.itemDiscount = getProductDiscount(product);
+}
+
+//* FETCH SHIPPING
+export const fetchShipping = createAsyncThunk(
+  "cart/fetchShipping",
+  async () => {
+    return await settingService.getShipping();
+  },
+);
+
 type CartState = {
   items: CartLineItem[];
   checkoutStatus: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
+  shipping: ShippingSettings | null; // null when not loaded or failed to load
 };
 
 const initialState: CartState = {
   items: loadCartFromStorage(),
   checkoutStatus: "idle",
   error: null,
+  shipping: null,
 };
 
 const cartSlice = createSlice({
@@ -160,6 +221,21 @@ const cartSlice = createSlice({
         state.checkoutStatus = "failed";
         // Backend message from rejectWithValue; fallback if the thunk threw instead
         state.error = action.payload ?? action.error.message ?? "Checkout failed";
+      })
+      // Updates the items in the cart now, so removed items never come back
+      .addCase(refreshCart.fulfilled, (state, action) => {
+        for (const item of state.items) {
+          const product = action.payload.find((p) => p._id === item.productId);
+          if (product) applyCurrentPrices(item, product);
+        }
+        saveCartToStorage(state.items);
+      })
+      .addCase(fetchShipping.fulfilled, (state, action) => {
+        state.shipping = action.payload;
+      })
+      // Hides the shipping lines; checkout does not depend on them
+      .addCase(fetchShipping.rejected, (state) => {
+        state.shipping = null;
       });
   },
 });

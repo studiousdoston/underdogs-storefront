@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import Drawer from "@mui/joy/Drawer";
 import Typography from "@mui/joy/Typography";
@@ -7,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { useCartModal } from "../../../context/CartModalContext";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import { CartItem } from "../CartItem";
+import { CartSummary } from "../CartSummary";
 import styles from "./CartDrawer.module.css";
 import { useAppDispatch, useAppSelector } from "../../../hooks";
 import {
@@ -14,6 +16,8 @@ import {
   decreaseQuantity,
   removeItem,
   checkout,
+  refreshCart,
+  fetchShipping,
 } from "@/features/cart/cartSlice";
 
 export function CartDrawer() {
@@ -21,16 +25,17 @@ export function CartDrawer() {
   const { open: openAuthModal } = useAuthModal();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { items, checkoutStatus, error } = useAppSelector(
+  const { items, checkoutStatus, error, shipping } = useAppSelector(
     (state) => state.cart,
   );
   const { user } = useAppSelector((state) => state.member);
 
-  const subtotal = items.reduce(
-    (sum: number, i: { itemPrice: number; itemQuantity: number }) =>
-      sum + i.itemPrice * i.itemQuantity,
-    0,
-  );
+  // On every open: current prices (skipped when the cart is empty) and shipping
+  useEffect(() => {
+    if (!isOpenCart) return;
+    dispatch(refreshCart());
+    dispatch(fetchShipping());
+  }, [isOpenCart, dispatch]);
 
   async function handleCheckout() {
     if (!user) {
@@ -75,7 +80,8 @@ export function CartDrawer() {
               <CartItem
                 key={`${item.productId}-${item.itemSize}`}
                 name={`${item.itemName} (${item.itemSize})`}
-                price={item.itemPrice}
+                price={item.itemOriginalPrice ?? item.itemPrice}
+                discount={item.itemDiscount}
                 quantity={item.itemQuantity}
                 imageUrl={item.imageUrl}
                 onIncrease={() =>
@@ -108,10 +114,7 @@ export function CartDrawer() {
         </div>
 
         <div className={styles.footer}>
-          <div className={styles.subtotalRow}>
-            <Typography level="title-md">Subtotal</Typography>
-            <Typography level="title-md">${subtotal.toFixed(2)}</Typography>
-          </div>
+          <CartSummary items={items} shipping={shipping} />
           {/* Checkout failure message from the backend, shown inside the cart */}
           {error && (
             <Typography

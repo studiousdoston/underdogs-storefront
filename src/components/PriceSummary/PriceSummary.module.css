@@ -1,0 +1,6 @@
+/* Products, discount, shipping and total, one per line */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

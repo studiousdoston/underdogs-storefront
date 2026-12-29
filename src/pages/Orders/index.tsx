@@ -57,12 +57,8 @@ export default function Orders() {
                 key={order._id}
                 orderId={order._id}
                 status={order.orderStatus}
-                items={order.items.map((i) => ({
-                  name: i.itemName,
-                  price: i.itemPriceAtPurchase,
-                  quantity: i.itemQuantity,
-                }))}
-                productTotal={order.orderTotal}
+                items={order.items}
+                orderTotal={order.orderTotal}
                 delivery={order.orderDelivery}
                 onCancel={(id) => dispatch(deleteOrder(id))}
                 onPay={(id) => dispatch(payOrder(id))}

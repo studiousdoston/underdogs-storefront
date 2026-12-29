@@ -55,6 +55,8 @@ export default function ProductDetail() {
         itemQuantity: 1,
         itemName: getProductName(product),
         itemPrice: getProductFinalPrice(product), // discounted, matches backend total
+        itemOriginalPrice: getProductPrice(product),
+        itemDiscount: getProductDiscount(product),
         imageUrl: getProductImages(product)[0],
       }),
     );

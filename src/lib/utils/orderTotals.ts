@@ -1,0 +1,26 @@
+import type { OrderItemDto } from "@/services/OrderService";
+import { roundPrice } from "@/lib/utils/price";
+
+// Old order items have no itemOriginalPrice, so they count as no discount
+export function getOrderItemOriginalPrice(item: OrderItemDto): number {
+  return item.itemOriginalPrice ?? item.itemPriceAtPurchase;
+}
+
+export function getOrderItemDiscount(item: OrderItemDto): number {
+  return item.itemOriginalPrice === undefined ? 0 : (item.itemDiscount ?? 0);
+}
+
+// What this line costs: price paid per item x quantity
+export function getOrderItemLineTotal(item: OrderItemDto): number {
+  return roundPrice(item.itemPriceAtPurchase * item.itemQuantity);
+}
+
+// Products total at original prices, for the Products line of the summary
+export function getOrderOriginalTotal(items: OrderItemDto[]): number {
+  return roundPrice(
+    items.reduce(
+      (sum, i) => sum + getOrderItemOriginalPrice(i) * i.itemQuantity,
+      0,
+    ),
+  );
+}

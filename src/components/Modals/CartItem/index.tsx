@@ -1,11 +1,13 @@
 import { X, Plus, Minus } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
+import { Price } from "../../Price";
 import styles from "./CartItem.module.css";
 
 type CartItemProps = {
   name: string;
-  price: number;
+  price: number; // original price; Price applies the discount
+  discount?: number;
   quantity?: number;
   imageUrl?: string;
   onIncrease?: () => void;
@@ -16,6 +18,7 @@ type CartItemProps = {
 export function CartItem({
   name,
   price,
+  discount = 0,
   quantity = 1,
   imageUrl = "https://placehold.co/100x120",
   onIncrease,
@@ -51,9 +54,12 @@ export function CartItem({
           </IconButton>
         </div>
 
-        <Typography level="title-sm" className={styles.price}>
-          ${price.toFixed(2)}
-        </Typography>
+        <Price
+          price={price}
+          discount={discount}
+          level="title-sm"
+          className={styles.price}
+        />
       </div>
       <IconButton
         variant="plain"
