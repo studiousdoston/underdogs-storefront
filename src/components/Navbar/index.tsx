@@ -33,11 +33,18 @@ export function Navbar() {
         </nav>
 
         <Link to="/" className={styles.logo}>
-          <Typography level="h3">Underdogs</Typography>
+          <Typography level="h4">Underdogs</Typography>
         </Link>
 
         <div className={styles.icons}>
-          <IconButton variant="plain" size="sm" className={styles.icon}>
+          {/* In StoreHeader the 22px search icon has no 32px button around it;
+              the margin takes that difference away, so the icon doesn't jump */}
+          <IconButton
+            variant="plain"
+            size="sm"
+            className={styles.icon}
+            sx={{ mx: "-5px" }}
+          >
             <Search size={22} onClick={openSearch} />
           </IconButton>
 

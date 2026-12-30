@@ -6,7 +6,8 @@ import { AccessoryCategory } from "../../lib/enums/accessories.enum";
 
 const intro = {
   title: "All Accessories",
-  description: ` A workout outfit is never complete without sports accessories. Because the devil is in the detail, our sports accessories ensure you're ready for every session. From sports bags to toilet bags, socks to caps and water bottles to shakers, you'll never be short of anything.`,
+  description:
+    "Everything around your training. Bags, socks, bottles and shakers that are easy to pack and made to last.",
   imageUrl: `/accessory.webp`,
 };
 

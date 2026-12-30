@@ -6,7 +6,7 @@ import styles from "./Price.module.css";
 type PriceProps = {
   price: number;
   discount?: number;
-} & Pick<TypographyProps, "level" | "fontWeight" | "className">;
+} & Pick<TypographyProps, "level" | "fontWeight" | "className" | "sx">;
 
 export function Price({ price, discount = 0, ...typographyProps }: PriceProps) {
   if (discount <= 0) {

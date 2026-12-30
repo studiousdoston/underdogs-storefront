@@ -6,7 +6,8 @@ import { ClothCategory } from "../../lib/enums/clothes.enum";
 
 const intro = {
   title: "All Clothes",
-  description: `The modern male gym-goer expects more than just stretch. He wants comfort in sweat zones, and gear that looks sharp from gym to street. That’s exactly what our brand delivers, in every product, every run. Whether you’re targeting gym rats, runners, lifters, or lifestyle brands, our men’s activewear range is flexible enough to fit your market while remaining rigid on quality.`,
+  description:
+    "Made for heavy training and everyday life. Soft, stretchy clothes that feel good in the gym and look good outside it.",
   imageUrl: "/clothes.webp",
 };
 

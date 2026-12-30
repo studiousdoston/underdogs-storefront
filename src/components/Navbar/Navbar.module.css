@@ -69,7 +69,7 @@
 .icons {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 16px; /* same as in StoreHeader */
   flex: 1;
   justify-content: flex-end;
 }

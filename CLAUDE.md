@@ -31,7 +31,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Fonts
 - Two fonts, set only in `src/theme.ts`; never set a `font-family` in pages or components.
-  - `display` = Bebas Neue: only the logo and page and section titles (Joy levels `h1` to `h4`). It shows small letters as capitals, so never use it for names, emails or other text people must read correctly. It has no Korean letters; those come from Pretendard, in bold because the titles have weight 700.
+  - `display` = Bebas Neue: only the logo and page and section titles (Joy levels `h1` to `h4`), also the product name as the title of the product page. It shows small letters as capitals, so never use it for usernames, emails or other text people must read correctly. It has no Korean letters; those come from Pretendard, in bold because the titles have weight 700.
   - `body` = Pretendard: everything else, also box titles (`title-lg`, e.g. "Your Cart", "Items").
 - `index.css` passes the body font on to plain HTML, buttons, inputs and the SweetAlert popups. `CssBaseline` sets no font, because Joy's theme has no `body1`.
 - Pretendard comes from the `pretendard` package (variable font, dynamic subset, imported in `main.tsx`), so the browser downloads only the letters it needs. Bebas Neue comes from Google Fonts (`index.html`).

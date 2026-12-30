@@ -108,31 +108,25 @@ export default function ProductDetail() {
         <ProductGallery images={getProductImages(product)} />
 
         <div className={styles.info}>
-          <span>
-            <Typography level="title-lg" className={styles.titleLabel}>
-              Title:
-            </Typography>
-            <Typography level="body-sm" className={styles.titleText}>
-              {getProductName(product)}
-            </Typography>
-          </span>
-          <span>
-            <Typography level="title-lg" className={styles.descLabel}>
-              Description:
-            </Typography>
-            <Typography level="body-sm" className={styles.description}>
-              {getProductDescription(product)}
-            </Typography>
-          </span>
-          <Typography level="body-sm" className={styles.rating}>
-            ★★★★★ ({getProductSoldNum(product)})
+          {/* Spacing via sx: Joy's Typography margin beats CSS modules */}
+          <Typography
+            level="h1"
+            sx={{ mb: 1.5, lineHeight: 1.1, overflowWrap: "anywhere" }}
+          >
+            {getProductName(product)}
           </Typography>
           <Price
             price={getProductPrice(product)}
             discount={getProductDiscount(product)}
             level="title-lg"
-            className={styles.price}
+            sx={{ mb: 1 }}
           />
+          <Typography level="body-sm" sx={{ mb: 3 }}>
+            ★★★★★ ({getProductSoldNum(product)})
+          </Typography>
+          <Typography level="body-sm">
+            {getProductDescription(product)}
+          </Typography>
 
           <SizeSelector
             sizes={variants}
