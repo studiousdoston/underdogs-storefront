@@ -1,0 +1,11 @@
+/* Same centered width and title as the Orders page; shrinks on phones */
+.page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.title {
+  text-transform: uppercase;
+}

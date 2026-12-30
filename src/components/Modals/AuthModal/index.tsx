@@ -32,9 +32,10 @@ export function AuthModal() {
     navigate("/auth", { state });
   }
 
-  function goToOrders() {
+  // Account pages: close the menu, then open the page
+  function goToPage(path: "/orders" | "/likes") {
     close();
-    navigate("/orders");
+    navigate(path);
   }
 
   const handleLogout = async () => {
@@ -78,8 +79,19 @@ export function AuthModal() {
               You're signed in to your account
             </Typography>
             <div className={styles.buttonGroup}>
-              <Button size="lg" variant="outlined" onClick={goToOrders}>
+              <Button
+                size="lg"
+                variant="outlined"
+                onClick={() => goToPage("/orders")}
+              >
                 My orders
+              </Button>
+              <Button
+                size="lg"
+                variant="outlined"
+                onClick={() => goToPage("/likes")}
+              >
+                My likes
               </Button>
               <Button
                 size="lg"

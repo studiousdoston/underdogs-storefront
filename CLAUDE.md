@@ -7,7 +7,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Folder structure (`src/`)
 - `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
-- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
+- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`, `/likes`), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
 - `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`; exports `RootState`, `AppDispatch`.
 - `hooks.ts` – typed `useAppDispatch` / `useAppSelector` (use these, not raw react-redux hooks).
 - `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like).
@@ -17,6 +17,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
 - `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
+- `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
@@ -27,7 +28,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows.
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
-- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce) and `CollabDetail` call `ProductService` directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` or `normalizeProduct()` instead of reading fields directly.
 
 ## Where state lives
@@ -61,6 +62,13 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `OrderHistory`: dispatches `fetchMyOrders()` and shows "Loading..." until this page's own load ends (no stale or empty flash), an error text if it failed. Then `UnpaidOrderBar` (light yellow, from `findCheckoutOrder()`, links to `/checkout`), `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `OrderList` of `OrderBox`es; `EmptyOrders` when there is no history order at all, "No orders here." when only the filter is empty.
 - `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), title and total with shipping, "View details" link to `/orders/:id`.
 - Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `getOrderTitle`, `formatItemCount`, `ORDER_STATUS_NAMES`.
+
+## My likes page (`pages/Likes`, route `/likes`)
+- Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
+- `index.tsx`: same layout and login handling as Orders (`LoginPrompt` "Please log in to see your likes.").
+- `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LikesError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
+- `useLikedProducts(page, limit)`: each answer carries its request key (page + attempt), so older answers never replace newer ones; loading is derived from the key. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
+- `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
 - `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.
@@ -105,6 +113,6 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `ProductDetail` shows "Loading..." when status is `failed` and product is null, so "Product not found." is unreachable.
 - `getMyOrders` fetches max 50 orders, so older history is not shown.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
-- `CartItem.module.css` defines `.qty` twice; pagination uses clickable `<span>`s (no buttons/keyboard access).
+- `CartItem.module.css` defines `.qty` twice.
 - oxlint warnings: `set-state-in-effect` (ProductDetail, SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).
 - Commented-out `ClothType` code in `lib/enums/clothes.enum.ts`; stray "adjust path to your store types" comment in `cartSlice.ts`.

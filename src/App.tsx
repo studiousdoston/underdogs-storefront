@@ -20,6 +20,7 @@ import CollabDetail from "./pages/CollabDetail";
 import Checkout from "./pages/Checkout";
 import { fetchLikedIds } from "./features/like/likeSlice";
 import OrderDetail from "./pages/OrderDetail";
+import Likes from "./pages/Likes";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -51,6 +52,7 @@ function App() {
                 <Route path="/orders/:id" element={<OrderDetail />} />
                 <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
                 <Route path="/checkout" element={<Checkout />} />
+                <Route path="/likes" element={<Likes />} />
               </Routes>
             </div>
             <AuthModal />

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Search, User, ShoppingCart } from "lucide-react";
+import { Search, User, ShoppingCart, Heart } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
 import Badge from "@mui/joy/Badge";
@@ -36,6 +36,16 @@ export function StoreHeader() {
 
         <div className={styles.right}>
           <Search size={22} onClick={openSearch} />
+
+          <IconButton
+            component={Link}
+            to="/likes"
+            variant="plain"
+            size="sm"
+            aria-label="My likes"
+          >
+            <Heart size={22} />
+          </IconButton>
 
           <IconButton variant="plain" size="sm" onClick={open}>
             <User size={22} />

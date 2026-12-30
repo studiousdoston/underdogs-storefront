@@ -9,31 +9,3 @@
 .gridArea {
   flex: 1;
 }
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  margin-top: 32px;
-}
-
-.pageArrow {
-  cursor: pointer;
-  font-size: 20px;
-}
-
-.pageNumber {
-  cursor: pointer;
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.pageNumber:hover {
-  opacity: 1 !important;
-}
-
-.pageDots {
-  color: #999;
-  font-size: 30px;
-}

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Search, ShoppingCart, User } from "lucide-react";
+import { Search, ShoppingCart, User, Heart } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
 
@@ -39,6 +39,17 @@ export function Navbar() {
         <div className={styles.icons}>
           <IconButton variant="plain" size="sm" className={styles.icon}>
             <Search size={22} onClick={openSearch} />
+          </IconButton>
+
+          <IconButton
+            component={Link}
+            to="/likes"
+            variant="plain"
+            size="sm"
+            className={styles.icon}
+            aria-label="My likes"
+          >
+            <Heart size={22} />
           </IconButton>
 
           <Badge

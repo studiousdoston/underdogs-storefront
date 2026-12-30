@@ -1,0 +1,7 @@
+/* Message with a button under it, like EmptyOrders */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}

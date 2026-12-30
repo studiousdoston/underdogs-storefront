@@ -5,6 +5,7 @@ import type { Accessory } from "@/lib/types/accessories";
 import type { Cloth } from "@/lib/types/clothes";
 import { FilterSidebar } from "../FilterSidebar";
 import { ProductGrid } from "../ProductGrid";
+import { Pagination } from "@/components/Pagination";
 import styles from "./ProductListing.module.css";
 
 type ProductListingProps = {
@@ -76,61 +77,14 @@ export function ProductListing({
       />
       <div className={styles.gridArea} ref={gridRef}>
         <ProductGrid products={products} loading={loading} />
-        {!loading && totalPages > 1 && (
-          <div className={styles.pagination}>
-            <span
-              className={styles.pageArrow}
-              onClick={() => page > 1 && handlePageChange(page - 1)}
-              style={{ visibility: page > 1 ? "visible" : "hidden" }}
-            >
-              ‹
-            </span>
-
-            {getPageNumbers(page, totalPages).map((p, i) =>
-              p === "..." ? (
-                <span key={`dots-${i}`} className={styles.pageDots}>
-                  …
-                </span>
-              ) : (
-                <span
-                  key={p}
-                  className={styles.pageNumber}
-                  style={{ opacity: p === page ? 1 : 0.5 }}
-                  onClick={() => handlePageChange(p)}
-                >
-                  {p}
-                </span>
-              ),
-            )}
-
-            <span
-              className={styles.pageArrow}
-              onClick={() => page < totalPages && handlePageChange(page + 1)}
-              style={{ visibility: page < totalPages ? "visible" : "hidden" }}
-            >
-              ›
-            </span>
-          </div>
+        {!loading && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onChange={handlePageChange}
+          />
         )}
       </div>
     </div>
   );
-}
-
-function getPageNumbers(page: number, totalPages: number): (number | "...")[] {
-  const pages: (number | "...")[] = [];
-  const window = 1;
-
-  for (let p = 1; p <= totalPages; p++) {
-    if (
-      p === 1 ||
-      p === totalPages ||
-      (p >= page - window && p <= page + window)
-    ) {
-      pages.push(p);
-    } else if (pages[pages.length - 1] !== "...") {
-      pages.push("...");
-    }
-  }
-  return pages;
 }
