@@ -1,0 +1,10 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As wide as its text, not as the box */
+.add {
+  align-self: flex-start;
+}

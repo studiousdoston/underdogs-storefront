@@ -21,6 +21,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used for Password and Confirm password on the Auth page; meant for the change password form too.
 - `components/FormField` – label + Joy `Input` in `READABLE_FONT`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
+- `components/AddressForm` and `components/AddressActions` (Edit / Delete / Make default buttons) – shared by Checkout and My Page, together with the hook `features/address/useAddressActions(onChanged?)` (`saveNew`, `saveChanges`, `remove` with confirm dialog, `makeDefault`). The pages decide which view opens next.
 - `components/MemberAvatar` – round member photo in any `size`; the first letter of the username without a photo or when it can't be loaded (My Page, account drawer).
 - Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
@@ -43,7 +44,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
   - `OrderDto` has `createdAt`, optional `orderPaidAt` (missing on old orders) and optional `orderAddress` (address copy saved when paid).
   - `order.current/currentId/currentStatus/currentError` – the order details page (`fetchOrderById`, `GET /member/:id`). Pending clears `current`; only the latest request (`currentRequestId`) may set it. `currentError` is `"NOT_FOUND"` (404) or `"FAILED"`.
-  - `address.addresses/status/selectedAddressId` (`selectedAddressId` is the address for this order, not the default; kept while it still exists).
+  - `address.addresses/status/selectedAddressId` (`selectedAddressId` is the address for this order, not the default; kept while it still exists; adding selects the new address). After every successful change on My Page, `selectDefaultAddress` resets it, so Checkout starts with the default.
   - `like.likedIds` (map of liked product ids), `like.pending` (running like/unlike per product, with the heart's previous state), `like.clickedSinceLoad`, `like.loadRequestId`, `like.status`.
     - `likeProduct` / `unlikeProduct` (`PUT` / `DELETE /member/likes/:productId`) are optimistic; a failure puts back only that product and shows `getApiErrorMessage` as a popup. `condition` skips a click while that product's request runs.
     - `fetchLikedIds` (`GET /member/likes/ids`) ignores answers of an older load or after logout, and keeps the state of products clicked since the load started (and of products whose request was already running when it started).
@@ -75,9 +76,10 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
 
 ## My Page (`pages/MyPage`, route `/my-page`)
-- Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Planned: `/my-page/addresses`, `/my-page/security`.
+- Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Planned: `/my-page/security`. Sections use `MyPageSection` (box, title, optional note).
 - `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
 - `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
+- `Addresses/` (`/my-page/addresses`): loading, `AddressesError` with "Try again", or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
 - Helpers: `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
@@ -101,7 +103,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Apply this to new and changed code only. Do not refactor other code unless asked.
 
 ## User feedback (errors / success)
-- All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `AddressOption`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
+- All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
 - Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike).
 - Loading/empty/error states are inline `Typography` text ("Loading...", "Product not found.", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
 - Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).

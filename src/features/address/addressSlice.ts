@@ -114,6 +114,10 @@ const addressSlice = createSlice({
     selectAddress: (state, action: PayloadAction<string>) => {
       state.selectedAddressId = action.payload;
     },
+    // Forgets the choice; My Page uses it after a change (Checkout never does)
+    selectDefaultAddress: (state) => {
+      state.selectedAddressId = pickSelectedAddressId(state.addresses, null);
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -147,5 +151,5 @@ const addressSlice = createSlice({
   },
 });
 
-export const { selectAddress } = addressSlice.actions;
+export const { selectAddress, selectDefaultAddress } = addressSlice.actions;
 export default addressSlice.reducer;

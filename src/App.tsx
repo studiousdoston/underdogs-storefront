@@ -22,6 +22,7 @@ import { fetchLikedIds } from "./features/like/likeSlice";
 import OrderDetail from "./pages/OrderDetail";
 import Likes from "./pages/Likes";
 import MyPage from "./pages/MyPage";
+import { Addresses } from "./pages/MyPage/Addresses";
 import { Profile } from "./pages/MyPage/Profile";
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
                 {/* Each My Page section is a child route */}
                 <Route path="/my-page" element={<MyPage />}>
                   <Route index element={<Profile />} />
+                  <Route path="addresses" element={<Addresses />} />
                 </Route>
               </Routes>
             </div>

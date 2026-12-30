@@ -2,7 +2,10 @@ import { Link, NavLink } from "react-router-dom";
 import styles from "./MyPageMenu.module.css";
 
 // One entry per section; its route is a child of /my-page in App.tsx
-const SECTIONS = [{ to: "/my-page", name: "Profile" }];
+const SECTIONS = [
+  { to: "/my-page", name: "Profile" },
+  { to: "/my-page/addresses", name: "Addresses" },
+];
 
 const OTHER_PAGES = [
   { to: "/orders", name: "My orders" },

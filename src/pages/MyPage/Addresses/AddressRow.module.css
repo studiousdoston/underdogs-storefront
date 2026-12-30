@@ -1,0 +1,14 @@
+.row {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+/* Button text starts where the address text starts: minus the sm button's
+   own padding (0.75rem) */
+.actions {
+  margin-left: -0.75rem;
+}

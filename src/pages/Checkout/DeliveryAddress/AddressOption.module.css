@@ -6,9 +6,5 @@
 /* Button text starts where the address text starts: Joy's md radio (1.25rem)
    + its gap (0.625rem), minus the sm button's own padding (0.75rem) */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
   margin-left: calc(1.25rem + 0.625rem - 0.75rem);
 }
