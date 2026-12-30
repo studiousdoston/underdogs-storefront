@@ -1,12 +1,43 @@
 // src/features/auth/memberSlice.ts
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
 import MemberService from "../../services/MemberService";
-import type { LoginInput, Member, MemberInput } from "../../lib/types/member";
+import type {
+  LoginInput,
+  Member,
+  MemberInput,
+  ProfileChanges,
+} from "../../lib/types/member";
 import { getApiErrorMessage } from "@/lib/utils/apiError";
 
 const memberService = new MemberService();
 
 type RejectMessage = { rejectValue: string };
+
+export type MemberUpdateKind = "profile" | "uploadPhoto" | "deletePhoto";
+
+type MemberState = {
+  user: Member | null;
+  status: "idle" | "loading" | "succeeded" | "failed"; // of the login check
+  // The running My Page change; logout clears it, so a late answer is ignored
+  update: { requestId: string; kind: MemberUpdateKind } | null;
+};
+
+const initialState: MemberState = { user: null, status: "idle", update: null };
+
+// Typed locally: importing RootState here would be a circular import
+type UpdateThunkConfig = {
+  state: { member: MemberState };
+  rejectValue: string;
+};
+
+// Each answer is the whole member, so parallel changes could bring back an old
+// name or photo
+const oneUpdateAtATime = {
+  condition: (
+    _arg: unknown,
+    { getState }: { getState: () => { member: MemberState } },
+  ) => !getState().member.update,
+};
 
 //* SIGN UP (rejects with the backend message, shown by the Auth page)
 export const signup = createAsyncThunk<Member, MemberInput, RejectMessage>(
@@ -42,13 +73,64 @@ export const logout = createAsyncThunk("member/logout", async () => {
   await memberService.logout();
 });
 
+// The three My Page changes reject with the message to show on the page
+//* UPDATE PROFILE
+export const updateProfile = createAsyncThunk<Member, ProfileChanges, UpdateThunkConfig>(
+  "member/updateProfile",
+  async (changes, { rejectWithValue }) => {
+    try {
+      return await memberService.updateProfile(changes);
+    } catch (err) {
+      return rejectWithValue(getApiErrorMessage(err));
+    }
+  },
+  oneUpdateAtATime,
+);
+
+//* UPLOAD PHOTO
+export const uploadPhoto = createAsyncThunk<Member, File, UpdateThunkConfig>(
+  "member/uploadPhoto",
+  async (photo, { rejectWithValue }) => {
+    try {
+      return await memberService.uploadPhoto(photo);
+    } catch (err) {
+      return rejectWithValue(getApiErrorMessage(err));
+    }
+  },
+  oneUpdateAtATime,
+);
+
+//* DELETE PHOTO
+export const deletePhoto = createAsyncThunk<Member, void, UpdateThunkConfig>(
+  "member/deletePhoto",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await memberService.deletePhoto();
+    } catch (err) {
+      return rejectWithValue(getApiErrorMessage(err));
+    }
+  },
+  oneUpdateAtATime,
+);
+
+//* STATE HELPERS
+function startUpdate(
+  state: MemberState,
+  requestId: string,
+  kind: MemberUpdateKind,
+) {
+  state.update = { requestId, kind };
+}
+
+// False after logout (update was cleared)
+function isRunning(state: MemberState, requestId: string): boolean {
+  return state.update?.requestId === requestId;
+}
+
 //* SLICE
 const memberSlice = createSlice({
   name: "member",
-  initialState: {
-    user: null as Member | null,
-    status: "idle" as "idle" | "loading" | "succeeded" | "failed",
-  },
+  initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
@@ -72,8 +154,46 @@ const memberSlice = createSlice({
       })
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
-      });
+        state.update = null;
+      })
+      .addCase(updateProfile.pending, (state, action) => {
+        startUpdate(state, action.meta.requestId, "profile");
+      })
+      .addCase(uploadPhoto.pending, (state, action) => {
+        startUpdate(state, action.meta.requestId, "uploadPhoto");
+      })
+      .addCase(deletePhoto.pending, (state, action) => {
+        startUpdate(state, action.meta.requestId, "deletePhoto");
+      })
+      .addMatcher(
+        isAnyOf(
+          updateProfile.fulfilled,
+          uploadPhoto.fulfilled,
+          deletePhoto.fulfilled,
+        ),
+        (state, action) => {
+          if (!isRunning(state, action.meta.requestId)) return;
+          state.user = action.payload;
+          state.update = null;
+        },
+      )
+      .addMatcher(
+        isAnyOf(
+          updateProfile.rejected,
+          uploadPhoto.rejected,
+          deletePhoto.rejected,
+        ),
+        (state, action) => {
+          if (isRunning(state, action.meta.requestId)) state.update = null;
+        },
+      );
   },
 });
+
+//* SELECTORS
+// Which My Page change is running, or null
+export function selectMemberUpdateKind(state: { member: MemberState }) {
+  return state.member.update?.kind ?? null;
+}
 
 export default memberSlice.reducer;

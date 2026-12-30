@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from "react";
 import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
+import { FormError } from "@/components/FormError";
+import { FormField } from "@/components/FormField";
 import type { AddressFormValues, MemberAddress } from "@/lib/types/address";
 import {
   toFormValues,
   toPostalCodeDigits,
   validateAddressForm,
 } from "@/lib/utils/address";
-import { READABLE_FONT } from "@/theme";
-import { AddressField } from "./AddressField";
 import styles from "./AddressForm.module.css";
 
 type AddressFormProps = {
@@ -48,7 +48,7 @@ export function AddressForm({
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <Typography level="title-md">{title}</Typography>
 
-      <AddressField
+      <FormField
         label="Postal code"
         value={values.postalCode}
         onChange={(v) => setField("postalCode", toPostalCodeDigits(v))}
@@ -59,29 +59,21 @@ export function AddressForm({
           maxLength: 5,
         }}
       />
-      <AddressField
+      <FormField
         label="Address"
         value={values.address}
         onChange={(v) => setField("address", v)}
         required
         inputProps={{ autoComplete: "address-line1", maxLength: 200 }}
       />
-      <AddressField
+      <FormField
         label="Details (optional)"
         value={values.addressDetail}
         onChange={(v) => setField("addressDetail", v)}
         inputProps={{ autoComplete: "address-line2", maxLength: 100 }}
       />
 
-      {error && (
-        <Typography
-          level="body-sm"
-          role="alert"
-          sx={{ color: "#d32f2f", fontFamily: READABLE_FONT }}
-        >
-          {error}
-        </Typography>
-      )}
+      <FormError message={error} />
 
       <div className={styles.actions}>
         <Button type="submit" size="lg" loading={saving}>

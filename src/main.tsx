@@ -7,8 +7,11 @@ import { CssVarsProvider } from "@mui/joy";
 import App from "./App.tsx";
 import { store } from "./store.ts";
 import { theme } from "./theme.ts";
+import { removeOldMemberData } from "./lib/utils/oldStorage.ts";
 
 import "./index.css";
+
+removeOldMemberData();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

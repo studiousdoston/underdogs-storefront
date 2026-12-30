@@ -7,7 +7,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Folder structure (`src/`)
 - `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
-- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`, `/likes`), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
+- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
 - `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`; exports `RootState`, `AppDispatch`.
 - `hooks.ts` – typed `useAppDispatch` / `useAppSelector` (use these, not raw react-redux hooks).
 - `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like).
@@ -20,6 +20,8 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used for Password and Confirm password on the Auth page; meant for the change password form too.
+- `components/FormField` – label + Joy `Input` in `READABLE_FONT`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
+- `components/MemberAvatar` – round member photo in any `size`; the first letter of the username without a photo or when it can't be loaded (My Page, account drawer).
 - Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
 - `css/globals.css` – global classes like `fullBleed`; `index.css` / `App.css` – base styles.
@@ -35,6 +37,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 ## Where state lives
 - Redux:
   - `member.user` (current member or null), `member.status` (the `fetchMe` login check; pages wait for it before treating someone as a guest).
+  - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. Logout clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
   - `product.current/related/status/error`.
   - `cart.items/checkoutStatus/error/shipping` (`error` is shown in CartDrawer; `shipping` from `GET /settings/shipping`, null if not loaded).
   - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
@@ -47,7 +50,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
   - `order` (including the details page order), `address` and `like` reset to their initial state on `logout.fulfilled`.
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
-- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer) and `memberData` (written by `MemberService` on login/signup/getMe, removed on logout; never read).
+- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
 - Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size, Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
@@ -70,6 +73,12 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LikesError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
 - `useLikedProducts(page, limit)`: each answer carries its request key (page + attempt), so older answers never replace newer ones; loading is derived from the key. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
 - `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
+
+## My Page (`pages/MyPage`, route `/my-page`)
+- Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Planned: `/my-page/addresses`, `/my-page/security`.
+- `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
+- `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
+- Helpers: `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
 - `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.

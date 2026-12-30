@@ -26,6 +26,20 @@
   margin-bottom: 8px;
 }
 
+/* Photo beside "Hi, name" */
+.greeting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+/* Long usernames wrap instead of overflowing */
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .subtitle {
   color: #666;
   margin-bottom: 24px;

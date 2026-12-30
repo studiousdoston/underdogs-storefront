@@ -32,6 +32,12 @@ export interface LoginInput {
   memberPassword: string;
 }
 
+// PATCH /member/profile: only the sent fields change
+export interface ProfileChanges {
+  memberNick?: string;
+  memberPhone?: string; // empty removes the phone
+}
+
 export interface MemberUpdateInput {
   _id: string;
   memberType?: MemberType;

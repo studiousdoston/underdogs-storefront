@@ -21,6 +21,8 @@ import Checkout from "./pages/Checkout";
 import { fetchLikedIds } from "./features/like/likeSlice";
 import OrderDetail from "./pages/OrderDetail";
 import Likes from "./pages/Likes";
+import MyPage from "./pages/MyPage";
+import { Profile } from "./pages/MyPage/Profile";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -53,6 +55,10 @@ function App() {
                 <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/likes" element={<Likes />} />
+                {/* Each My Page section is a child route */}
+                <Route path="/my-page" element={<MyPage />}>
+                  <Route index element={<Profile />} />
+                </Route>
               </Routes>
             </div>
             <AuthModal />

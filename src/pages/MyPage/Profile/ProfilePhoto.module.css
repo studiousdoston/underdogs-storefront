@@ -1,0 +1,22 @@
+/* Photo left, buttons right; the buttons wrap below on narrow phones */
+.photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Needs at least 200px beside the photo, else it moves to the next line */
+.controls {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -4,6 +4,7 @@ import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
 import IconButton from "@mui/joy/IconButton";
 import { useAuthModal } from "../../../context/AuthModalContext";
+import { MemberAvatar } from "@/components/MemberAvatar";
 import styles from "./AuthModal.module.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -33,7 +34,7 @@ export function AuthModal() {
   }
 
   // Account pages: close the menu, then open the page
-  function goToPage(path: "/orders" | "/likes") {
+  function goToPage(path: "/my-page" | "/orders" | "/likes") {
     close();
     navigate(path);
   }
@@ -72,13 +73,23 @@ export function AuthModal() {
 
         {user ? (
           <>
-            <Typography level="h4" className={styles.title}>
-              Hi, {user.memberNick}
-            </Typography>
+            <div className={styles.greeting}>
+              <MemberAvatar member={user} size={40} />
+              <Typography level="h4" className={styles.name}>
+                Hi, {user.memberNick}
+              </Typography>
+            </div>
             <Typography level="body-sm" className={styles.subtitle}>
               You're signed in to your account
             </Typography>
             <div className={styles.buttonGroup}>
+              <Button
+                size="lg"
+                variant="outlined"
+                onClick={() => goToPage("/my-page")}
+              >
+                My Page
+              </Button>
               <Button
                 size="lg"
                 variant="outlined"
