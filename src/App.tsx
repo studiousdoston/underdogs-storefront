@@ -18,6 +18,7 @@ import { useEffect } from "react";
 import { fetchMe } from "./features/auth/memberSlice";
 import CollabDetail from "./pages/CollabDetail";
 import Checkout from "./pages/Checkout";
+import OrderDetail from "./pages/OrderDetail";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -39,6 +40,7 @@ function App() {
                 <Route path="/accessories" element={<Accessories />} />
                 <Route path="/product/:id" element={<ProductDetail />} />
                 <Route path="/orders" element={<Orders />} />
+                <Route path="/orders/:id" element={<OrderDetail />} />
                 <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
                 <Route path="/checkout" element={<Checkout />} />
               </Routes>

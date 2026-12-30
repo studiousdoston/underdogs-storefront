@@ -32,6 +32,13 @@
   min-width: 0;
 }
 
+/* Phones: own line under the total, full width */
+@media (max-width: 600px) {
+  .details {
+    width: 100%;
+  }
+}
+
 /* Long product names wrap instead of overflowing */
 .title {
   overflow-wrap: anywhere;

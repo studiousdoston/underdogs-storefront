@@ -7,7 +7,7 @@ import {
 } from "@/features/address/addressSlice";
 import type { MemberAddress } from "@/lib/types/address";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
-import { AddressText } from "./AddressText";
+import { AddressText } from "@/components/AddressText";
 import styles from "./AddressOption.module.css";
 
 type AddressOptionProps = {

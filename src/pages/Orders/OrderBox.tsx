@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
+import Button from "@mui/joy/Button";
 import type { OrderDto } from "@/services/OrderService";
 import { formatMoney, getTotalToPay } from "@/lib/utils/price";
 import {
@@ -8,7 +10,7 @@ import {
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
 import { READABLE_FONT } from "@/theme";
-import { OrderStatusLabel } from "./OrderStatusLabel";
+import { OrderStatusLabel } from "@/components/OrderStatusLabel";
 import { OrderPhotos } from "./OrderPhotos";
 import styles from "./OrderBox.module.css";
 
@@ -16,7 +18,7 @@ type OrderBoxProps = {
   order: OrderDto; // never IN_CART: the list leaves unpaid orders out
 };
 
-// Date, number and status on top; photos with the title and total beside them
+// Date, number and status on top; photos, title and total, then View details
 export function OrderBox({ order }: OrderBoxProps) {
   const total = getTotalToPay(order.orderTotal, order.orderDelivery);
 
@@ -42,6 +44,14 @@ export function OrderBox({ order }: OrderBoxProps) {
             Total {formatMoney(total)}
           </Typography>
         </div>
+        <Button
+          component={Link}
+          to={`/orders/${order._id}`}
+          variant="outlined"
+          className={styles.details}
+        >
+          View details
+        </Button>
       </div>
     </article>
   );

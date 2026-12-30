@@ -1,0 +1,16 @@
+/* Same gap below as the Checkout title (Joy spacing 5 = 40px) */
+.heading {
+  margin-bottom: 40px;
+}
+
+.title {
+  text-transform: uppercase;
+}
+
+/* Date and status side by side; wraps on narrow phones */
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}

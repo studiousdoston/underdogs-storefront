@@ -4,7 +4,7 @@ import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
-import { getApiErrorMessage } from "@/lib/utils/apiError";
+import { getApiErrorMessage, isNotFoundError } from "@/lib/utils/apiError";
 import { logout } from "@/features/auth/memberSlice";
 
 const orderService = new OrderService();
@@ -13,6 +13,21 @@ const orderService = new OrderService();
 export const fetchMyOrders = createAsyncThunk("order/fetchMine", async () => {
   const result = await orderService.getMyOrders();
   return result.data;
+});
+
+//* FETCH ONE (the order details page)
+export type OrderLoadError = "NOT_FOUND" | "FAILED";
+
+export const fetchOrderById = createAsyncThunk<
+  OrderDto,
+  string,
+  { rejectValue: OrderLoadError }
+>("order/fetchById", async (orderId, { rejectWithValue }) => {
+  try {
+    return await orderService.getOrderById(orderId);
+  } catch (err) {
+    return rejectWithValue(isNotFoundError(err) ? "NOT_FOUND" : "FAILED");
+  }
 });
 
 //* PAY (addressId: the delivery address chosen on the Checkout page)
@@ -51,14 +66,27 @@ export const deleteOrder = createAsyncThunk(
   },
 );
 
+type Status = "idle" | "loading" | "succeeded" | "failed";
+
 type OrderState = {
   orders: OrderDto[];
-  status: "idle" | "loading" | "succeeded" | "failed";
+  status: Status;
+  //* Order details page
+  current: OrderDto | null;
+  currentId: string | null; // the order last asked for; current belongs to it
+  currentStatus: Status;
+  currentError: OrderLoadError | null;
+  currentRequestId: string | null; // only the latest request may set current
 };
 
 const initialState: OrderState = {
   orders: [],
   status: "idle",
+  current: null,
+  currentId: null,
+  currentStatus: "idle",
+  currentError: null,
+  currentRequestId: null,
 };
 
 const orderSlice = createSlice({
@@ -76,6 +104,24 @@ const orderSlice = createSlice({
       })
       .addCase(fetchMyOrders.rejected, (state) => {
         state.status = "failed";
+      })
+      // Clears the previous order, so it never shows while the next one loads
+      .addCase(fetchOrderById.pending, (state, action) => {
+        state.current = null;
+        state.currentId = action.meta.arg;
+        state.currentStatus = "loading";
+        state.currentError = null;
+        state.currentRequestId = action.meta.requestId;
+      })
+      .addCase(fetchOrderById.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.currentRequestId) return;
+        state.current = action.payload;
+        state.currentStatus = "succeeded";
+      })
+      .addCase(fetchOrderById.rejected, (state, action) => {
+        if (action.meta.requestId !== state.currentRequestId) return;
+        state.currentStatus = "failed";
+        state.currentError = action.payload ?? "FAILED";
       })
       .addCase(payOrder.fulfilled, (state, action) => {
         const idx = state.orders.findIndex((o) => o._id === action.payload._id);

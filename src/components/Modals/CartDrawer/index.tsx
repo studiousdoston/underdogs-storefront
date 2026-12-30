@@ -9,6 +9,7 @@ import { useCartModal } from "../../../context/CartModalContext";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import { CartItem } from "../CartItem";
 import { CartSummary } from "../CartSummary";
+import { formatSize } from "@/lib/utils/size";
 import styles from "./CartDrawer.module.css";
 import { useAppDispatch, useAppSelector } from "../../../hooks";
 import {
@@ -79,7 +80,7 @@ export function CartDrawer() {
             items.map((item) => (
               <CartItem
                 key={`${item.productId}-${item.itemSize}`}
-                name={`${item.itemName} (${item.itemSize})`}
+                name={`${item.itemName} (${formatSize(item.itemSize)})`}
                 price={item.itemOriginalPrice ?? item.itemPrice}
                 discount={item.itemDiscount}
                 quantity={item.itemQuantity}

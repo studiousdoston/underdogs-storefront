@@ -3,11 +3,11 @@ import Typography from "@mui/joy/Typography";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { fetchMyOrders } from "@/features/order/orderSlice";
 import { findCheckoutOrder } from "@/lib/utils/checkout";
+import { OrderItems } from "@/components/OrderItems";
+import { SummaryLayout } from "@/components/SummaryLayout";
 import { DeliveryAddress } from "./DeliveryAddress";
-import { CheckoutItems } from "./CheckoutItems";
 import { CheckoutSummary } from "./CheckoutSummary";
 import { EmptyCheckout } from "./EmptyCheckout";
-import styles from "./CheckoutContent.module.css";
 
 // Loads the unpaid order and lays out address + items (left) and summary (right)
 export function CheckoutContent() {
@@ -37,14 +37,10 @@ export function CheckoutContent() {
     return <EmptyCheckout />;
   }
 
-  // Summary comes last in the markup, so it is last in the phone's one column
   return (
-    <div className={styles.layout}>
-      <div className={styles.main}>
-        <DeliveryAddress />
-        <CheckoutItems items={order.items} />
-      </div>
-      <CheckoutSummary order={order} />
-    </div>
+    <SummaryLayout summary={<CheckoutSummary order={order} />}>
+      <DeliveryAddress />
+      <OrderItems items={order.items} />
+    </SummaryLayout>
   );
 }

@@ -1,4 +1,4 @@
-/* Two columns: address + items, then a fixed-width summary */
+/* Two columns: the main boxes, then a fixed-width summary */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;

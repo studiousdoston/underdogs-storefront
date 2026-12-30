@@ -1,6 +1,6 @@
 import Button from "@mui/joy/Button";
 import type { MemberAddress } from "@/lib/types/address";
-import { AddressText } from "./AddressText";
+import { AddressText } from "@/components/AddressText";
 import styles from "./AddressSummary.module.css";
 
 type AddressSummaryProps = {

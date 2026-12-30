@@ -1,4 +1,5 @@
 import type { ItemSize, OrderStatus } from "@/lib/enums/order.enum";
+import type { MemberAddress } from "@/lib/types/address";
 import axios from "axios";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
@@ -14,6 +15,12 @@ export type OrderItemDto = {
   itemImage?: string; // first product image path; missing if it had none
 };
 
+// Copy of the delivery address saved on the order when it was paid
+export type OrderAddressDto = Pick<
+  MemberAddress,
+  "postalCode" | "address" | "addressDetail"
+>;
+
 export type OrderDto = {
   _id: string;
   orderStatus: OrderStatus;
@@ -22,6 +29,7 @@ export type OrderDto = {
   items: OrderItemDto[];
   orderPaidAt?: string; // ISO date the order was paid; missing on old orders
   createdAt: string; // ISO date the order was created
+  orderAddress?: OrderAddressDto; // missing on unpaid and old orders
 };
 
 class OrderService {
@@ -44,6 +52,18 @@ class OrderService {
       return result.data;
     } catch (err) {
       console.log("ERROR, getMyOrders:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getOrderById -------
+  public async getOrderById(orderId: string): Promise<OrderDto> {
+    try {
+      const url = `${this.path}/member/${orderId}`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getOrderById:", err);
       throw err;
     }
   }

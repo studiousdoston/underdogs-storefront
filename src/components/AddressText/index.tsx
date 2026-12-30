@@ -4,7 +4,10 @@ import type { MemberAddress } from "@/lib/types/address";
 import { READABLE_FONT } from "@/theme";
 
 type AddressTextProps = {
-  address: MemberAddress;
+  // A saved address, or the copy saved on an order (no default flag)
+  address: Pick<MemberAddress, "postalCode" | "address" | "addressDetail"> & {
+    isDefault?: boolean;
+  };
 };
 
 // The address lines in a readable font, with a "Default" tag on the default one

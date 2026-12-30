@@ -1,13 +1,14 @@
 import Typography from "@mui/joy/Typography";
 import type { OrderItemDto } from "@/services/OrderService";
-import { OrderItemRow } from "@/components/OrderItemRow";
-import styles from "./CheckoutItems.module.css";
+import { OrderItemRow } from "../OrderItemRow";
+import styles from "./OrderItems.module.css";
 
-type CheckoutItemsProps = {
+type OrderItemsProps = {
   items: OrderItemDto[];
 };
 
-export function CheckoutItems({ items }: CheckoutItemsProps) {
+// "Items" box with a photo row per item (Checkout and order details)
+export function OrderItems({ items }: OrderItemsProps) {
   return (
     <section className={styles.box}>
       <Typography level="title-lg" sx={{ mb: 2 }}>

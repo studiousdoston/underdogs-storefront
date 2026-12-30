@@ -1,4 +1,5 @@
 import Typography from "@mui/joy/Typography";
+import { formatSize } from "@/lib/utils/size";
 import styles from "./SizeSelector.module.css";
 
 type SizeOption = {
@@ -25,7 +26,7 @@ export function SizeSelector({ sizes, selected, onSelect }: SizeSelectorProps) {
             className={`${styles.size} ${selected === size ? styles.sizeActive : ""} ${stock === 0 ? styles.sizeDisabled : ""}`}
             onClick={() => stock > 0 && onSelect(size)}
           >
-            {size}
+            {formatSize(size)}
           </span>
         ))}
       </div>

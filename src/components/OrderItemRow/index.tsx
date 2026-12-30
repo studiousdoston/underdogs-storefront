@@ -7,6 +7,7 @@ import {
   getOrderItemOriginalPrice,
 } from "@/lib/utils/orderTotals";
 import { formatMoney } from "@/lib/utils/price";
+import { formatSize } from "@/lib/utils/size";
 import { Price } from "../Price";
 import styles from "./OrderItemRow.module.css";
 
@@ -29,7 +30,7 @@ export function OrderItemRow({ item, showImage = false }: OrderItemRowProps) {
       <div className={styles.info}>
         <Typography level="body-sm">{item.itemName}</Typography>
         <Typography level="body-xs">
-          Size {item.itemSize} · Qty {item.itemQuantity}
+          {formatSize(item.itemSize, true)} · Qty {item.itemQuantity}
         </Typography>
       </div>
       <div className={styles.prices}>
