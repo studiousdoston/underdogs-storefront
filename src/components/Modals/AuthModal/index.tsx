@@ -5,23 +5,31 @@ import Button from "@mui/joy/Button";
 import IconButton from "@mui/joy/IconButton";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import styles from "./AuthModal.module.css";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { logout } from "@/features/auth/memberSlice";
+import type { AuthMode, AuthRouteState } from "@/lib/utils/authForm";
 import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
 
 export function AuthModal() {
-  const { isOpen, close } = useAuthModal();
+  const { isOpen, close, likeProductId } = useAuthModal();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.member.user);
 
-  function goToAuth(mode: "login" | "signup") {
+  // The Auth page returns to "from" and likes the remembered product, if any
+  function goToAuth(mode: AuthMode) {
+    const state: AuthRouteState = {
+      mode,
+      from: location.pathname + location.search,
+      likeProductId: likeProductId ?? undefined,
+    };
     close();
-    navigate("/auth", { state: { mode } });
+    navigate("/auth", { state });
   }
 
   function goToOrders() {

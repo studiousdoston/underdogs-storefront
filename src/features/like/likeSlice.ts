@@ -130,6 +130,12 @@ function undoRequest(state: LikeState, productId: string) {
   delete state.pending[productId];
 }
 
+function idsWithRunningRequest(state: LikeState): IdSet {
+  return Object.fromEntries(
+    Object.keys(state.pending).map((id) => [id, true as const]),
+  );
+}
+
 // Loaded ids, except products clicked since the load started keep their state
 function mergeLoadedIds(state: LikeState, ids: string[]): IdSet {
   const merged: IdSet = Object.fromEntries(ids.map((id) => [id, true]));
@@ -149,7 +155,8 @@ const likeSlice = createSlice({
       .addCase(fetchLikedIds.pending, (state, action) => {
         state.status = "loading";
         state.loadRequestId = action.meta.requestId;
-        state.clickedSinceLoad = {};
+        // A like still running (e.g. sent right after login) is newer than this load
+        state.clickedSinceLoad = idsWithRunningRequest(state);
       })
       // Ignored after logout or when a newer load started
       .addCase(fetchLikedIds.fulfilled, (state, action) => {

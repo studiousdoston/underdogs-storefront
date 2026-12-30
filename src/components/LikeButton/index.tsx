@@ -27,16 +27,23 @@ export const LikeButton = memo(function LikeButton({
   iconSize = 22,
 }: LikeButtonProps) {
   const dispatch = useAppDispatch();
-  const { open: openLogin } = useAuthModal();
+  const { openToLike } = useAuthModal();
   const isLoggedIn = useAppSelector((state) => state.member.user !== null);
+  // fetchMe on app load: until it ends we can't tell guests from members
+  const isCheckingLogin = useAppSelector(
+    (state) =>
+      state.member.status === "idle" || state.member.status === "loading",
+  );
   const liked = useAppSelector((state) => selectIsLiked(state, productId));
   const pending = useAppSelector((state) =>
     selectIsLikePending(state, productId),
   );
 
   // The heart's current state decides which request is sent
+  // Guests log in first; the Auth page then sends the like
   function handleClick() {
-    if (!isLoggedIn) return openLogin();
+    if (!isLoggedIn && isCheckingLogin) return;
+    if (!isLoggedIn) return openToLike(productId);
     if (pending) return;
     dispatch(liked ? unlikeProduct(productId) : likeProduct(productId));
   }

@@ -1,0 +1,110 @@
+# CLAUDE.md
+
+## Project
+UNDERDOGS storefront: a customer-facing shop for gym clothes and accessories (browse, search, product detail, collabs, cart, checkout with delivery address, orders, login/signup).
+Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (`BrowserRouter`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, font Bebas Neue), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
+Backend is a separate API (not in this repo); auth is cookie-based (`withCredentials: true` on every axios call).
+
+## Folder structure (`src/`)
+- `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
+- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
+- `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`; exports `RootState`, `AppDispatch`.
+- `hooks.ts` – typed `useAppDispatch` / `useAppSelector` (use these, not raw react-redux hooks).
+- `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like).
+- `services/` – one class per domain (`MemberService`, `ProductService`, `OrderService`, `CartService`, `AddressService`, `SettingService`, `LikeService`) wrapping axios calls.
+- `context/` – UI-only open/close state for the three global modals.
+- `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `cartTotals`/`orderTotals`, `address`, `checkout`, `apiError`).
+- `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
+- `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart.
+- `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
+- `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
+- Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
+- `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
+- `css/globals.css` – global classes like `fullBleed`; `index.css` / `App.css` – base styles.
+
+## Data flow
+Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
+- Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows.
+- Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
+- Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce) and `CollabDetail` call `ProductService` directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` or `normalizeProduct()` instead of reading fields directly.
+
+## Where state lives
+- Redux:
+  - `member.user` (current member or null), `member.status` (the `fetchMe` login check; pages wait for it before treating someone as a guest).
+  - `product.current/related/status/error`.
+  - `cart.items/checkoutStatus/error/shipping` (`error` is shown in CartDrawer; `shipping` from `GET /settings/shipping`, null if not loaded).
+  - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
+  - `OrderDto` has `createdAt`, optional `orderPaidAt` (missing on old orders) and optional `orderAddress` (address copy saved when paid).
+  - `order.current/currentId/currentStatus/currentError` – the order details page (`fetchOrderById`, `GET /member/:id`). Pending clears `current`; only the latest request (`currentRequestId`) may set it. `currentError` is `"NOT_FOUND"` (404) or `"FAILED"`.
+  - `address.addresses/status/selectedAddressId` (`selectedAddressId` is the address for this order, not the default; kept while it still exists).
+  - `like.likedIds` (map of liked product ids), `like.pending` (running like/unlike per product, with the heart's previous state), `like.clickedSinceLoad`, `like.loadRequestId`, `like.status`.
+    - `likeProduct` / `unlikeProduct` (`PUT` / `DELETE /member/likes/:productId`) are optimistic; a failure puts back only that product and shows `getApiErrorMessage` as a popup. `condition` skips a click while that product's request runs.
+    - `fetchLikedIds` (`GET /member/likes/ids`) ignores answers of an older load or after logout, and keeps the state of products clicked since the load started (and of products whose request was already running when it started).
+  - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
+  - `order` (including the details page order), `address` and `like` reset to their initial state on `logout.fulfilled`.
+- React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
+- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer) and `memberData` (written by `MemberService` on login/signup/getMe, removed on logout; never read).
+- Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size, Checkout's address view (summary/list/form) and paying flag.
+
+## Checkout page (`pages/Checkout`, route `/checkout`)
+- Flow: CartDrawer "Checkout" → `cart/checkout` (`POST /member/orders/bulk`, clears the local cart) → navigate to `/checkout` → choose address → Pay.
+- `index.tsx`: shows "Loading..." until `member.status` settles, then `LoginPrompt` (`components/LoginPrompt`) for guests or `CheckoutContent`.
+- `CheckoutContent`: dispatches `fetchMyOrders()` on mount; `findCheckoutOrder()` (`lib/utils/checkout.ts`) picks the IN_CART order with items, else `EmptyCheckout` (or an error if loading failed). Layout (`SummaryLayout`): `DeliveryAddress` + `OrderItems` left, `CheckoutSummary` right (last on phones).
+- `DeliveryAddress/`: fetches addresses; switches between summary, list (radio → `selectAddress`, edit/delete/make default) and form. With no saved address it shows the add form directly. Add/update errors show inside the form; delete/default errors are popups.
+- `CheckoutSummary`: `PriceSummary` from saved backend totals (`orderTotal` + `orderDelivery`). Pay is disabled until an address is selected; it sends `payOrder({ orderId, addressId })`, then navigates to `/orders`. A failed payment reloads orders so new prices show. "Cancel order" deletes the order after a confirm dialog.
+
+## My orders page (`pages/Orders`, route `/orders`)
+- History of paid orders; it never pays. Reached from the account menu (`AuthModal` "My orders" button, logged in only) and after paying.
+- `index.tsx`: same layout and login handling as Checkout (title "My orders", `LoginPrompt` for guests), then `OrderHistory`.
+- `OrderHistory`: dispatches `fetchMyOrders()` and shows "Loading..." until this page's own load ends (no stale or empty flash), an error text if it failed. Then `UnpaidOrderBar` (light yellow, from `findCheckoutOrder()`, links to `/checkout`), `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `OrderList` of `OrderBox`es; `EmptyOrders` when there is no history order at all, "No orders here." when only the filter is empty.
+- `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), title and total with shipping, "View details" link to `/orders/:id`.
+- Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `getOrderTitle`, `formatItemCount`, `ORDER_STATUS_NAMES`.
+
+## Order details page (`pages/OrderDetail`, route `/orders/:id`)
+- `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.
+- `OrderDetailContent`: dispatches `fetchOrderById(id)`. Shows the fresh `current` once loaded, else the same-id order from `order.orders` right away; "Loading..." only when neither exists (e.g. after a refresh). `OrderNotFound` on 404 (even over the list copy), an error text on other failures only when nothing is shown; redirects IN_CART orders to `/checkout`.
+- `OrderDetails`: `OrderHeading` (title "Order #XXXXXX", date, status), then `SummaryLayout` with `OrderAddressBox` (the order's saved `orderAddress`, never the member's current addresses) + `OrderItems`, and `OrderSummaryBox` (`PriceSummary`, no actions).
+
+## Code style
+- Function components, named exports (`export function CartDrawer()`); pages use `export default function`. Props typed with a local `type XProps`.
+- Styling with CSS Modules (`import styles from "./X.module.css"`, camelCase class names) plus Joy components (`Typography level=...`, `Button`, `Drawer`, `IconButton`, `Card`, `AspectRatio`, `Input`). Inline `sx` / `slotProps` for Joy-specific tweaks. Joy's `Typography` ignores margins set in CSS modules (its own margin wins), so set Typography spacing with `sx` (e.g. `sx={{ mb: 5 }}`); the same applies to `color` (see `SummaryRow`). Joy imported both per-path (`@mui/joy/Button`) and from the barrel (`@mui/joy`).
+- Section comments: `//* NAME` in slices/components, `//! ------- method -------` above service methods.
+- Import alias `@/` → `src/` (vite.config.ts + tsconfig paths). Code mixes `@/` and relative `../../` imports; prefer `@/` in new code.
+- One component per file. A small component used by only one parent goes in its own file in the parent's folder. Helper functions go in src/lib/utils.
+- Types via `import type` (`verbatimModuleSyntax` is on). Status strings: `"idle" | "loading" | "succeeded" | "failed"`.
+
+## Method size
+- Each method or function does one job. If it does several, split it into small, clearly named helpers (private methods in classes).
+- The main method should read like a list of steps, like `payOrder` in the backend's `Order.service.ts` (separate backend repo).
+- Avoid deep nesting. Return or throw early instead.
+- Do not split code that is already short and clear just to make more methods.
+- Apply this to new and changed code only. Do not refactor other code unless asked.
+
+## User feedback (errors / success)
+- All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `AddressOption`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
+- Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike).
+- Loading/empty/error states are inline `Typography` text ("Loading...", "Product not found.", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
+- Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).
+
+## Commands
+- `npm install`
+- `npm run dev` – Vite dev server
+- `npm run build` – `tsc -b && vite build`
+- `npm run lint` – oxlint (`.oxlintrc.json`: react, typescript, oxc plugins)
+- `npm run preview` – serve the built app
+- Env (`.env`, git-ignored): `VITE_SERVER_API` – backend base URL. No test setup exists.
+
+## Known issues, unfinished work, inconsistencies (as of 2026-12-29)
+- `pages/Home` hard-codes `http://localhost:3030/product` and uses `fetch` instead of `ProductService` / `VITE_SERVER_API`.
+- `lib/config.ts` exports `serverApi` from `VITE_API_URL`, which is not defined in `.env` and is unused; services each re-read `VITE_SERVER_API`.
+- `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used. `normalizeCollab` is unused.
+- Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
+- `ProductCard` shows a fake count of 48 when `soldCount === 0`; ratings are hard-coded to 5 stars everywhere.
+- `ProductDetail` shows "Loading..." when status is `failed` and product is null, so "Product not found." is unreachable.
+- `getMyOrders` fetches max 50 orders, so older history is not shown.
+- `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
+- `CartItem.module.css` defines `.qty` twice; pagination uses clickable `<span>`s (no buttons/keyboard access).
+- oxlint warnings: `set-state-in-effect` (ProductDetail, SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).
+- Commented-out `ClothType` code in `lib/enums/clothes.enum.ts`; stray "adjust path to your store types" comment in `cartSlice.ts`.

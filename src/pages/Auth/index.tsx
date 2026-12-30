@@ -6,67 +6,76 @@ import Button from "@mui/joy/Button";
 import styles from "./Auth.module.css";
 import { useAppDispatch } from "@/hooks";
 import { login, signup } from "../../features/auth/memberSlice";
+import { likeProduct } from "@/features/like/likeSlice";
 import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
-import { Messages } from "@/lib/config";
+import {
+  getAuthFormError,
+  type AuthMode,
+  type AuthRouteState,
+} from "@/lib/utils/authForm";
 
-type Mode = "login" | "signup";
+// Same popup shape as the backend's errors
+function showFormError(message: string) {
+  return sweetErrorHandling({ response: { data: { message } } });
+}
 
 export default function Auth() {
   const location = useLocation();
-  const initialMode = (location.state as { mode?: Mode })?.mode ?? "login";
+  // Kept while switching Log in / Sign up or after a wrong password: only
+  // local state changes, the router state stays
+  const routeState = (location.state as AuthRouteState | null) ?? {};
+  const initialMode = routeState.mode ?? "login";
   const [memberNick, setMemberNick] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
-  const [mode, setMode] = useState<Mode>(initialMode);
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [memberPassword, setMemberPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  // Rejects with the backend error when login or signup fails
+  async function submitCredentials() {
+    if (mode === "login") {
+      await dispatch(login({ memberEmail, memberPassword })).unwrap();
+      sweetTopSmallSuccessAlert("Welcome back!");
+      return;
+    }
+    await dispatch(
+      signup({ memberNick, memberEmail, memberPassword }),
+    ).unwrap();
+    sweetTopSmallSuccessAlert("Account created!");
+  }
+
+  // Likes the remembered product once (not awaited: a failure shows the normal
+  // like popup on the page they return to), then goes back; replace keeps
+  // Back from returning to this form
+  function returnAfterAuth() {
+    if (routeState.likeProductId) {
+      dispatch(likeProduct(routeState.likeProductId));
+    }
+    navigate(routeState.from ?? "/", { replace: true });
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (
-      mode === "signup" &&
-      (!memberNick || !memberEmail || !memberPassword || !confirmPassword)
-    ) {
-      await sweetErrorHandling({
-        response: { data: { message: Messages.error3 } },
-      });
-      return;
-    }
-
-    if (mode === "login" && (!memberEmail || !memberPassword)) {
-      await sweetErrorHandling({
-        response: { data: { message: Messages.error3 } },
-      });
-      return;
-    }
-
-    if (mode === "signup" && memberPassword !== confirmPassword) {
-      await sweetErrorHandling({
-        response: { data: { message: "Passwords do not match!" } },
-      });
-      return;
-    }
+    const formError = getAuthFormError(mode, {
+      memberNick,
+      memberEmail,
+      memberPassword,
+      confirmPassword,
+    });
+    if (formError) return showFormError(formError);
 
     try {
-      if (mode === "login") {
-        await dispatch(login({ memberEmail, memberPassword })).unwrap();
-        sweetTopSmallSuccessAlert("Welcome back!");
-      } else {
-        await dispatch(
-          signup({ memberNick, memberEmail, memberPassword }),
-        ).unwrap();
-        sweetTopSmallSuccessAlert("Account created!");
-      }
-      navigate("/");
+      await submitCredentials();
     } catch (err) {
-      await sweetErrorHandling(err);
+      return sweetErrorHandling(err);
     }
+    returnAfterAuth();
   };
 
   return (

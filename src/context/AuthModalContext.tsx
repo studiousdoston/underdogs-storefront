@@ -3,7 +3,9 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 type AuthModalContextType = {
   isOpen: boolean;
   open: () => void;
-  close: () => void;
+  openToLike: (productId: string) => void; // a guest clicked this product's heart
+  close: () => void; // also forgets likeProductId
+  likeProductId: string | null; // liked after login or signup (see pages/Auth)
 };
 
 const AuthModalContext = createContext<AuthModalContextType | undefined>(
@@ -12,13 +14,22 @@ const AuthModalContext = createContext<AuthModalContextType | undefined>(
 
 export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [likeProductId, setLikeProductId] = useState<string | null>(null);
 
   return (
     <AuthModalContext.Provider
       value={{
         isOpen,
         open: () => setIsOpen(true),
-        close: () => setIsOpen(false),
+        openToLike: (productId: string) => {
+          setLikeProductId(productId);
+          setIsOpen(true);
+        },
+        close: () => {
+          setLikeProductId(null);
+          setIsOpen(false);
+        },
+        likeProductId,
       }}
     >
       {children}
