@@ -2,22 +2,33 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import MemberService from "../../services/MemberService";
 import type { LoginInput, Member, MemberInput } from "../../lib/types/member";
+import { getApiErrorMessage } from "@/lib/utils/apiError";
 
 const memberService = new MemberService();
 
-//* SIGN UP
-export const signup = createAsyncThunk(
+type RejectMessage = { rejectValue: string };
+
+//* SIGN UP (rejects with the backend message, shown by the Auth page)
+export const signup = createAsyncThunk<Member, MemberInput, RejectMessage>(
   "member/signup",
-  async (input: MemberInput) => {
-    return await memberService.signup(input);
+  async (input, { rejectWithValue }) => {
+    try {
+      return await memberService.signup(input);
+    } catch (err) {
+      return rejectWithValue(getApiErrorMessage(err));
+    }
   },
 );
 
-//* LOGIN
-export const login = createAsyncThunk(
+//* LOGIN (rejects with the backend message, shown by the Auth page)
+export const login = createAsyncThunk<Member, LoginInput, RejectMessage>(
   "member/login",
-  async (input: LoginInput) => {
-    return await memberService.login(input);
+  async (input, { rejectWithValue }) => {
+    try {
+      return await memberService.login(input);
+    } catch (err) {
+      return rejectWithValue(getApiErrorMessage(err));
+    }
   },
 );
 

@@ -4,6 +4,7 @@ import Typography from "@mui/joy/Typography";
 import Input from "@mui/joy/Input";
 import Button from "@mui/joy/Button";
 import styles from "./Auth.module.css";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useAppDispatch } from "@/hooks";
 import { login, signup } from "../../features/auth/memberSlice";
 import { likeProduct } from "@/features/like/likeSlice";
@@ -16,6 +17,7 @@ import {
   type AuthMode,
   type AuthRouteState,
 } from "@/lib/utils/authForm";
+import { Messages } from "@/lib/config";
 
 // Same popup shape as the backend's errors
 function showFormError(message: string) {
@@ -37,7 +39,7 @@ export default function Auth() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  // Rejects with the backend error when login or signup fails
+  // Rejects with the backend message (a string) when login or signup fails
   async function submitCredentials() {
     if (mode === "login") {
       await dispatch(login({ memberEmail, memberPassword })).unwrap();
@@ -73,7 +75,8 @@ export default function Auth() {
     try {
       await submitCredentials();
     } catch (err) {
-      return sweetErrorHandling(err);
+      // The form state is untouched, so everything typed stays
+      return showFormError(typeof err === "string" ? err : Messages.error1);
     }
     returnAfterAuth();
   };
@@ -107,23 +110,26 @@ export default function Auth() {
           <Input
             placeholder="Email"
             type="email"
+            autoComplete="email"
             size="lg"
             className={styles.input}
             value={memberEmail}
             onChange={(e) => setMemberEmail(e.target.value)}
           />
-          <Input
+          <PasswordInput
             placeholder="Password"
-            type="password"
+            autoComplete={
+              mode === "login" ? "current-password" : "new-password"
+            }
             size="lg"
             className={styles.input}
             value={memberPassword}
             onChange={(e) => setMemberPassword(e.target.value)}
           />
           {mode === "signup" && (
-            <Input
+            <PasswordInput
               placeholder="Confirm password"
-              type="password"
+              autoComplete="new-password"
               size="lg"
               className={styles.input}
               value={confirmPassword}
