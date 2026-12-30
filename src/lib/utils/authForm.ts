@@ -1,4 +1,5 @@
 import { Messages } from "@/lib/config";
+import { validateNewPassword, validateNick } from "@/lib/utils/memberRules";
 
 export type AuthMode = "login" | "signup";
 
@@ -28,8 +29,10 @@ export function getAuthFormError(
   values: AuthFormValues,
 ): string | null {
   if (hasEmptyField(mode, values)) return Messages.error3;
-  if (mode === "signup" && values.memberPassword !== values.confirmPassword) {
-    return "Passwords do not match!";
-  }
-  return null;
+  // Older members may have a shorter password, so login has no more checks
+  if (mode === "login") return null;
+  return (
+    validateNick(values.memberNick) ??
+    validateNewPassword(values.memberPassword, values.confirmPassword)
+  );
 }

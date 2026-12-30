@@ -20,7 +20,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
-- `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used for Password and Confirm password on the Auth page; meant for the change password form too.
+- `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
 - `components/FormField` – label + Joy `Input` in `READABLE_FONT`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
 - `components/AddressForm` and `components/AddressActions` (Edit / Delete / Make default buttons) – shared by Checkout and My Page, together with the hook `features/address/useAddressActions(onChanged?)` (`saveNew`, `saveChanges`, `remove` with confirm dialog, `makeDefault`). The pages decide which view opens next.
 - `AddressForm` depends on the country: `CountrySelect` (`useCountries` → `GET /settings/countries`, "Try again" on failure, form stays usable), then `KoreanAddressFields` (with `AddressSearch`) or `ForeignAddressFields`. Another country clears the fields, the saved country brings its values back (`getValuesForCountry`). A search result clears Details only when it replaces a different address (`applyFoundAddress`). KR never has city/region. `validateAddressForm` has the same rules, order and messages as the backend's `Address.service.ts`; in PATCH, `""` removes a field.
@@ -31,10 +31,10 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Data flow
 Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
-- Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows.
+- Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows. Methods that send a password (`signup`, `login`, `changePassword`) log only `getApiErrorMessage(err)`, because the axios error contains the sent data.
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
-- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` or `normalizeProduct()` instead of reading fields directly.
 
 ## Where state lives
@@ -79,11 +79,13 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
 
 ## My Page (`pages/MyPage`, route `/my-page`)
-- Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Planned: `/my-page/security`. Sections use `MyPageSection` (box, title, optional note).
+- Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Sections use `MyPageSection` (box, title, optional note).
 - `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
 - `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
 - `Addresses/` (`/my-page/addresses`): loading, `AddressesError` with "Try again", or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
-- Helpers: `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
+- `Security/` (`/my-page/security`): `ChangePasswordForm` with three `PasswordField`s (label + `PasswordInput`). Calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing.
+- Phone (`lib/utils/profile.ts`): Korean numbers get hyphens while typing; text starting with "+" stays as typed. `normalizePhone` (same as the backend's; `+82 10...` → `010...`) is used to compare, check and send.
+- Helpers: `lib/utils/memberRules.ts` (the only username and new password rules, also used by signup in `authForm.ts`; login never checks the length), `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
 - `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.

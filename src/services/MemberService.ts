@@ -4,11 +4,15 @@ import type {
   LoginInput,
   Member,
   MemberInput,
+  PasswordChange,
   ProfileChanges,
 } from "../lib/types/member";
+import { getApiErrorMessage } from "@/lib/utils/apiError";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
 
+// Methods that send a password log only the message: the axios error also holds
+// the sent data
 class MemberService {
   private readonly path: string;
 
@@ -23,7 +27,7 @@ class MemberService {
       const result = await axios.post(url, input, { withCredentials: true });
       return result.data.member;
     } catch (err) {
-      console.log("ERROR, signup:", err);
+      console.log("ERROR, signup:", getApiErrorMessage(err));
       throw err;
     }
   }
@@ -35,7 +39,7 @@ class MemberService {
       const result = await axios.post(url, input, { withCredentials: true });
       return result.data.member;
     } catch (err) {
-      console.log("ERROR, login:", err);
+      console.log("ERROR, login:", getApiErrorMessage(err));
       throw err;
     }
   }
@@ -60,6 +64,17 @@ class MemberService {
       return result.data.member;
     } catch (err) {
       console.log("ERROR, updateProfile:", err);
+      throw err;
+    }
+  }
+
+  //! ------- changePassword -------
+  public async changePassword(input: PasswordChange): Promise<void> {
+    try {
+      const url = `${this.path}/member/password`;
+      await axios.patch(url, input, { withCredentials: true });
+    } catch (err) {
+      console.log("ERROR, changePassword:", getApiErrorMessage(err));
       throw err;
     }
   }

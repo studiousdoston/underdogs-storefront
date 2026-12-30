@@ -24,6 +24,7 @@ import Likes from "./pages/Likes";
 import MyPage from "./pages/MyPage";
 import { Addresses } from "./pages/MyPage/Addresses";
 import { Profile } from "./pages/MyPage/Profile";
+import { Security } from "@/pages/MyPage/Security";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -60,6 +61,7 @@ function App() {
                 <Route path="/my-page" element={<MyPage />}>
                   <Route index element={<Profile />} />
                   <Route path="addresses" element={<Addresses />} />
+                  <Route path="security" element={<Security />} />
                 </Route>
               </Routes>
             </div>

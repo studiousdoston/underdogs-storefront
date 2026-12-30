@@ -38,6 +38,12 @@ export interface ProfileChanges {
   memberPhone?: string; // empty removes the phone
 }
 
+// PATCH /member/password
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface MemberUpdateInput {
   _id: string;
   memberType?: MemberType;

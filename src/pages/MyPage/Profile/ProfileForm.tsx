@@ -9,10 +9,10 @@ import {
 } from "@/features/auth/memberSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import type { Member } from "@/lib/types/member";
+import { NICK_MAX } from "@/lib/utils/memberRules";
 import {
   formatPhone,
   getProfileChanges,
-  NICK_MAX,
   toPhoneInput,
   toProfileFormValues,
   validateProfileChanges,
@@ -80,7 +80,7 @@ export function ProfileForm({ member }: ProfileFormProps) {
         }
         onBlur={addPhoneHyphens}
         placeholder="010-1234-5678"
-        inputProps={{ inputMode: "tel", autoComplete: "tel-national" }}
+        inputProps={{ inputMode: "tel", autoComplete: "tel" }}
       />
       <FormField
         label="Email"
