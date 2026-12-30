@@ -1,13 +1,6 @@
-import { Link } from "react-router-dom";
 import type { Product } from "@/lib/types/product";
-import {
-  getProductName,
-  getProductPrice,
-  getProductDiscount,
-  getProductImages,
-  getProductSoldNum,
-} from "@/lib/types/product";
-import { ProductCard } from "../ProductCard";
+import { toCardProduct } from "@/lib/utils/normalizeProducts";
+import { ProductCardLink } from "@/components/ProductCardLink";
 import { Typography } from "@mui/joy";
 
 import styles from "./ProductGrid.module.css";
@@ -38,19 +31,7 @@ export function ProductGrid({ products, loading }: ProductGridProps) {
   return (
     <div className={styles.grid}>
       {products.map((item) => (
-        <Link
-          key={item._id}
-          to={`/product/${item._id}`}
-          className={styles.productLink}
-        >
-          <ProductCard
-            imageUrl={getProductImages(item)[0]}
-            name={getProductName(item)}
-            price={getProductPrice(item)}
-            discount={getProductDiscount(item)}
-            soldCount={getProductSoldNum(item)}
-          />
-        </Link>
+        <ProductCardLink key={item._id} product={toCardProduct(item)} />
       ))}
     </div>
   );

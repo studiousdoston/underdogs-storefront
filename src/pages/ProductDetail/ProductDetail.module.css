@@ -36,11 +36,14 @@
   margin-bottom: 8px;
 }
 
-.addToCart {
-  width: 100%;
+/* Add to Cart takes the free width; the heart sits on its right */
+.cartRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-top: 8px;
 }
-.relatedLink {
-  text-decoration: none;
-  color: inherit;
+
+.addToCart {
+  flex: 1;
 }

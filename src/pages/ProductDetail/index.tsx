@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
 import { StoreHeader } from "../../components/StoreHeader";
 import { ProductGallery } from "../../components/ProductGallery";
 import { SizeSelector } from "../../components/SizeSelector";
 import { ProductSection } from "../../components/ProductSection";
-import { ProductCard } from "../../components/ProductCard";
+import { ProductCardLink } from "@/components/ProductCardLink";
+import { LikeButton } from "@/components/LikeButton";
+import { toCardProduct } from "@/lib/utils/normalizeProducts";
 import { Footer } from "../../components/Footer";
 import { Price } from "@/components/Price";
 import { useAppDispatch, useAppSelector } from "../../hooks";
@@ -137,32 +139,23 @@ export default function ProductDetail() {
             selected={selectedSize}
             onSelect={setSelectedSize}
           />
-          <Button
-            size="lg"
-            className={styles.addToCart}
-            disabled={!selectedSize}
-            onClick={handleAddToCart}
-          >
-            Add to Cart
-          </Button>
+          <div className={styles.cartRow}>
+            <Button
+              size="lg"
+              className={styles.addToCart}
+              disabled={!selectedSize}
+              onClick={handleAddToCart}
+            >
+              Add to Cart
+            </Button>
+            <LikeButton productId={product._id} iconSize={26} />
+          </div>
         </div>
       </div>
 
       <ProductSection title="You may also like">
         {related.map((item) => (
-          <Link
-            key={item._id}
-            to={`/product/${item._id}`}
-            className={styles.relatedLink}
-          >
-            <ProductCard
-              imageUrl={getProductImages(item)[0]}
-              name={getProductName(item)}
-              price={getProductPrice(item)}
-              discount={getProductDiscount(item)}
-              soldCount={getProductSoldNum(item)}
-            />
-          </Link>
+          <ProductCardLink key={item._id} product={toCardProduct(item)} />
         ))}
       </ProductSection>
 

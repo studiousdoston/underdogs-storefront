@@ -23,7 +23,13 @@ export function ProductCard({
   soldCount = 0,
 }: Omit<Product, "id">) {
   return (
-    <Card variant="plain" className={styles.card}>
+    // Joy's own --Card-padding beats the CSS module; reading it from
+    // --product-card-padding lets ProductCardLink place the heart inside the photo
+    <Card
+      variant="plain"
+      className={styles.card}
+      sx={{ "--Card-padding": "var(--product-card-padding, 1rem)" }}
+    >
       <div className={styles.media}>
         <AspectRatio ratio="3/4">
           <img src={imageUrl} alt={name} />

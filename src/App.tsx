@@ -13,19 +13,27 @@ import { SearchModalProvider } from "./context/SearchModalContext";
 import { SearchModal } from "./components/Modals/SearchModal";
 import { CartModalProvider } from "./context/CartModalContext";
 import { CartDrawer } from "./components/Modals/CartDrawer";
-import { useAppDispatch } from "./hooks";
+import { useAppDispatch, useAppSelector } from "./hooks";
 import { useEffect } from "react";
 import { fetchMe } from "./features/auth/memberSlice";
 import CollabDetail from "./pages/CollabDetail";
 import Checkout from "./pages/Checkout";
+import { fetchLikedIds } from "./features/like/likeSlice";
 import OrderDetail from "./pages/OrderDetail";
 
 function App() {
   const dispatch = useAppDispatch();
 
+  const memberId = useAppSelector((state) => state.member.user?._id);
+
   useEffect(() => {
     dispatch(fetchMe());
   }, [dispatch]);
+
+  // Liked ids once a member is known: login check, login or signup
+  useEffect(() => {
+    if (memberId) dispatch(fetchLikedIds());
+  }, [dispatch, memberId]);
 
   return (
     <AuthModalProvider>

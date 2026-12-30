@@ -1,4 +1,12 @@
 import type { Product } from "@/components/ProductCard/index";
+import {
+  getProductDiscount,
+  getProductImages,
+  getProductName,
+  getProductPrice,
+  getProductSoldNum,
+  type Product as StoreProduct,
+} from "@/lib/types/product";
 
 const BACKEND_URL = import.meta.env.VITE_SERVER_API as string;
 export function normalizeProduct(rawItem: any): Product {
@@ -22,5 +30,17 @@ export function normalizeProduct(rawItem: any): Product {
     soldCount: isCloth ? rawItem.clothSoldNum : rawItem.accessorySoldNum,
     imageUrl,
     rating: 5,
+  };
+}
+
+// Card shape from a typed backend product, read with the getters
+export function toCardProduct(product: StoreProduct): Product {
+  return {
+    id: product._id,
+    imageUrl: getProductImages(product)[0],
+    name: getProductName(product),
+    price: getProductPrice(product),
+    discount: getProductDiscount(product),
+    soldCount: getProductSoldNum(product),
   };
 }

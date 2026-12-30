@@ -1,0 +1,39 @@
+/* Invisible 40px tap target around the heart: no circle, background or shadow */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%; /* round focus ring */
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icon {
+  transition: transform 150ms ease-out;
+}
+
+.button:hover .icon {
+  transform: scale(1.1);
+}
+
+/* White inner ring + dark outer ring: visible on light and dark photos */
+.button:focus-visible {
+  outline: 2px solid #1f1f1f;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
+
+  .button:hover .icon {
+    transform: none;
+  }
+}

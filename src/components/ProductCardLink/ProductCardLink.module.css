@@ -1,0 +1,27 @@
+/* The heart is positioned against this box. --product-card-padding is also the
+   Card's padding (see ProductCard), so the photo starts that far inside */
+.wrapper {
+  --product-card-padding: 1rem; /* Joy Card's default (size md) */
+  --heart-gap: 10px; /* visible heart to the photo's top and right edges */
+  --heart-inset: 9px; /* (40px button - 22px heart) / 2 */
+  position: relative;
+}
+
+.link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Fully inside the photo, top right; the discount badge stays top left */
+.like {
+  position: absolute;
+  top: calc(
+    var(--product-card-padding) + var(--heart-gap) - var(--heart-inset)
+  );
+  right: calc(
+    var(--product-card-padding) + var(--heart-gap) - var(--heart-inset)
+  );
+  z-index: 2;
+  line-height: 0;
+}

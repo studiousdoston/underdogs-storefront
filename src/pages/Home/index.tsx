@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Footer } from "../../components/Footer";
 import { Navbar } from "../../components/Navbar";
-import { ProductCard, type Product } from "../../components/ProductCard";
+import { type Product } from "../../components/ProductCard";
+import { ProductCardLink } from "@/components/ProductCardLink";
 import { ProductSection } from "../../components/ProductSection";
 import { BrandVideo } from "./BrandVideo";
 import { normalizeProduct } from "@/lib/utils/normalizeProducts";
@@ -63,13 +64,10 @@ export default function Home() {
           ))
         ) : bestSellers.length > 0 ? (
           bestSellers.map((product) => (
-            <Link
+            <ProductCardLink
               key={`bestseller-${product.id}`}
-              to={`/product/${product.id}`}
-              className={styles.productLink}
-            >
-              <ProductCard {...product} />
-            </Link>
+              product={product}
+            />
           ))
         ) : (
           <p>No best sellers found.</p>
@@ -85,13 +83,7 @@ export default function Home() {
           ))
         ) : newDrops.length > 0 ? (
           newDrops.map((product) => (
-            <Link
-              key={`newdrop-${product.id}`}
-              to={`/product/${product.id}`}
-              className={styles.productLink}
-            >
-              <ProductCard {...product} />
-            </Link>
+            <ProductCardLink key={`newdrop-${product.id}`} product={product} />
           ))
         ) : (
           <p>No new drops found.</p>
