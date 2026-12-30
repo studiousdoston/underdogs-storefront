@@ -24,6 +24,11 @@ export function AuthModal() {
     navigate("/auth", { state: { mode } });
   }
 
+  function goToOrders() {
+    close();
+    navigate("/orders");
+  }
+
   const handleLogout = async () => {
     try {
       await dispatch(logout()).unwrap();
@@ -65,6 +70,9 @@ export function AuthModal() {
               You're signed in to your account
             </Typography>
             <div className={styles.buttonGroup}>
+              <Button size="lg" variant="outlined" onClick={goToOrders}>
+                My orders
+              </Button>
               <Button
                 size="lg"
                 variant="solid"

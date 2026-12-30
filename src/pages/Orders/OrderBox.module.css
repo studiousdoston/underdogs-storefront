@@ -1,0 +1,38 @@
+/* Same card look as the checkout boxes */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+/* Date and number left, status right; wraps on narrow phones */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* Photos, then title and total beside them, vertically centered;
+   when there is no room beside the photos (phones) the text wraps below */
+.body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+/* Needs at least 160px beside the photos, else it moves to the next line */
+.info {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+/* Long product names wrap instead of overflowing */
+.title {
+  overflow-wrap: anywhere;
+}

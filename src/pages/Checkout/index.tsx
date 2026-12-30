@@ -1,9 +1,9 @@
 import Typography from "@mui/joy/Typography";
 import { StoreHeader } from "@/components/StoreHeader";
 import { Footer } from "@/components/Footer";
+import { LoginPrompt } from "@/components/LoginPrompt";
 import { useAppSelector } from "@/hooks";
 import { CheckoutContent } from "./CheckoutContent";
-import { LoginPrompt } from "./LoginPrompt";
 import styles from "./Checkout.module.css";
 
 export default function Checkout() {
@@ -26,7 +26,7 @@ export default function Checkout() {
         ) : checkingLogin ? (
           <Typography level="body-md">Loading...</Typography>
         ) : (
-          <LoginPrompt />
+          <LoginPrompt text="Please log in to choose a delivery address and place your order." />
         )}
       </div>
 

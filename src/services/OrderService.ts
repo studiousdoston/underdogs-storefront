@@ -20,6 +20,8 @@ export type OrderDto = {
   orderTotal: number; // products after discounts, without shipping
   orderDelivery: number; // shipping fee
   items: OrderItemDto[];
+  orderPaidAt?: string; // ISO date the order was paid; missing on old orders
+  createdAt: string; // ISO date the order was created
 };
 
 class OrderService {

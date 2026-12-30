@@ -1,0 +1,19 @@
+/* Light yellow note: text on the left, button on the right */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid #f3e2a9;
+  border-radius: 8px;
+  background-color: #fff8e1;
+}
+
+/* Phones: the button goes under the text, full width */
+@media (max-width: 600px) {
+  .button {
+    width: 100%;
+  }
+}

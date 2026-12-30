@@ -12,7 +12,7 @@ import styles from "./OrderItemRow.module.css";
 
 type OrderItemRowProps = {
   item: OrderItemDto;
-  showImage?: boolean; // the Checkout page shows photos; the Orders page does not
+  showImage?: boolean; // shows the product photo on the left
 };
 
 //* Name, size and quantity on the left; price per item and line total on the right

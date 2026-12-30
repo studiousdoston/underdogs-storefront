@@ -1,0 +1,26 @@
+/* min-width 0: on narrow phones the tiles shrink instead of overflowing the box */
+.photos {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Same size as the checkout item photos (64 x 80), shrinking with the same shape */
+.photo,
+.more {
+  width: 64px;
+  min-width: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f2f2f2;
+}

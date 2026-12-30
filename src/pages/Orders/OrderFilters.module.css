@@ -1,0 +1,6 @@
+/* Wraps to a second line on narrow phones */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -9,6 +9,3 @@ export function findCheckoutOrder(orders: OrderDto[]): OrderDto | null {
     ) ?? null
   );
 }
-
-// Orders page tab that shows paid orders; passed as router state after paying
-export const PAID_ORDERS_TAB = "On the process";

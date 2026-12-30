@@ -8,7 +8,6 @@ import type { OrderDto } from "@/services/OrderService";
 import { PriceSummary } from "@/components/PriceSummary";
 import { getOrderOriginalTotal } from "@/lib/utils/orderTotals";
 import { formatMoney, getTotalToPay } from "@/lib/utils/price";
-import { PAID_ORDERS_TAB } from "@/lib/utils/checkout";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
 import styles from "./CheckoutSummary.module.css";
 
@@ -36,7 +35,7 @@ export function CheckoutSummary({ order }: CheckoutSummaryProps) {
     );
     setPaying(false);
     if (payOrder.fulfilled.match(result)) {
-      navigate("/orders", { state: { tab: PAID_ORDERS_TAB } });
+      navigate("/orders");
     }
   }
 
