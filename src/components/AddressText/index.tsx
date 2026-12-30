@@ -1,13 +1,13 @@
 import Typography from "@mui/joy/Typography";
 import Chip from "@mui/joy/Chip";
-import type { MemberAddress } from "@/lib/types/address";
+import type { AddressLines } from "@/lib/types/address";
+import { formatCityAndRegion } from "@/lib/utils/address";
+import { getCountryName } from "@/lib/utils/country";
 import { READABLE_FONT } from "@/theme";
 
 type AddressTextProps = {
   // A saved address, or the copy saved on an order (no default flag)
-  address: Pick<MemberAddress, "postalCode" | "address" | "addressDetail"> & {
-    isDefault?: boolean;
-  };
+  address: AddressLines & { isDefault?: boolean };
 };
 
 // The address lines in a readable font, with a "Default" tag on the default one
@@ -19,6 +19,7 @@ export function AddressText({ address }: AddressTextProps) {
     fontFamily: READABLE_FONT,
     overflowWrap: "anywhere",
   } as const;
+  const cityAndRegion = formatCityAndRegion(address);
 
   return (
     <span>
@@ -35,12 +36,26 @@ export function AddressText({ address }: AddressTextProps) {
           {address.addressDetail}
         </Typography>
       )}
+      {cityAndRegion && (
+        <Typography component="span" level="body-sm" sx={text}>
+          {cityAndRegion}
+        </Typography>
+      )}
+      {address.postalCode && (
+        <Typography
+          component="span"
+          level="body-sm"
+          sx={{ ...text, color: "#666" }}
+        >
+          {address.postalCode}
+        </Typography>
+      )}
       <Typography
         component="span"
         level="body-sm"
         sx={{ ...text, color: "#666" }}
       >
-        {address.postalCode}
+        {getCountryName(address.country)}
       </Typography>
     </span>
   );

@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, Ref } from "react";
 import FormControl from "@mui/joy/FormControl";
 import FormHelperText from "@mui/joy/FormHelperText";
 import FormLabel from "@mui/joy/FormLabel";
@@ -18,6 +18,7 @@ type FormFieldProps = {
     InputHTMLAttributes<HTMLInputElement>,
     "inputMode" | "autoComplete" | "maxLength"
   >;
+  inputRef?: Ref<HTMLInputElement>; // e.g. to focus the field
 };
 
 // FormControl links the label to the input, so tapping the label focuses it
@@ -31,6 +32,7 @@ export function FormField({
   placeholder,
   helperText,
   inputProps,
+  inputRef,
 }: FormFieldProps) {
   return (
     <FormControl required={required} disabled={disabled}>
@@ -41,7 +43,7 @@ export function FormField({
         placeholder={placeholder}
         onChange={(e) => onChange?.(e.target.value)}
         onBlur={onBlur}
-        slotProps={{ input: inputProps }}
+        slotProps={{ input: { ...inputProps, ref: inputRef } }}
         sx={{ fontFamily: READABLE_FONT }}
       />
       {helperText && (

@@ -2,13 +2,21 @@ import { useState, type FormEvent } from "react";
 import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
 import { FormError } from "@/components/FormError";
-import { FormField } from "@/components/FormField";
-import type { AddressFormValues, MemberAddress } from "@/lib/types/address";
+import type {
+  AddressFormValues,
+  FoundAddress,
+  MemberAddress,
+} from "@/lib/types/address";
 import {
+  applyFoundAddress,
+  getValuesForCountry,
   toFormValues,
-  toPostalCodeDigits,
   validateAddressForm,
 } from "@/lib/utils/address";
+import { isKorea } from "@/lib/utils/country";
+import { CountrySelect } from "./CountrySelect";
+import { ForeignAddressFields } from "./ForeignAddressFields";
+import { KoreanAddressFields } from "./KoreanAddressFields";
 import styles from "./AddressForm.module.css";
 
 type AddressFormProps = {
@@ -33,6 +41,15 @@ export function AddressForm({
     setValues((prev) => ({ ...prev, [field]: value }));
   }
 
+  function changeCountry(country: string) {
+    setValues(getValuesForCountry(country, address));
+    setError(null); // it was about the other country's fields
+  }
+
+  function fillFoundAddress(found: FoundAddress) {
+    setValues((prev) => applyFoundAddress(prev, found));
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const invalid = validateAddressForm(values);
@@ -48,30 +65,16 @@ export function AddressForm({
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <Typography level="title-md">{title}</Typography>
 
-      <FormField
-        label="Postal code"
-        value={values.postalCode}
-        onChange={(v) => setField("postalCode", toPostalCodeDigits(v))}
-        required
-        inputProps={{
-          inputMode: "numeric", // number keyboard on phones
-          autoComplete: "postal-code",
-          maxLength: 5,
-        }}
-      />
-      <FormField
-        label="Address"
-        value={values.address}
-        onChange={(v) => setField("address", v)}
-        required
-        inputProps={{ autoComplete: "address-line1", maxLength: 200 }}
-      />
-      <FormField
-        label="Details (optional)"
-        value={values.addressDetail}
-        onChange={(v) => setField("addressDetail", v)}
-        inputProps={{ autoComplete: "address-line2", maxLength: 100 }}
-      />
+      <CountrySelect value={values.country} onChange={changeCountry} />
+      {isKorea(values.country) ? (
+        <KoreanAddressFields
+          values={values}
+          onChange={setField}
+          onFound={fillFoundAddress}
+        />
+      ) : (
+        <ForeignAddressFields values={values} onChange={setField} />
+      )}
 
       <FormError message={error} />
 

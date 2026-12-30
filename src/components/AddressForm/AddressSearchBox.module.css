@@ -1,0 +1,5 @@
+/* Start height only: Kakao reports its real height, so its logo stays visible */
+.box {
+  height: 400px;
+  border: 1px solid #ddd;
+}

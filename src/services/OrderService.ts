@@ -1,5 +1,5 @@
 import type { ItemSize, OrderStatus } from "@/lib/enums/order.enum";
-import type { MemberAddress } from "@/lib/types/address";
+import type { AddressLines } from "@/lib/types/address";
 import axios from "axios";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
@@ -16,10 +16,7 @@ export type OrderItemDto = {
 };
 
 // Copy of the delivery address saved on the order when it was paid
-export type OrderAddressDto = Pick<
-  MemberAddress,
-  "postalCode" | "address" | "addressDetail"
->;
+export type OrderAddressDto = AddressLines;
 
 export type OrderDto = {
   _id: string;

@@ -21,6 +21,19 @@ class SettingService {
       throw err;
     }
   }
+
+  //! ------- getCountries -------
+  // Country codes we ship to, e.g. ["KR", "JP"]
+  public async getCountries(): Promise<string[]> {
+    try {
+      const url = `${this.path}/settings/countries`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getCountries:", err);
+      throw err;
+    }
+  }
 }
 
 export default SettingService;
