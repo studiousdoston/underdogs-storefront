@@ -10,8 +10,8 @@ export function FreeShippingNote({ amountLeft }: FreeShippingNoteProps) {
   return (
     <Typography level="body-sm" sx={{ color: "#666", mt: 0.5 }}>
       {amountLeft > 0
-        ? `Add ${formatMoney(amountLeft)} more for free shipping`
-        : "You get free shipping!"}
+        ? `Add ${formatMoney(amountLeft)} more for free shipping in Korea`
+        : "Free shipping in Korea!"}
     </Typography>
   );
 }

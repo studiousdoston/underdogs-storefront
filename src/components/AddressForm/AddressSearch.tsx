@@ -5,6 +5,7 @@ import { FormError } from "@/components/FormError";
 import { loadKakaoPostcode } from "@/lib/kakaoPostcode";
 import type { FoundAddress } from "@/lib/types/address";
 import { AddressSearchBox } from "./AddressSearchBox";
+import { AddressSearchHint } from "./AddressSearchHint";
 import styles from "./AddressSearch.module.css";
 
 type AddressSearchProps = {
@@ -63,7 +64,12 @@ export function AddressSearch({ onSelect }: AddressSearchProps) {
       {status === "failed" && (
         <FormError message="Address search is not available right now. Please type your address." />
       )}
-      {status === "open" && <AddressSearchBox onSelect={handleSelect} />}
+      {status === "open" && (
+        <>
+          <AddressSearchHint />
+          <AddressSearchBox onSelect={handleSelect} />
+        </>
+      )}
     </div>
   );
 }

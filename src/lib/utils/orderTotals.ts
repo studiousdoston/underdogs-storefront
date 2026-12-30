@@ -1,4 +1,5 @@
-import type { OrderItemDto } from "@/services/OrderService";
+import type { OrderDto, OrderItemDto } from "@/services/OrderService";
+import { OrderStatus } from "@/lib/enums/order.enum";
 import { roundPrice } from "@/lib/utils/price";
 import { resolveImageUrl } from "@/lib/types/product";
 
@@ -28,5 +29,16 @@ export function getOrderOriginalTotal(items: OrderItemDto[]): number {
       (sum, i) => sum + getOrderItemOriginalPrice(i) * i.itemQuantity,
       0,
     ),
+  );
+}
+
+// The fee is set when paying; until then orderDelivery is 0, which isn't "free".
+// Also true for orders cancelled before they were paid
+export function isShippingUndecided(order: OrderDto): boolean {
+  if (order.orderStatus === OrderStatus.IN_CART) return true;
+  return (
+    order.orderStatus === OrderStatus.CANCELLED &&
+    !order.orderPaidAt &&
+    order.orderDelivery === 0
   );
 }

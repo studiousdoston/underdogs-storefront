@@ -22,7 +22,7 @@ export type OrderDto = {
   _id: string;
   orderStatus: OrderStatus;
   orderTotal: number; // products after discounts, without shipping
-  orderDelivery: number; // shipping fee
+  orderDelivery: number; // shipping fee; 0 until paid, which means "not decided yet"
   items: OrderItemDto[];
   orderPaidAt?: string; // ISO date the order was paid; missing on old orders
   createdAt: string; // ISO date the order was created
@@ -66,15 +66,17 @@ class OrderService {
   }
 
   //! ------- payOrder -------
+  // shippingFee: the fee the customer saw; the backend refuses a different one
   public async payOrder(
     orderId: string,
     addressId: string,
+    shippingFee: number,
   ): Promise<OrderDto> {
     try {
       const url = `${this.path}/member/${orderId}/pay`;
       const result = await axios.patch(
         url,
-        { addressId },
+        { addressId, shippingFee },
         { withCredentials: true },
       );
       return result.data.data;

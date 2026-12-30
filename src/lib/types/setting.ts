@@ -1,5 +1,6 @@
 // Store shipping rules, from GET /settings/shipping
 export interface ShippingSettings {
-  shippingFee: number;
-  freeShippingFrom: number;
+  shippingFee: number; // in Korea
+  shippingFeeAbroad: number;
+  freeShippingFrom: number; // products total; only for Korea
 }

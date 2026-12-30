@@ -127,6 +127,8 @@ type CartState = {
   checkoutStatus: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   shipping: ShippingSettings | null; // null when not loaded or failed to load
+  shippingStatus: "idle" | "loading" | "succeeded" | "failed";
+  shippingRequestId: string | null; // only the latest request may set shipping
 };
 
 const initialState: CartState = {
@@ -134,6 +136,8 @@ const initialState: CartState = {
   checkoutStatus: "idle",
   error: null,
   shipping: null,
+  shippingStatus: "idle",
+  shippingRequestId: null,
 };
 
 const cartSlice = createSlice({
@@ -230,12 +234,21 @@ const cartSlice = createSlice({
         }
         saveCartToStorage(state.items);
       })
-      .addCase(fetchShipping.fulfilled, (state, action) => {
-        state.shipping = action.payload;
+      // Keeps the old settings, so the cart's note doesn't flicker; Checkout
+      // waits for shippingStatus
+      .addCase(fetchShipping.pending, (state, action) => {
+        state.shippingStatus = "loading";
+        state.shippingRequestId = action.meta.requestId;
       })
-      // Hides the shipping lines; checkout does not depend on them
-      .addCase(fetchShipping.rejected, (state) => {
+      .addCase(fetchShipping.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.shippingRequestId) return;
+        state.shipping = action.payload;
+        state.shippingStatus = "succeeded";
+      })
+      .addCase(fetchShipping.rejected, (state, action) => {
+        if (action.meta.requestId !== state.shippingRequestId) return;
         state.shipping = null;
+        state.shippingStatus = "failed";
       });
   },
 });

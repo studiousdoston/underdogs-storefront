@@ -30,22 +30,25 @@ export const fetchOrderById = createAsyncThunk<
   }
 });
 
-//* PAY (addressId: the delivery address chosen on the Checkout page)
+//* PAY (the address chosen and the shipping fee shown on the Checkout page,
+// which also loads the current prices again after a failure)
 export const payOrder = createAsyncThunk<
   OrderDto,
-  { orderId: string; addressId: string },
+  { orderId: string; addressId: string; shippingFee: number },
   { rejectValue: string }
 >(
   "order/pay",
-  async ({ orderId, addressId }, { dispatch, rejectWithValue }) => {
+  async ({ orderId, addressId, shippingFee }, { rejectWithValue }) => {
     try {
-      const result = await orderService.payOrder(orderId, addressId);
+      const result = await orderService.payOrder(
+        orderId,
+        addressId,
+        shippingFee,
+      );
       await sweetTopSmallSuccessAlert("Order paid!");
       return result;
     } catch (err) {
       await sweetErrorHandling(err);
-      // e.g. "Prices have changed": reload so new totals show without a refresh
-      dispatch(fetchMyOrders());
       return rejectWithValue(getApiErrorMessage(err));
     }
   },

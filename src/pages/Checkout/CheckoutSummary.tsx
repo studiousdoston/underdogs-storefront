@@ -7,36 +7,46 @@ import { deleteOrder, payOrder } from "@/features/order/orderSlice";
 import type { OrderDto } from "@/services/OrderService";
 import { PriceSummary } from "@/components/PriceSummary";
 import { getOrderOriginalTotal } from "@/lib/utils/orderTotals";
-import { formatMoney, getTotalToPay } from "@/lib/utils/price";
+import { formatMoney } from "@/lib/utils/price";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
+import { PricesError } from "./PricesError";
+import { useCheckoutTotals } from "./useCheckoutTotals";
 import styles from "./CheckoutSummary.module.css";
 
 type CheckoutSummaryProps = {
   order: OrderDto;
+  onReload: () => Promise<void>; // order, shipping settings and addresses
 };
 
-export function CheckoutSummary({ order }: CheckoutSummaryProps) {
+export function CheckoutSummary({ order, onReload }: CheckoutSummaryProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { selectedAddressId, status: addressStatus } = useAppSelector(
     (state) => state.address,
   );
   const [paying, setPaying] = useState(false);
-  // Saved backend totals; the same sum as the Total line of PriceSummary
-  const total = getTotalToPay(order.orderTotal, order.orderDelivery);
+  // One result for the shipping line, the Pay button and the payment itself
+  const { failed, totals, shippingText } = useCheckoutTotals(order);
   // Hint only once addresses are loaded, so it doesn't flash while loading
   const needsAddress = !selectedAddressId && addressStatus === "succeeded";
 
   async function handlePay() {
-    if (!selectedAddressId) return;
+    if (!selectedAddressId || !totals) return;
     setPaying(true);
     const result = await dispatch(
-      payOrder({ orderId: order._id, addressId: selectedAddressId }),
+      payOrder({
+        orderId: order._id,
+        addressId: selectedAddressId,
+        shippingFee: totals.shippingFee,
+      }),
     );
-    setPaying(false);
     if (payOrder.fulfilled.match(result)) {
       navigate("/orders");
+      return;
     }
+    // e.g. "Prices have changed": Pay waits until the new total is shown
+    await onReload();
+    setPaying(false);
   }
 
   async function handleCancel() {
@@ -56,8 +66,10 @@ export function CheckoutSummary({ order }: CheckoutSummaryProps) {
       <PriceSummary
         products={getOrderOriginalTotal(order.items)}
         productsAfterDiscount={order.orderTotal}
-        shipping={order.orderDelivery}
+        shipping={shippingText}
+        total={totals?.total ?? null}
       />
+      {failed && <PricesError onRetry={onReload} />}
 
       <div className={styles.actions}>
         {needsAddress && (
@@ -69,10 +81,10 @@ export function CheckoutSummary({ order }: CheckoutSummaryProps) {
           size="lg"
           fullWidth
           loading={paying}
-          disabled={paying || !selectedAddressId}
+          disabled={paying || !totals}
           onClick={handlePay}
         >
-          Pay {formatMoney(total)}
+          {totals ? `Pay ${formatMoney(totals.total)}` : "Pay"}
         </Button>
         <Button
           size="sm"
