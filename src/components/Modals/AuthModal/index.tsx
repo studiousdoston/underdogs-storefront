@@ -63,7 +63,13 @@ export function AuthModal() {
     >
       <div className={styles.dialog}>
         <div className={styles.header}>
-          <Typography level="title-lg" className={styles.logo}>
+          {/* The logo in its display font, as big as the title of the cart drawer */}
+          <Typography
+            level="h4"
+            component="p"
+            className={styles.logo}
+            sx={{ fontSize: "lg" }}
+          >
             UNDERDOGS
           </Typography>
           <IconButton variant="plain" size="sm" onClick={close}>
@@ -75,7 +81,8 @@ export function AuthModal() {
           <>
             <div className={styles.greeting}>
               <MemberAvatar member={user} size={40} />
-              <Typography level="h4" className={styles.name}>
+              {/* Not an h4: Bebas Neue would show the username in capitals */}
+              <Typography level="title-lg" className={styles.name}>
                 Hi, {user.memberNick}
               </Typography>
             </div>
@@ -143,7 +150,11 @@ export function AuthModal() {
           </>
         )}
 
-        <Typography level="body-xs" className={styles.terms}>
+        <Typography
+          level="body-xs"
+          className={styles.terms}
+          sx={{ textWrap: "balance" }}
+        >
           By signing in, you agree to our privacy policy and terms of service
         </Typography>
       </div>

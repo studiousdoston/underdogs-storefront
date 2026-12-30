@@ -1,3 +1,14 @@
+/* The theme's body font for everything that is not a Joy component, also the
+   SweetAlert popups */
 body {
   margin: 0;
+  font-family: var(--joy-fontFamily-body);
+}
+
+/* Browsers give these their own font */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

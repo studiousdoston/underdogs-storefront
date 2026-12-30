@@ -6,7 +6,6 @@ import {
   getOrderNumber,
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
-import { READABLE_FONT } from "@/theme";
 import styles from "./OrderHeading.module.css";
 
 type OrderHeadingProps = {
@@ -24,7 +23,7 @@ export function OrderHeading({ order }: OrderHeadingProps) {
       <div className={styles.meta}>
         <Typography
           level="body-sm"
-          sx={{ fontFamily: READABLE_FONT, color: "#666" }}
+          sx={{ color: "#666" }}
         >
           {formatOrderDate(order)}
         </Typography>

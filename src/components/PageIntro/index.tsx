@@ -15,7 +15,11 @@ export function PageIntro(props: PageIntroProps) {
       <Typography level="h3" className={styles.title}>
         {title}
       </Typography>
-      <Typography level="body-md" className={styles.description}>
+      <Typography
+        level="body-md"
+        className={styles.description}
+        sx={{ fontSize: 15 }}
+      >
         {description}
       </Typography>
       <img src={imageUrl} alt="image" className={styles.image} />

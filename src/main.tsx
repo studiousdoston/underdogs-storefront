@@ -9,6 +9,7 @@ import { store } from "./store.ts";
 import { theme } from "./theme.ts";
 import { removeOldMemberData } from "./lib/utils/oldStorage.ts";
 
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./index.css";
 
 removeOldMemberData();

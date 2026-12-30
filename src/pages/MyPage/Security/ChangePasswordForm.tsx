@@ -4,8 +4,8 @@ import Typography from "@mui/joy/Typography";
 import { FormError } from "@/components/FormError";
 import { getApiErrorMessage } from "@/lib/utils/apiError";
 import { PASSWORD_MIN, validateNewPassword } from "@/lib/utils/memberRules";
+import { useAppSelector } from "@/hooks";
 import MemberService from "@/services/MemberService";
-import { READABLE_FONT } from "@/theme";
 import { PasswordField } from "./PasswordField";
 import styles from "./ChangePasswordForm.module.css";
 
@@ -19,6 +19,7 @@ const EMPTY_VALUES = {
 
 // Calls the service directly: a thunk would put the passwords in a Redux action
 export function ChangePasswordForm() {
+  const email = useAppSelector((state) => state.member.user?.memberEmail);
   const [values, setValues] = useState(EMPTY_VALUES);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,6 +57,17 @@ export function ChangePasswordForm() {
   return (
     // noValidate: our messages show inside the form instead of browser popups
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      {/* Tells password managers which account this is; Chrome asks for it */}
+      <input
+        type="email"
+        autoComplete="username"
+        value={email ?? ""}
+        readOnly
+        tabIndex={-1}
+        aria-hidden
+        className={styles.hiddenEmail}
+      />
+
       {/* Read-only while saving: success empties the fields */}
       <PasswordField
         label="Current password"
@@ -95,7 +107,7 @@ export function ChangePasswordForm() {
           <Typography
             level="body-sm"
             role="status"
-            sx={{ color: "#2e7d32", fontFamily: READABLE_FONT }}
+            sx={{ color: "#2e7d32" }}
           >
             Password changed
           </Typography>

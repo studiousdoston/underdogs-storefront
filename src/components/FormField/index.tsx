@@ -3,7 +3,6 @@ import FormControl from "@mui/joy/FormControl";
 import FormHelperText from "@mui/joy/FormHelperText";
 import FormLabel from "@mui/joy/FormLabel";
 import Input from "@mui/joy/Input";
-import { READABLE_FONT } from "@/theme";
 
 type FormFieldProps = {
   label: string;
@@ -44,10 +43,9 @@ export function FormField({
         onChange={(e) => onChange?.(e.target.value)}
         onBlur={onBlur}
         slotProps={{ input: { ...inputProps, ref: inputRef } }}
-        sx={{ fontFamily: READABLE_FONT }}
       />
       {helperText && (
-        <FormHelperText sx={{ fontFamily: READABLE_FONT }}>
+        <FormHelperText>
           {helperText}
         </FormHelperText>
       )}

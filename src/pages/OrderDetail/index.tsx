@@ -5,7 +5,6 @@ import { StoreHeader } from "@/components/StoreHeader";
 import { Footer } from "@/components/Footer";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { useAppSelector } from "@/hooks";
-import { READABLE_FONT } from "@/theme";
 import { OrderDetailContent } from "./OrderDetailContent";
 import styles from "./OrderDetail.module.css";
 
@@ -22,7 +21,7 @@ export default function OrderDetail() {
       <div className={styles.page}>
         <Link to="/orders" className={styles.back}>
           <ChevronLeft size={16} />
-          <Typography level="body-sm" sx={{ fontFamily: READABLE_FONT }}>
+          <Typography level="body-sm">
             Back to my orders
           </Typography>
         </Link>

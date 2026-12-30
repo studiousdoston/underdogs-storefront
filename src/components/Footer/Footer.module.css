@@ -20,7 +20,11 @@
   gap: 12px;
 }
 
+/* Two headings are links, so they get the same text size as Joy's title-sm */
 .heading {
+  font-size: 14px;
+  line-height: var(--joy-lineHeight-sm);
+  font-weight: 600;
   margin-bottom: 4px;
   text-decoration: none;
   color: #555;

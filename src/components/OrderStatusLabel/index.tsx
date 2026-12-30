@@ -5,7 +5,6 @@ import {
   ORDER_STATUS_NAMES,
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
-import { READABLE_FONT } from "@/theme";
 
 // Joy palette: primary is blue, success green, neutral grey
 const STATUS_COLORS: Record<HistoryStatus, ColorPaletteProp> = {
@@ -24,7 +23,6 @@ export function OrderStatusLabel({ status }: OrderStatusLabelProps) {
       size="sm"
       variant="soft"
       color={STATUS_COLORS[status]}
-      sx={{ fontFamily: READABLE_FONT }}
     >
       {ORDER_STATUS_NAMES[status]}
     </Chip>

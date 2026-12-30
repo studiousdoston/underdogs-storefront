@@ -1,7 +1,6 @@
 import Typography from "@mui/joy/Typography";
 import type { OrderItemDto } from "@/services/OrderService";
 import { getOrderItemImageUrl } from "@/lib/utils/orderTotals";
-import { READABLE_FONT } from "@/theme";
 import styles from "./OrderPhotos.module.css";
 
 const MAX_PHOTOS = 3;
@@ -27,7 +26,7 @@ export function OrderPhotos({ items }: OrderPhotosProps) {
       ))}
       {hiddenCount > 0 && (
         <div className={styles.more}>
-          <Typography level="title-sm" sx={{ fontFamily: READABLE_FONT }}>
+          <Typography level="title-sm">
             +{hiddenCount}
           </Typography>
         </div>

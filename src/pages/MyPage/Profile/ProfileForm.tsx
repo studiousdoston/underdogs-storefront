@@ -18,7 +18,6 @@ import {
   validateProfileChanges,
   type ProfileFormValues,
 } from "@/lib/utils/profile";
-import { READABLE_FONT } from "@/theme";
 import styles from "./ProfileForm.module.css";
 
 type ProfileFormProps = {
@@ -104,7 +103,7 @@ export function ProfileForm({ member }: ProfileFormProps) {
           <Typography
             level="body-sm"
             role="status"
-            sx={{ color: "#2e7d32", fontFamily: READABLE_FONT }}
+            sx={{ color: "#2e7d32" }}
           >
             Saved
           </Typography>

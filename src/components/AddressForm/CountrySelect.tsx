@@ -3,7 +3,6 @@ import FormLabel from "@mui/joy/FormLabel";
 import Option from "@mui/joy/Option";
 import Select from "@mui/joy/Select";
 import { getCountryName } from "@/lib/utils/country";
-import { READABLE_FONT } from "@/theme";
 import { CountriesError } from "./CountriesError";
 import { useCountries } from "./useCountries";
 
@@ -29,8 +28,6 @@ export function CountrySelect({ value, onChange }: CountrySelectProps) {
           size="lg"
           value={value}
           onChange={(_, country) => country && onChange(country)}
-          slotProps={{ listbox: { sx: { fontFamily: READABLE_FONT } } }}
-          sx={{ fontFamily: READABLE_FONT }}
         >
           {getOptions(countries, value).map((country) => (
             <Option key={country} value={country}>

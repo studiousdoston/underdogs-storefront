@@ -4,7 +4,6 @@ import Button from "@mui/joy/Button";
 import type { OrderDto } from "@/services/OrderService";
 import { formatMoney } from "@/lib/utils/price";
 import { formatItemCount, getOrderItemCount } from "@/lib/utils/orderHistory";
-import { READABLE_FONT } from "@/theme";
 import styles from "./UnpaidOrderBar.module.css";
 
 type UnpaidOrderBarProps = {
@@ -17,7 +16,7 @@ export function UnpaidOrderBar({ order }: UnpaidOrderBarProps) {
     <div className={styles.bar} role="status">
       <div>
         <Typography level="title-md">You have an unpaid order.</Typography>
-        <Typography level="body-sm" sx={{ fontFamily: READABLE_FONT }}>
+        <Typography level="body-sm">
           {formatItemCount(getOrderItemCount(order.items))} ·{" "}
           {/* Products only: shipping is decided on the Checkout page */}
           {formatMoney(order.orderTotal)}

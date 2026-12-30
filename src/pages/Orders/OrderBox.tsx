@@ -9,7 +9,6 @@ import {
   getOrderTitle,
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
-import { READABLE_FONT } from "@/theme";
 import { OrderStatusLabel } from "@/components/OrderStatusLabel";
 import { OrderPhotos } from "./OrderPhotos";
 import styles from "./OrderBox.module.css";
@@ -27,7 +26,7 @@ export function OrderBox({ order }: OrderBoxProps) {
       <div className={styles.top}>
         <Typography
           level="body-sm"
-          sx={{ fontFamily: READABLE_FONT, color: "#666" }}
+          sx={{ color: "#666" }}
         >
           {formatOrderDate(order)} · Order #{getOrderNumber(order)}
         </Typography>
@@ -40,7 +39,7 @@ export function OrderBox({ order }: OrderBoxProps) {
           <Typography level="title-md" className={styles.title}>
             {getOrderTitle(order.items)}
           </Typography>
-          <Typography level="body-sm" sx={{ fontFamily: READABLE_FONT }}>
+          <Typography level="body-sm">
             Total {formatMoney(total)}
           </Typography>
         </div>

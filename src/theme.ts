@@ -1,22 +1,27 @@
 import { extendTheme } from "@mui/joy/styles";
 
+const BODY_FONT = "'Pretendard Variable', Pretendard, sans-serif";
+
+// Bebas Neue has one weight and no Korean letters. With 700 the browser thickens
+// the Latin letters, and Korean ones come from Pretendard in real bold
+const TITLE = { fontWeight: 700, letterSpacing: "0.03em" };
+
+// The only place where fonts are set (index.css passes the body font on to
+// plain HTML):
+// - display: the logo and page and section titles (levels h1 to h4)
+// - body: everything else
 export const theme = extendTheme({
   fontFamily: {
-    body: "'Bebas Neue', sans-serif",
-    display: "'Bebas Neue', sans-serif",
+    body: BODY_FONT,
+    display: `'Bebas Neue', ${BODY_FONT}`,
   },
   typography: {
-    "body-md": {
-      letterSpacing: "0.02em",
-    },
-    h1: { letterSpacing: "0.03em" },
-    h2: { letterSpacing: "0.03em" },
-    h3: { letterSpacing: "0.03em" },
-    h4: { letterSpacing: "0.03em" },
-    "title-lg": { letterSpacing: "0.03em" },
+    h1: TITLE,
+    h2: TITLE,
+    h3: TITLE,
+    h4: TITLE,
+    "title-lg": { fontWeight: 700 }, // box titles, e.g. "Your Cart"
+    "title-md": { fontWeight: 600 }, // e.g. "Sort By:" and the total
+    "title-sm": { fontWeight: 600 }, // e.g. names in the cart
   },
 });
-
-// For text people must read closely (addresses, form fields); Bebas Neue is display-only
-export const READABLE_FONT =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";

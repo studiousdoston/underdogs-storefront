@@ -3,20 +3,18 @@ import Chip from "@mui/joy/Chip";
 import type { AddressLines } from "@/lib/types/address";
 import { formatCityAndRegion } from "@/lib/utils/address";
 import { getCountryName } from "@/lib/utils/country";
-import { READABLE_FONT } from "@/theme";
 
 type AddressTextProps = {
   // A saved address, or the copy saved on an order (no default flag)
   address: AddressLines & { isDefault?: boolean };
 };
 
-// The address lines in a readable font, with a "Default" tag on the default one
+// The address lines, with a "Default" tag on the default one
 export function AddressText({ address }: AddressTextProps) {
   // Block spans, because this sits inside the radio's <label> (no div or p)
   // overflowWrap: long words or numbers still wrap on narrow phones
   const text = {
     display: "block",
-    fontFamily: READABLE_FONT,
     overflowWrap: "anywhere",
   } as const;
   const cityAndRegion = formatCityAndRegion(address);

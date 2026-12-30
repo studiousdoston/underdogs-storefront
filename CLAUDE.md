@@ -2,7 +2,7 @@
 
 ## Project
 UNDERDOGS storefront: a customer-facing shop for gym clothes and accessories (browse, search, product detail, collabs, cart, checkout with delivery address, orders, login/signup).
-Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (`BrowserRouter`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, font Bebas Neue), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
+Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (`BrowserRouter`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, see Fonts), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
 Backend is a separate API (not in this repo); auth is cookie-based (`withCredentials: true` on every axios call).
 
 ## Folder structure (`src/`)
@@ -21,13 +21,21 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
-- `components/FormField` – label + Joy `Input` in `READABLE_FONT`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
+- `components/FormField` – label + Joy `Input`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
 - `components/AddressForm` and `components/AddressActions` (Edit / Delete / Make default buttons) – shared by Checkout and My Page, together with the hook `features/address/useAddressActions(onChanged?)` (`saveNew`, `saveChanges`, `remove` with confirm dialog, `makeDefault`). The pages decide which view opens next.
 - `AddressForm` depends on the country: `CountrySelect` (`useCountries` → `GET /settings/countries`, "Try again" on failure, form stays usable), then `KoreanAddressFields` (with `AddressSearch`) or `ForeignAddressFields`. Another country clears the fields, the saved country brings its values back (`getValuesForCountry`). A search result clears Details only when it replaces a different address (`applyFoundAddress`). KR never has city/region. `validateAddressForm` has the same rules, order and messages as the backend's `Address.service.ts`; in PATCH, `""` removes a field.
 - `components/MemberAvatar` – round member photo in any `size`; the first letter of the username without a photo or when it can't be loaded (My Page, account drawer).
 - Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines with city, region and country name; a missing country is South Korea; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
 - `css/globals.css` – global classes like `fullBleed`; `index.css` / `App.css` – base styles.
+
+## Fonts
+- Two fonts, set only in `src/theme.ts`; never set a `font-family` in pages or components.
+  - `display` = Bebas Neue: only the logo and page and section titles (Joy levels `h1` to `h4`). It shows small letters as capitals, so never use it for names, emails or other text people must read correctly. It has no Korean letters; those come from Pretendard, in bold because the titles have weight 700.
+  - `body` = Pretendard: everything else, also box titles (`title-lg`, e.g. "Your Cart", "Items").
+- `index.css` passes the body font on to plain HTML, buttons, inputs and the SweetAlert popups. `CssBaseline` sets no font, because Joy's theme has no `body1`.
+- Pretendard comes from the `pretendard` package (variable font, dynamic subset, imported in `main.tsx`), so the browser downloads only the letters it needs. Bebas Neue comes from Google Fonts (`index.html`).
+- `Navbar` (Home) and `StoreHeader` (other pages) have the same order (Clothes, Accessories; search, likes, account, cart) and the same menu text size. Change both together, so the menu doesn't jump between pages.
 
 ## Data flow
 Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
@@ -83,7 +91,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
 - `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
 - `Addresses/` (`/my-page/addresses`): loading, `AddressesError` with "Try again", or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
-- `Security/` (`/my-page/security`): `ChangePasswordForm` with three `PasswordField`s (label + `PasswordInput`). Calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing.
+- `Security/` (`/my-page/security`): `ChangePasswordForm` with three `PasswordField`s (label + `PasswordInput`). Calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing. A visually hidden, read-only email field (`autoComplete="username"`, skipped by Tab and screen readers) is there for password managers; keep it.
 - Phone (`lib/utils/profile.ts`): Korean numbers get hyphens while typing; text starting with "+" stays as typed. `normalizePhone` (same as the backend's; `+82 10...` → `010...`) is used to compare, check and send.
 - Helpers: `lib/utils/memberRules.ts` (the only username and new password rules, also used by signup in `authForm.ts`; login never checks the length), `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
 

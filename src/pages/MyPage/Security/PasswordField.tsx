@@ -2,7 +2,6 @@ import FormControl from "@mui/joy/FormControl";
 import FormHelperText from "@mui/joy/FormHelperText";
 import FormLabel from "@mui/joy/FormLabel";
 import { PasswordInput } from "@/components/PasswordInput";
-import { READABLE_FONT } from "@/theme";
 
 type PasswordFieldProps = {
   label: string;
@@ -31,10 +30,9 @@ export function PasswordField({
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         readOnly={readOnly}
-        sx={{ fontFamily: READABLE_FONT }}
       />
       {helperText && (
-        <FormHelperText sx={{ fontFamily: READABLE_FONT }}>
+        <FormHelperText>
           {helperText}
         </FormHelperText>
       )}

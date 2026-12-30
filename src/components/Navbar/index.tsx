@@ -24,11 +24,11 @@ export function Navbar() {
     <header className={`fullBleed ${styles.header}`}>
       <div className={styles.inner}>
         <nav className={styles.nav}>
-          <Link to="/accessories" className={styles.link}>
-            Accessories
-          </Link>
           <Link to="/clothes" className={styles.link}>
             Clothes
+          </Link>
+          <Link to="/accessories" className={styles.link}>
+            Accessories
           </Link>
         </nav>
 
@@ -52,6 +52,15 @@ export function Navbar() {
             <Heart size={22} />
           </IconButton>
 
+          <IconButton
+            variant="plain"
+            size="sm"
+            className={styles.icon}
+            onClick={open}
+          >
+            <User size={22} />
+          </IconButton>
+
           <Badge
             badgeContent={cartCount}
             size="sm"
@@ -67,15 +76,6 @@ export function Navbar() {
               <ShoppingCart size={22} />
             </IconButton>
           </Badge>
-
-          <IconButton
-            variant="plain"
-            size="sm"
-            className={styles.icon}
-            onClick={open}
-          >
-            <User size={22} />
-          </IconButton>
         </div>
       </div>
     </header>

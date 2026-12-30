@@ -12,7 +12,6 @@ import { useAppDispatch, useAppSelector } from "@/hooks";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
 import type { Member } from "@/lib/types/member";
 import { validatePhoto } from "@/lib/utils/memberPhoto";
-import { READABLE_FONT } from "@/theme";
 import { PhotoPicker } from "./PhotoPicker";
 import styles from "./ProfilePhoto.module.css";
 
@@ -72,7 +71,7 @@ export function ProfilePhoto({ member }: ProfilePhotoProps) {
             </Button>
           )}
         </div>
-        <Typography level="body-sm" sx={{ fontFamily: READABLE_FONT }}>
+        <Typography level="body-sm">
           JPG, PNG or WebP, up to 5 MB
         </Typography>
         <FormError message={error} />
