@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
 import LikeService, { type LikeResult } from "@/services/LikeService";
 import { getApiErrorMessage } from "@/lib/utils/apiError";
 import { sweetErrorHandling } from "@/lib/sweetAlert";
-import { logout } from "@/features/auth/memberSlice";
+import { isLoginOver } from "@/features/auth/memberSlice";
 
 const likeService = new LikeService();
 
@@ -175,7 +175,7 @@ const likeSlice = createSlice({
         startRequest(state, action.meta.arg, action.meta.requestId, false);
       })
       // The next member must not see these likes; late answers are then ignored
-      .addCase(logout.fulfilled, () => initialState)
+      .addMatcher(isLoginOver, () => initialState)
       .addMatcher(
         isAnyOf(likeProduct.fulfilled, unlikeProduct.fulfilled),
         (state, action) => {

@@ -1,6 +1,10 @@
 import {
   createSlice,
   createAsyncThunk,
+  isAnyOf,
+  isFulfilled,
+  isPending,
+  isRejected,
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import AddressService from "@/services/AddressService";
@@ -18,7 +22,13 @@ import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
-import { logout } from "@/features/auth/memberSlice";
+import {
+  addRunningRequest,
+  isRunningRequest,
+  removeRunningRequest,
+  type RunningRequests,
+} from "@/lib/utils/runningRequests";
+import { isLoginOver } from "@/features/auth/memberSlice";
 
 const addressService = new AddressService();
 
@@ -86,16 +96,27 @@ export const deleteAddress = createAsyncThunk<
   }
 });
 
+// Every answer is the whole list, so all of them are ignored after logout
+const ADDRESS_THUNKS = [
+  fetchAddresses,
+  addAddress,
+  updateAddress,
+  setDefaultAddress,
+  deleteAddress,
+] as const;
+
 type AddressState = {
   addresses: AddressList;
   status: "idle" | "loading" | "succeeded" | "failed"; // of the list fetch
   selectedAddressId: string | null; // for this order only, not the default
+  runningRequests: RunningRequests; // answers after logout are ignored
 };
 
 const initialState: AddressState = {
   addresses: [],
   status: "idle",
   selectedAddressId: null,
+  runningRequests: {},
 };
 
 // New list from the backend; keeps the customer's choice while it still exists
@@ -125,29 +146,41 @@ const addressSlice = createSlice({
         state.status = "loading";
       })
       .addCase(fetchAddresses.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         state.status = "succeeded";
         applyAddressList(state, action.payload);
       })
-      .addCase(fetchAddresses.rejected, (state) => {
+      .addCase(fetchAddresses.rejected, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         state.status = "failed";
       })
       // Selects the address that was just added
       .addCase(addAddress.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         const addedId = findAddedAddressId(state.addresses, action.payload);
         applyAddressList(state, action.payload);
         if (addedId) state.selectedAddressId = addedId;
       })
       .addCase(updateAddress.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         applyAddressList(state, action.payload);
       })
       .addCase(setDefaultAddress.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         applyAddressList(state, action.payload);
       })
       .addCase(deleteAddress.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
         applyAddressList(state, action.payload);
       })
+      .addMatcher(isPending(...ADDRESS_THUNKS), addRunningRequest)
+      // Runs after the cases above, which still need the request
+      .addMatcher(
+        isAnyOf(isFulfilled(...ADDRESS_THUNKS), isRejected(...ADDRESS_THUNKS)),
+        removeRunningRequest,
+      )
       // The next customer must not see these addresses
-      .addCase(logout.fulfilled, () => initialState);
+      .addMatcher(isLoginOver, () => initialState);
   },
 });
 

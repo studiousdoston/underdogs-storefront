@@ -5,7 +5,13 @@ import {
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
 import { getApiErrorMessage, isNotFoundError } from "@/lib/utils/apiError";
-import { logout } from "@/features/auth/memberSlice";
+import {
+  addRunningRequest,
+  isRunningRequest,
+  removeRunningRequest,
+  type RunningRequests,
+} from "@/lib/utils/runningRequests";
+import { isLoginOver } from "@/features/auth/memberSlice";
 
 const orderService = new OrderService();
 
@@ -74,6 +80,7 @@ type Status = "idle" | "loading" | "succeeded" | "failed";
 type OrderState = {
   orders: OrderDto[];
   status: Status;
+  runningRequests: RunningRequests; // list loads; answers after logout are ignored
   //* Order details page
   current: OrderDto | null;
   currentId: string | null; // the order last asked for; current belongs to it
@@ -85,6 +92,7 @@ type OrderState = {
 const initialState: OrderState = {
   orders: [],
   status: "idle",
+  runningRequests: {},
   current: null,
   currentId: null,
   currentStatus: "idle",
@@ -98,14 +106,19 @@ const orderSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMyOrders.pending, (state) => {
+      .addCase(fetchMyOrders.pending, (state, action) => {
+        addRunningRequest(state, action);
         state.status = "loading";
       })
       .addCase(fetchMyOrders.fulfilled, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
+        removeRunningRequest(state, action);
         state.status = "succeeded";
         state.orders = action.payload;
       })
-      .addCase(fetchMyOrders.rejected, (state) => {
+      .addCase(fetchMyOrders.rejected, (state, action) => {
+        if (!isRunningRequest(state, action)) return;
+        removeRunningRequest(state, action);
         state.status = "failed";
       })
       // Clears the previous order, so it never shows while the next one loads
@@ -135,7 +148,7 @@ const orderSlice = createSlice({
         state.orders = state.orders.filter((o) => o._id !== action.payload);
       })
       // The next customer must not see these orders
-      .addCase(logout.fulfilled, () => initialState);
+      .addMatcher(isLoginOver, () => initialState);
   },
 });
 

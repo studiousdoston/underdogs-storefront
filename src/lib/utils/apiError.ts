@@ -6,6 +6,11 @@ export function isNotFoundError(err: unknown): boolean {
   return isAxiosError(err) && err.response?.status === 404;
 }
 
+// True when the backend answered 401 (wrong login data, or the login is over)
+export function isUnauthorizedError(err: unknown): boolean {
+  return isAxiosError(err) && err.response?.status === 401;
+}
+
 // Text to show the customer for a failed API call
 export function getApiErrorMessage(err: unknown): string {
   if (!isAxiosError(err) || !err.response) {

@@ -1,5 +1,10 @@
 // src/features/auth/memberSlice.ts
-import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
+import {
+  createAction,
+  createAsyncThunk,
+  createSlice,
+  isAnyOf,
+} from "@reduxjs/toolkit";
 import MemberService from "../../services/MemberService";
 import type {
   LoginInput,
@@ -7,7 +12,7 @@ import type {
   MemberInput,
   ProfileChanges,
 } from "../../lib/types/member";
-import { getApiErrorMessage } from "@/lib/utils/apiError";
+import { getApiErrorMessage, isUnauthorizedError } from "@/lib/utils/apiError";
 
 const memberService = new MemberService();
 
@@ -20,9 +25,17 @@ type MemberState = {
   status: "idle" | "loading" | "succeeded" | "failed"; // of the login check
   // The running My Page change; logout clears it, so a late answer is ignored
   update: { requestId: string; kind: MemberUpdateKind } | null;
+  // Goes up when a login ends, so late answers of an earlier login are
+  // recognised (lib/sessionGuard.ts)
+  loginNumber: number;
 };
 
-const initialState: MemberState = { user: null, status: "idle", update: null };
+const initialState: MemberState = {
+  user: null,
+  status: "idle",
+  update: null,
+  loginNumber: 0,
+};
 
 // Typed locally: importing RootState here would be a circular import
 type UpdateThunkConfig = {
@@ -68,10 +81,27 @@ export const fetchMe = createAsyncThunk("member/fetchMe", async () => {
   return await memberService.getMe();
 });
 
-//* LOGOUT
+//* LOGOUT (a 401 means the login was already over, so it counts as logged out)
 export const logout = createAsyncThunk("member/logout", async () => {
-  await memberService.logout();
+  try {
+    await memberService.logout();
+  } catch (err) {
+    if (!isUnauthorizedError(err)) throw err;
+  }
 });
+
+//* ACCOUNT DELETED (after the backend deleted it; carries no password)
+export const accountDeleted = createAction("member/accountDeleted");
+
+//* SESSION EXPIRED (the backend ended the login; see lib/sessionGuard.ts)
+export const sessionExpired = createAction("member/sessionExpired");
+
+// The customer chose to leave: also the cart is emptied. After sessionExpired
+// it stays, so they can log in again and continue
+export const isCustomerLeaving = isAnyOf(logout.fulfilled, accountDeleted);
+
+// Every way a login ends: the slices clear this customer's data
+export const isLoginOver = isAnyOf(isCustomerLeaving, sessionExpired);
 
 // The three My Page changes reject with the message to show on the page
 //* UPDATE PROFILE
@@ -152,10 +182,6 @@ const memberSlice = createSlice({
         state.user = null;
         state.status = "failed";
       })
-      .addCase(logout.fulfilled, (state) => {
-        state.user = null;
-        state.update = null;
-      })
       .addCase(updateProfile.pending, (state, action) => {
         startUpdate(state, action.meta.requestId, "profile");
       })
@@ -164,6 +190,12 @@ const memberSlice = createSlice({
       })
       .addCase(deletePhoto.pending, (state, action) => {
         startUpdate(state, action.meta.requestId, "deletePhoto");
+      })
+      // status stays: the login check is done, so pages show the login prompt
+      .addMatcher(isLoginOver, (state) => {
+        state.user = null;
+        state.update = null;
+        state.loginNumber += 1;
       })
       .addMatcher(
         isAnyOf(

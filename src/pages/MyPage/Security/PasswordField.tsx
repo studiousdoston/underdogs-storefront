@@ -10,6 +10,7 @@ type PasswordFieldProps = {
   autoComplete: "current-password" | "new-password";
   readOnly: boolean;
   helperText?: string; // small text under the input
+  autoFocus?: boolean; // moves the focus here when the field appears
 };
 
 // FormControl links the label and the helper text to the input
@@ -20,6 +21,7 @@ export function PasswordField({
   autoComplete,
   readOnly,
   helperText,
+  autoFocus,
 }: PasswordFieldProps) {
   return (
     <FormControl required>
@@ -30,6 +32,7 @@ export function PasswordField({
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
         readOnly={readOnly}
+        autoFocus={autoFocus}
       />
       {helperText && (
         <FormHelperText>

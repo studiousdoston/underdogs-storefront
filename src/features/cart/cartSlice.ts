@@ -14,6 +14,8 @@ import {
   getProductPrice,
   type Product,
 } from "@/lib/types/product";
+import { isSessionError } from "@/lib/utils/sessionErrors";
+import { isCustomerLeaving } from "@/features/auth/memberSlice";
 import type { ShippingSettings } from "@/lib/types/setting";
 import { ItemSize, ItemType } from "../../lib/enums/order.enum";
 import type { RootState } from "../../store"; // adjust path to your store types
@@ -57,7 +59,7 @@ function saveCartToStorage(items: CartLineItem[]) {
 export const checkout = createAsyncThunk<
   Awaited<ReturnType<CartService["createOrderBulk"]>>,
   void,
-  { rejectValue: string }
+  { rejectValue: string | null } // null: the error is already shown elsewhere
 >("cart/checkout", async (_, { getState, rejectWithValue }) => {
   const state = getState() as RootState;
   const items = state.cart.items.map((i) => ({
@@ -69,6 +71,7 @@ export const checkout = createAsyncThunk<
   try {
     return await cartService.createOrderBulk(items);
   } catch (err) {
+    if (isSessionError(err)) return rejectWithValue(null);
     // Reject with the backend's message so the cart can show why checkout failed
     if (isAxiosError(err) && err.response) {
       return rejectWithValue(err.response.data?.message ?? "Checkout failed");
@@ -140,6 +143,14 @@ const initialState: CartState = {
   shippingRequestId: null,
 };
 
+// Shipping settings stay: they are the store's, not the customer's
+function emptyCart(state: CartState) {
+  state.items = [];
+  state.checkoutStatus = "idle";
+  state.error = null; // cart changed, so drop the old checkout error
+  saveCartToStorage([]);
+}
+
 const cartSlice = createSlice({
   name: "cart",
   initialState,
@@ -203,11 +214,7 @@ const cartSlice = createSlice({
       state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
-    clearCart: (state) => {
-      state.items = [];
-      state.error = null; // cart changed, so drop the old checkout error
-      saveCartToStorage([]);
-    },
+    clearCart: emptyCart,
   },
   
   extraReducers: (builder) => {
@@ -224,7 +231,10 @@ const cartSlice = createSlice({
       .addCase(checkout.rejected, (state, action) => {
         state.checkoutStatus = "failed";
         // Backend message from rejectWithValue; fallback if the thunk threw instead
-        state.error = action.payload ?? action.error.message ?? "Checkout failed";
+        state.error =
+          action.payload === undefined
+            ? (action.error.message ?? "Checkout failed")
+            : action.payload;
       })
       // Updates the items in the cart now, so removed items never come back
       .addCase(refreshCart.fulfilled, (state, action) => {
@@ -249,7 +259,8 @@ const cartSlice = createSlice({
         if (action.meta.requestId !== state.shippingRequestId) return;
         state.shipping = null;
         state.shippingStatus = "failed";
-      });
+      })
+      .addMatcher(isCustomerLeaving, emptyCart);
   },
 });
 

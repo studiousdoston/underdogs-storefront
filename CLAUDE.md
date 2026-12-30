@@ -15,6 +15,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `context/` – UI-only open/close state for the three global modals.
 - `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`).
 - `lib/kakaoPostcode.ts` – Kakao's Korean address search: `loadKakaoPostcode()` (script loaded on first use, once; retried after an error or 10 s timeout) and `embedKakaoPostcode()`. Use `t1.kakaocdn.net` and `kakao.Postcode`, never the old `daum` names. Never hide the Kakao logo.
+- `lib/sessionGuard.ts` – `startSessionGuard()` (called in `main.tsx`): axios interceptors that log the customer out when the backend answers 401 (see "End of a login").
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
 - `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
@@ -39,18 +40,28 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Data flow
 Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
-- Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows. Methods that send a password (`signup`, `login`, `changePassword`) log only `getApiErrorMessage(err)`, because the axios error contains the sent data.
+- Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows. Methods that send a password (`signup`, `login`, `changePassword`, `deleteAccount`) log only `getApiErrorMessage(err)`, because the axios error contains the sent data.
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
-- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` or `normalizeProduct()` instead of reading fields directly.
+
+## End of a login
+- Three ways, all in `memberSlice`: `logout.fulfilled`, `accountDeleted` (after the backend deleted the account) and `sessionExpired` (a 401). Slices use the shared matchers, never `logout.fulfilled` directly:
+  - `isLoginOver` (all three): clears `member.user`/`update` and resets `order`, `address` and `like`. `member.status` stays, so pages show their login prompt.
+  - `isCustomerLeaving` (logout and account deleted): also empties the cart, in localStorage too. After a 401 the cart stays, so the customer can log in again and continue.
+- `sessionGuard` remembers `member.loginNumber` (goes up when a login ends) for each request sent by a logged-in customer. The first 401 of that login dispatches `sessionExpired` and shows the backend's message once. Requests of guests (also the login check on app load) and late answers of an earlier login log nobody out.
+- `/member/login`, `/member/signup` and `/member/logout` are not guarded. A 401 on logout means the login was already over, so the `logout` thunk counts it as success.
+- Errors of an ended login are marked (`lib/utils/sessionErrors.ts`): `sweetErrorHandling` and `cart/checkout` skip them, so the message never shows twice.
+- Answers that come after the end of a login are ignored: `order` (list) and `address` keep `runningRequests` (`lib/utils/runningRequests.ts`), `like` and the order details use their own request ids.
+- A wrong password inside the account (change password, delete account) must stay a 400 in the backend; a 401 would log the customer out.
 
 ## Where state lives
 - Redux:
   - `member.user` (current member or null), `member.status` (the `fetchMe` login check; pages wait for it before treating someone as a guest).
-  - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. Logout clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
+  - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. The end of a login clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
   - `product.current/related/status/error`.
-  - `cart.items/checkoutStatus/error/shipping/shippingStatus` (`error` is shown in CartDrawer; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
+  - `cart.items/checkoutStatus/error/shipping/shippingStatus` (`error` is shown in CartDrawer, null after a 401 already shown by `sessionGuard`; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
   - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
   - `OrderDto.orderDelivery` is 0 until the order is paid: "not decided yet", never "free". `isShippingUndecided(order)` (`lib/utils/orderTotals.ts`) also covers orders cancelled before they were paid.
   - `OrderDto` has `createdAt`, optional `orderPaidAt` (missing on old orders) and optional `orderAddress` (address copy saved when paid).
@@ -60,9 +71,9 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
     - `likeProduct` / `unlikeProduct` (`PUT` / `DELETE /member/likes/:productId`) are optimistic; a failure puts back only that product and shows `getApiErrorMessage` as a popup. `condition` skips a click while that product's request runs.
     - `fetchLikedIds` (`GET /member/likes/ids`) ignores answers of an older load or after logout, and keeps the state of products clicked since the load started (and of products whose request was already running when it started).
   - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
-  - `order` (including the details page order), `address` and `like` reset to their initial state on `logout.fulfilled`.
+  - `order` (including the details page order), `address` and `like` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
-- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
+- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
 - Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size, Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
@@ -91,7 +102,9 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
 - `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
 - `Addresses/` (`/my-page/addresses`): loading, `AddressesError` with "Try again", or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
-- `Security/` (`/my-page/security`): `ChangePasswordForm` with three `PasswordField`s (label + `PasswordInput`). Calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing. A visually hidden, read-only email field (`autoComplete="username"`, skipped by Tab and screen readers) is there for password managers; keep it.
+- `Security/` (`/my-page/security`): two boxes, `ChangePasswordForm` and `DeleteAccount`. Both forms use `PasswordField` and `HiddenEmail`.
+- `ChangePasswordForm` has three `PasswordField`s (label + `PasswordInput`). It calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing. `HiddenEmail` (visually hidden, read-only, `autoComplete="username"`, skipped by Tab and screen readers) is there for password managers; keep it.
+- `DeleteAccount`: the button opens `DeleteAccountForm` in the same box (not a popup); `autoFocus` moves the focus to the password and, after "Keep my account", back to the button. The form calls `MemberService.deleteAccount` (`DELETE /member/account`) directly, so the password never reaches Redux. Errors show in the box. After success: Home with `replace`, `accountDeleted()`, toast. Back may then show the My Page login prompt.
 - Phone (`lib/utils/profile.ts`): Korean numbers get hyphens while typing; text starting with "+" stays as typed. `normalizePhone` (same as the backend's; `+82 10...` → `010...`) is used to compare, check and send.
 - Helpers: `lib/utils/memberRules.ts` (the only username and new password rules, also used by signup in `authForm.ts`; login never checks the length), `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
 
@@ -117,7 +130,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 
 ## User feedback (errors / success)
 - All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
-- Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike).
+- Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike), `sessionGuard` (login ended by the backend), `DeleteAccountForm` (toast).
 - Loading/empty/error states are inline `Typography` text ("Loading...", "Product not found.", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
 - Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).
 

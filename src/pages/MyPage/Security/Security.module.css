@@ -1,0 +1,6 @@
+/* One box per topic */
+.boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

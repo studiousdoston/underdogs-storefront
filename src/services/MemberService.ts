@@ -79,6 +79,17 @@ class MemberService {
     }
   }
 
+  //! ------- deleteAccount -------
+  public async deleteAccount(password: string): Promise<void> {
+    try {
+      const url = `${this.path}/member/account`;
+      await axios.delete(url, { data: { password }, withCredentials: true });
+    } catch (err) {
+      console.log("ERROR, deleteAccount:", getApiErrorMessage(err));
+      throw err;
+    }
+  }
+
   //! ------- uploadPhoto -------
   public async uploadPhoto(photo: File): Promise<Member> {
     try {

@@ -1,8 +1,10 @@
 /** SweetAlertHandling **/
 import Swal from "sweetalert2";
 import { Messages } from "./config";
+import { isSessionError } from "./utils/sessionErrors";
 
 export const sweetErrorHandling = async (err: any) => {
+  if (isSessionError(err)) return; // lib/sessionGuard.ts shows it once
   const error = err.response?.data ?? err;
   const message = error?.message ?? Messages.error1;
   await Swal.fire({
