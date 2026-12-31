@@ -1,5 +1,10 @@
 import axios from "axios";
-import type { MyReviews, OwnReview, ReviewInput } from "@/lib/types/review";
+import type {
+  MyReviews,
+  OwnReview,
+  ProductReviewPage,
+  ReviewInput,
+} from "@/lib/types/review";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
 
@@ -22,6 +27,26 @@ class ReviewService {
 
   constructor() {
     this.path = `${serverApi}/member/reviews`;
+  }
+
+  //! ------- getProductReviews -------
+  // One page (10) of the reviews everybody sees
+  public async getProductReviews(
+    productId: string,
+    page: number,
+    onlyWithPhotos: boolean,
+  ): Promise<ProductReviewPage> {
+    try {
+      const url = `${serverApi}/product/${productId}/reviews`;
+      const result = await axios.get(url, {
+        params: { page, photos: onlyWithPhotos || undefined },
+        withCredentials: true,
+      });
+      return result.data;
+    } catch (err) {
+      console.log("ERROR, getProductReviews:", err);
+      throw err;
+    }
   }
 
   //! ------- getMyReviews -------

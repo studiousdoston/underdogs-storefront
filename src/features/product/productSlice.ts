@@ -31,6 +31,10 @@ export const fetchRelatedProducts = createAsyncThunk(
 
 type ProductState = {
   current: Product | null;
+  currentId: string | null; // the product that was asked for
+  // Only the latest requests may set current, error and related
+  currentRequestId: string | null;
+  relatedRequestId: string | null;
   related: Product[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error: ProductLoadError | null;
@@ -38,6 +42,9 @@ type ProductState = {
 
 const initialState: ProductState = {
   current: null,
+  currentId: null,
+  currentRequestId: null,
+  relatedRequestId: null,
   related: [],
   status: "idle",
   error: null,
@@ -47,28 +54,34 @@ const productSlice = createSlice({
   name: "product",
   initialState,
   reducers: {
-    resetProduct: (state) => {
-      state.current = null;
-      state.related = [];
-      state.status = "idle";
-      state.error = null;
-    },
+    // Answers that are still on their way are ignored afterwards
+    resetProduct: () => initialState,
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProductById.pending, (state) => {
+      .addCase(fetchProductById.pending, (state, action) => {
+        state.current = null;
+        state.currentId = action.meta.arg;
+        state.currentRequestId = action.meta.requestId;
         state.status = "loading";
         state.error = null;
       })
       .addCase(fetchProductById.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.currentRequestId) return;
         state.status = "succeeded";
         state.current = action.payload;
       })
       .addCase(fetchProductById.rejected, (state, action) => {
+        if (action.meta.requestId !== state.currentRequestId) return;
         state.status = "failed";
         state.error = action.payload ?? "FAILED";
       })
+      .addCase(fetchRelatedProducts.pending, (state, action) => {
+        state.related = [];
+        state.relatedRequestId = action.meta.requestId;
+      })
       .addCase(fetchRelatedProducts.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.relatedRequestId) return;
         state.related = action.payload;
       });
   },

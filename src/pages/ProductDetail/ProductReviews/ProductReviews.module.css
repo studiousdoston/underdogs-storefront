@@ -1,0 +1,35 @@
+.section {
+  margin: 32px 0 64px;
+  scroll-margin-top: 16px;
+}
+
+/* They only get the focus from a click on the rating or a page number */
+.section:focus,
+.listArea:focus {
+  outline: none;
+}
+
+/* Numbers left, reviews right; below each other on phones */
+.columns {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 64px;
+}
+
+.listArea {
+  margin-top: 20px;
+  scroll-margin-top: 16px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

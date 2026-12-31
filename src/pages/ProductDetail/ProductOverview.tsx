@@ -14,23 +14,29 @@ import {
   getProductDiscount,
   getProductName,
   getProductPrice,
-  getProductSoldNum,
+  getProductRating,
+  getProductReviewCount,
   getShopUrl,
   type Product,
 } from "@/lib/types/product";
 import { createCartItem } from "@/lib/utils/cartItems";
 import { AddToCartButton } from "./AddToCartButton";
 import { MissingColorNote } from "./MissingColorNote";
+import { RatingLink } from "./RatingLink";
 import { SizeGuide } from "./SizeGuide";
 import { useProductChoice } from "./useProductChoice";
 import styles from "./ProductDetail.module.css";
 
 type ProductOverviewProps = {
   product: Product;
+  onShowReviews: () => void;
 };
 
 //* Photos on the left; name, price, color, size and Add to cart on the right
-export function ProductOverview({ product }: ProductOverviewProps) {
+export function ProductOverview({
+  product,
+  onShowReviews,
+}: ProductOverviewProps) {
   const dispatch = useAppDispatch();
   const { openCart } = useCartModal();
   const {
@@ -68,9 +74,11 @@ export function ProductOverview({ product }: ProductOverviewProps) {
           level="title-lg"
           sx={{ mb: 1 }}
         />
-        <Typography level="body-sm" sx={{ mb: 3 }}>
-          ★★★★★ ({getProductSoldNum(product)})
-        </Typography>
+        <RatingLink
+          rating={getProductRating(product)}
+          count={getProductReviewCount(product)}
+          onClick={onShowReviews}
+        />
         <Typography level="body-sm">
           {getProductDescription(product)}
         </Typography>

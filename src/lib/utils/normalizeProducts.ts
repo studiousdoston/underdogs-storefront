@@ -5,7 +5,8 @@ import {
   getProductImage,
   getProductName,
   getProductPrice,
-  getProductSoldNum,
+  getProductRating,
+  getProductReviewCount,
   type Product as StoreProduct,
 } from "@/lib/types/product";
 
@@ -17,7 +18,8 @@ export function toCardProduct(product: StoreProduct): Product {
     name: getProductName(product),
     price: getProductPrice(product),
     discount: getProductDiscount(product),
-    soldCount: getProductSoldNum(product),
+    rating: getProductRating(product),
+    reviewCount: getProductReviewCount(product),
     colors: getProductColors(product).map(({ color }) => color),
   };
 }

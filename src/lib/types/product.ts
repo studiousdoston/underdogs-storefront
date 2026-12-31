@@ -106,8 +106,17 @@ export function getSizeStock(sizes: SizeStock[], size: string | null): number {
   return sizes.find((variant) => variant.size === size)?.stock ?? 0;
 }
 
-export function getProductSoldNum(product: Product): number {
+//* REVIEWS (0 without reviews and when the backend didn't send the fields)
+export function getProductRating(product: Product): number {
   return (
-    (isCloth(product) ? product.clothSoldNum : product.accessorySoldNum) ?? 0
+    (isCloth(product) ? product.clothRating : product.accessoryRating) ?? 0
+  );
+}
+
+export function getProductReviewCount(product: Product): number {
+  return (
+    (isCloth(product)
+      ? product.clothReviewCount
+      : product.accessoryReviewCount) ?? 0
   );
 }

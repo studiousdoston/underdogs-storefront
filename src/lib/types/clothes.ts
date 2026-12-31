@@ -14,7 +14,8 @@ export type Cloth = {
   clothCategory: ClothCategory;
   clothDescription: string;
   clothColors?: ColorEntry<ClothVariant>[]; // missing on products without colors yet
-  clothSoldNum?: number;
+  clothRating?: number; // average of the reviews, one decimal; 0 without reviews
+  clothReviewCount?: number;
   createdAt: string;
 };
 

@@ -15,9 +15,12 @@
 }
 
 .rating {
-  text-align: center;
-  margin-top: 4px;
-  color: #f5a623;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+  min-height: 18px; /* one line of text, also when the row is empty */
 }
 
 /* Wraps the image so the discount badge can sit on top of it */

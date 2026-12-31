@@ -1,12 +1,12 @@
 import Chip from "@mui/joy/Chip";
 import Typography from "@mui/joy/Typography";
+import { ReviewBody } from "@/components/ReviewBody";
 import { Stars } from "@/components/Stars";
-import { resolveImageUrl } from "@/lib/types/product";
+import { StoreReply } from "@/components/StoreReply";
 import type { MyReview } from "@/lib/types/review";
 import { formatDate } from "@/lib/utils/date";
 import { ReviewActions } from "./ReviewActions";
 import { ReviewedProductInfo } from "./ReviewedProductInfo";
-import { StoreReply } from "./StoreReply";
 import listStyles from "./Reviews.module.css";
 import styles from "./ReviewRow.module.css";
 
@@ -34,24 +34,11 @@ export function ReviewRow({ review }: ReviewRowProps) {
         )}
       </div>
 
-      {review.reviewText && (
-        <Typography level="body-md" className={styles.text}>
-          {review.reviewText}
-        </Typography>
-      )}
-
-      {review.reviewPhotos.length > 0 && (
-        <div className={styles.photos}>
-          {review.reviewPhotos.map((photo, i) => (
-            <img
-              key={photo}
-              src={resolveImageUrl(photo)}
-              alt={`Photo ${i + 1} of your review`}
-              className={styles.photo}
-            />
-          ))}
-        </div>
-      )}
+      <ReviewBody
+        text={review.reviewText}
+        photos={review.reviewPhotos}
+        photosOf="your review"
+      />
 
       {review.reviewReply && <StoreReply reply={review.reviewReply} />}
       <ReviewActions review={review} />

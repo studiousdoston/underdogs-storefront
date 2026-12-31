@@ -15,7 +15,8 @@ export interface Accessory {
   accessoryCategory: AccessoryCategory;
   accessoryColors?: ColorEntry<AccessoryVariant>[]; // missing on products without colors yet
   accessoryDescription: string;
-  accessorySoldNum: number;
+  accessoryRating?: number; // average of the reviews, one decimal; 0 without reviews
+  accessoryReviewCount?: number;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
 import { StoreHeader } from "../../components/StoreHeader";
@@ -12,7 +12,9 @@ import {
   fetchRelatedProducts,
   resetProduct,
 } from "../../features/product/productSlice";
+import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
 import { ProductOverview } from "./ProductOverview";
+import { ProductReviews } from "./ProductReviews";
 import { ProductUnavailable } from "./ProductUnavailable";
 import styles from "./ProductDetail.module.css";
 
@@ -21,19 +23,26 @@ export default function ProductDetail() {
 
   const {
     current: product,
+    currentId,
     related,
     error,
   } = useAppSelector((state) => state.product);
   const dispatch = useAppDispatch();
+  const reviewsRef = useRef<HTMLElement>(null);
+  // False for the first moment of another product: Redux still has the last one
+  const isCurrent = currentId === id;
 
   useEffect(() => {
     if (!id) return;
-    dispatch(resetProduct());
     dispatch(fetchProductById(id));
     dispatch(fetchRelatedProducts({ id, limit: 4 }));
+    // The next visit starts empty, so it never shows old review numbers
+    return () => {
+      dispatch(resetProduct());
+    };
   }, [id, dispatch]);
 
-  if (error) {
+  if (isCurrent && error) {
     return (
       <>
         <StoreHeader />
@@ -45,7 +54,7 @@ export default function ProductDetail() {
     );
   }
 
-  if (!product) {
+  if (!isCurrent || !product) {
     return (
       <>
         <StoreHeader />
@@ -61,7 +70,17 @@ export default function ProductDetail() {
     <>
       <StoreHeader />
 
-      <ProductOverview product={product} />
+      <ProductOverview
+        product={product}
+        onShowReviews={() => scrollToAndFocus(reviewsRef.current)}
+      />
+
+      {/* key: another product starts at page 1 without the filter */}
+      <ProductReviews
+        key={product._id}
+        ref={reviewsRef}
+        productId={product._id}
+      />
 
       <ProductSection title="You may also like">
         {related.map((item) => (

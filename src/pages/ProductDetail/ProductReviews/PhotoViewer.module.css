@@ -1,0 +1,14 @@
+/* Always the same size, so the buttons stay where they are */
+.photo {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 220px);
+  object-fit: contain;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}

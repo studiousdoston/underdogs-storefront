@@ -1,10 +1,10 @@
 import Typography from "@mui/joy/Typography";
-import type { MyReview } from "@/lib/types/review";
+import type { ReviewReply } from "@/lib/types/review";
 import { formatDate } from "@/lib/utils/date";
 import styles from "./StoreReply.module.css";
 
 type StoreReplyProps = {
-  reply: NonNullable<MyReview["reviewReply"]>;
+  reply: ReviewReply;
 };
 
 export function StoreReply({ reply }: StoreReplyProps) {

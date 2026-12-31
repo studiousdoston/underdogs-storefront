@@ -8,6 +8,8 @@ export type ReviewedProduct = {
   image: string | null; // photo of the bought color, else of the first color
 };
 
+export type ReviewReply = { text: string; repliedAt: string };
+
 export type OwnReview = {
   _id: string;
   productId: string;
@@ -19,8 +21,27 @@ export type OwnReview = {
   reviewColor?: ProductColor; // missing if the order is from before the colors
   reviewSize: ItemSize;
   isHidden: boolean; // hidden by the store
-  reviewReply?: { text: string; repliedAt: string };
+  reviewReply?: ReviewReply;
   createdAt: string;
+};
+
+// A review as everybody sees it on the product page
+export type PublicReview = Omit<OwnReview, "productId" | "isHidden"> & {
+  memberNick: string; // "Former customer" after the account was deleted
+};
+
+export type ReviewSummary = {
+  average: number; // one decimal, 0 without reviews
+  count: number;
+  stars: Record<1 | 2 | 3 | 4 | 5, number>; // reviews per number of stars
+};
+
+// GET /product/:id/reviews. total follows the photo filter; the summary is
+// always about all reviews
+export type ProductReviewPage = {
+  data: PublicReview[]; // newest first
+  total: number;
+  summary: ReviewSummary;
 };
 
 export type MyReview = OwnReview & {

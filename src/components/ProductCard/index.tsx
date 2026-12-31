@@ -3,6 +3,7 @@ import AspectRatio from "@mui/joy/AspectRatio";
 import Typography from "@mui/joy/Typography";
 import type { ProductColor } from "@/lib/enums/product.enum";
 import { Price } from "../Price";
+import { CardRating } from "./CardRating";
 import { ColorDots } from "./ColorDots";
 import styles from "./ProductCard.module.css";
 
@@ -13,7 +14,7 @@ export type Product = {
   price?: number;
   discount?: number;
   rating?: number;
-  soldCount?: number;
+  reviewCount?: number;
   colors?: ProductColor[];
 };
 
@@ -22,8 +23,8 @@ export function ProductCard({
   name = "Product Name",
   price = 0,
   discount = 0,
-  rating = 5,
-  soldCount = 0,
+  rating = 0,
+  reviewCount = 0,
   colors = [],
 }: Omit<Product, "id">) {
   return (
@@ -56,9 +57,7 @@ export function ProductCard({
         className={styles.price}
       />
 
-      <Typography level="body-xs" className={styles.rating}>
-        {"★".repeat(rating)} ({soldCount === 0 ? 48 : soldCount})
-      </Typography>
+      <CardRating rating={rating} count={reviewCount} />
     </Card>
   );
 }
