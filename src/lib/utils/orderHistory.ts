@@ -4,7 +4,6 @@ import { formatDate } from "@/lib/utils/date";
 
 // Statuses shown on the My orders page; unpaid (IN_CART) orders never are
 export type HistoryStatus = Exclude<OrderStatus, OrderStatus.IN_CART>;
-export type OrderFilter = "ALL" | HistoryStatus;
 
 export const ORDER_STATUS_NAMES: Record<HistoryStatus, string> = {
   [OrderStatus.PAID]: "Preparing",
@@ -23,7 +22,7 @@ export function formatOrderDate(order: OrderDto): string {
 }
 
 // Last 6 characters of the id in capitals, e.g. "4F9A1C"
-export function getOrderNumber(order: OrderDto): string {
+export function getOrderNumber(order: Pick<OrderDto, "_id">): string {
   return order._id.slice(-6).toUpperCase();
 }
 
@@ -40,26 +39,4 @@ export function formatItemCount(count: number, prefix = ""): string {
 // Total pieces in the order, counting quantities
 export function getOrderItemCount(items: OrderItemDto[]): number {
   return items.reduce((sum, i) => sum + i.itemQuantity, 0);
-}
-
-function isHistoryOrder(order: OrderDto): boolean {
-  return order.orderStatus !== OrderStatus.IN_CART;
-}
-
-function matchesFilter(order: OrderDto, filter: OrderFilter): boolean {
-  return filter === "ALL" || order.orderStatus === filter;
-}
-
-function byNewestDate(a: OrderDto, b: OrderDto): number {
-  return Date.parse(getOrderDateValue(b)) - Date.parse(getOrderDateValue(a));
-}
-
-// Orders for the list: no unpaid ones, only the chosen status, newest first
-export function getHistoryOrders(
-  orders: OrderDto[],
-  filter: OrderFilter,
-): OrderDto[] {
-  return orders
-    .filter((o) => isHistoryOrder(o) && matchesFilter(o, filter))
-    .sort(byNewestDate);
 }

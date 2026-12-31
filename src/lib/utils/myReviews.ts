@@ -6,6 +6,7 @@ import type {
   ProductToReview,
   ReviewSubject,
 } from "@/lib/types/review";
+import { getOrderUrl } from "@/lib/utils/orderUrl";
 import { getNewReviewUrl } from "@/lib/utils/reviewUrl";
 
 // Shown for a review whose product the store deleted completely
@@ -47,7 +48,7 @@ export function getOrderReviewUrl(
   if (items.length === 0) return null;
   return items.length === 1
     ? getNewReviewUrl(items[0]._id, order._id)
-    : `/orders/${order._id}`;
+    : getOrderUrl(order._id);
 }
 
 //* REVIEW PAGE

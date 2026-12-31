@@ -4,6 +4,7 @@ import Button from "@mui/joy/Button";
 type ReviewLinkProps = {
   text: string; // "Write a review" or "Change my review"
   to: string;
+  state?: unknown; // router state for the next page
   productName?: string; // for screen readers, when a page has several
   size?: "sm" | "md";
 };
@@ -12,6 +13,7 @@ type ReviewLinkProps = {
 export function ReviewLink({
   text,
   to,
+  state,
   productName,
   size = "sm",
 }: ReviewLinkProps) {
@@ -19,6 +21,7 @@ export function ReviewLink({
     <Button
       component={Link}
       to={to}
+      state={state}
       size={size}
       variant="outlined"
       aria-label={productName && `${text}: ${productName}`}

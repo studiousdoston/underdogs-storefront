@@ -24,3 +24,16 @@
   padding-bottom: 0;
   border-bottom: 0;
 }
+
+.pagedList {
+  scroll-margin-top: 16px;
+}
+
+/* It only gets the focus from a page number */
+.pagedList:focus {
+  outline: none;
+}
+
+.orderLink {
+  color: inherit;
+}

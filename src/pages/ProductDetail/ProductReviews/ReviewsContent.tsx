@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Button from "@mui/joy/Button";
 import Typography from "@mui/joy/Typography";
 import { LoadError } from "@/components/LoadError";
 import { MessageWithLink } from "@/components/MessageWithLink";
 import { Pagination } from "@/components/Pagination";
+import { useKeptHeight } from "@/lib/useKeptHeight";
 import { MY_REVIEWS_URL } from "@/lib/utils/reviewUrl";
 import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
 import { RatingSummary } from "./RatingSummary";
@@ -29,12 +30,7 @@ export function ReviewsContent({ productId }: ReviewsContentProps) {
     retry,
   } = useProductReviews(productId);
   const listRef = useRef<HTMLDivElement>(null);
-  const [oldHeight, setOldHeight] = useState(0);
-
-  // While loading, the list keeps its height, so the page doesn't jump
-  function keepHeight() {
-    setOldHeight(listRef.current?.offsetHeight ?? 0);
-  }
+  const { keepHeight, minHeight } = useKeptHeight(listRef, loading);
 
   function handleFilter() {
     keepHeight();
@@ -89,7 +85,7 @@ export function ReviewsContent({ productId }: ReviewsContentProps) {
           aria-label={`Reviews, page ${page}`}
           aria-busy={loading}
           className={styles.listArea}
-          style={{ minHeight: loading ? oldHeight : undefined }}
+          style={{ minHeight }}
         >
           <ReviewList
             reviews={reviews}

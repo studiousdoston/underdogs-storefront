@@ -3,3 +3,12 @@
   flex-direction: column;
   gap: 24px;
 }
+
+.listArea {
+  scroll-margin-top: 16px;
+}
+
+/* It only gets the focus from a page number or "Try again" */
+.listArea:focus {
+  outline: none;
+}

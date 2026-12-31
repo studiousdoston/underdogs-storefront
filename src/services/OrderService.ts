@@ -1,6 +1,7 @@
 import type { ItemSize, OrderStatus } from "@/lib/enums/order.enum";
 import type { ProductColor } from "@/lib/enums/product.enum";
 import type { AddressLines } from "@/lib/types/address";
+import { toStatusParam, type OrderFilter } from "@/lib/utils/orderFilter";
 import axios from "axios";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
@@ -40,6 +41,7 @@ class OrderService {
   }
 
   //! ------- getMyOrders -------
+  // The latest 50 orders, unpaid ones too
   public async getMyOrders(
     orderStatus?: string,
   ): Promise<{ data: OrderDto[]; total: number }> {
@@ -52,6 +54,25 @@ class OrderService {
       return result.data;
     } catch (err) {
       console.log("ERROR, getMyOrders:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getOrderHistory -------
+  // One page (10) of the paid orders, newest first
+  public async getOrderHistory(
+    page: number,
+    filter: OrderFilter,
+  ): Promise<{ data: OrderDto[]; total: number }> {
+    try {
+      const url = `${this.path}/member/orders`;
+      const result = await axios.get(url, {
+        params: { page, status: toStatusParam(filter) },
+        withCredentials: true,
+      });
+      return result.data;
+    } catch (err) {
+      console.log("ERROR, getOrderHistory:", err);
       throw err;
     }
   }

@@ -19,13 +19,18 @@ export function getPageNumbers(page: number, totalPages: number): PageItem[] {
   return pages;
 }
 
-// "?page=2" value as a page number; anything but a whole number >= 1 is 1
+// "?page=2" value as a page number; anything but a (safe) whole number >= 1 is 1
 export function parsePageParam(raw: string | null): number {
   const page = Number(raw);
-  return Number.isInteger(page) && page >= 1 ? page : 1;
+  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
 
 // At least 1, so an empty list still has a page to show
 export function getLastPage(total: number, limit: number): number {
   return Math.max(1, Math.ceil(total / limit));
+}
+
+// The items of one page of a list that is already loaded
+export function getPageItems<T>(items: T[], page: number, limit: number): T[] {
+  return items.slice((page - 1) * limit, page * limit);
 }

@@ -1,15 +1,17 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
 import { ChevronLeft } from "lucide-react";
 import { StoreHeader } from "@/components/StoreHeader";
 import { Footer } from "@/components/Footer";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { useAppSelector } from "@/hooks";
+import { getOrdersUrl } from "@/lib/utils/orderUrl";
 import { OrderDetailContent } from "./OrderDetailContent";
 import styles from "./OrderDetail.module.css";
 
 export default function OrderDetail() {
   const { id = "" } = useParams<{ id: string }>();
+  const { state: routeState } = useLocation();
   const { user, status } = useAppSelector((state) => state.member);
   // fetchMe starts on app load; until it ends we can't tell guests from members
   const checkingLogin = status === "idle" || status === "loading";
@@ -19,7 +21,7 @@ export default function OrderDetail() {
       <StoreHeader />
 
       <div className={styles.page}>
-        <Link to="/orders" className={styles.back}>
+        <Link to={getOrdersUrl(routeState)} className={styles.back}>
           <ChevronLeft size={16} />
           <Typography level="body-sm">
             Back to my orders

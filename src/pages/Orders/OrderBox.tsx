@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
 import Button from "@mui/joy/Button";
 import type { OrderDto } from "@/services/OrderService";
@@ -8,6 +8,7 @@ import {
   getOrderNumber,
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
+import { getOrderUrl, type OrderRouteState } from "@/lib/utils/orderUrl";
 import { OrderStatusLabel } from "@/components/OrderStatusLabel";
 import { OrderReviewLink } from "./OrderReviewLink";
 import { OrderPhotos } from "./OrderPhotos";
@@ -20,6 +21,8 @@ type OrderBoxProps = {
 
 // Date, number and status on top; photos, title and total, then the buttons
 export function OrderBox({ order }: OrderBoxProps) {
+  const { pathname, search } = useLocation();
+  const routeState: OrderRouteState = { ordersUrl: pathname + search };
   const total = getTotalToPay(order.orderTotal, order.orderDelivery);
 
   return (
@@ -43,10 +46,11 @@ export function OrderBox({ order }: OrderBoxProps) {
           </Typography>
         </div>
         <div className={styles.actions}>
-          <OrderReviewLink order={order} />
+          <OrderReviewLink order={order} routeState={routeState} />
           <Button
             component={Link}
-            to={`/orders/${order._id}`}
+            to={getOrderUrl(order._id)}
+            state={routeState}
             variant="outlined"
           >
             View details

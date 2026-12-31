@@ -59,7 +59,10 @@ export default function Auth() {
     if (routeState.likeProductId) {
       dispatch(likeProduct(routeState.likeProductId));
     }
-    navigate(routeState.from ?? "/", { replace: true });
+    navigate(routeState.from ?? "/", {
+      replace: true,
+      state: routeState.fromState,
+    });
   }
 
   const handleSubmit = async (e: React.FormEvent) => {

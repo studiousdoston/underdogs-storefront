@@ -1,6 +1,7 @@
 import { ReviewLink } from "@/components/ReviewLink";
 import type { ProductToReview } from "@/lib/types/review";
 import { getNewReviewUrl } from "@/lib/utils/reviewUrl";
+import { BoughtOn } from "./BoughtOn";
 import { ReviewedProductInfo } from "./ReviewedProductInfo";
 import styles from "./Reviews.module.css";
 
@@ -15,6 +16,7 @@ export function ToReviewRow({ item }: ToReviewRowProps) {
         product={item.product}
         color={item.itemColor}
         size={item.itemSize}
+        note={<BoughtOn order={item.order} />}
       >
         <ReviewLink
           text="Write a review"

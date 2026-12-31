@@ -12,7 +12,7 @@ type CheckoutPrices = {
 // The fee and total for the selected address. No totals while the order or the
 // shipping settings load or failed, or without an address
 export function useCheckoutTotals(order: OrderDto): CheckoutPrices {
-  const orderStatus = useAppSelector((state) => state.order.status);
+  const orderStatus = useAppSelector((state) => state.order.unpaidStatus);
   const { shipping, shippingStatus } = useAppSelector((state) => state.cart);
   const {
     addresses,

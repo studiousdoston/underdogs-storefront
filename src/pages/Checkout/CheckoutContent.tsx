@@ -1,6 +1,5 @@
 import Typography from "@mui/joy/Typography";
 import { useAppSelector } from "@/hooks";
-import { findCheckoutOrder } from "@/lib/utils/checkout";
 import { OrderItems } from "@/components/OrderItems";
 import { SummaryLayout } from "@/components/SummaryLayout";
 import { DeliveryAddress } from "./DeliveryAddress";
@@ -10,16 +9,17 @@ import { useCheckoutData } from "./useCheckoutData";
 
 // Loads the unpaid order and lays out address + items (left) and summary (right)
 export function CheckoutContent() {
-  const { orders, status } = useAppSelector((state) => state.order);
+  const { unpaid: order, unpaidStatus } = useAppSelector(
+    (state) => state.order,
+  );
   const { firstLoadDone, reload } = useCheckoutData();
 
   if (!firstLoadDone) {
     return <Typography level="body-md">Loading your order...</Typography>;
   }
 
-  const order = findCheckoutOrder(orders);
   if (!order) {
-    if (status === "failed") {
+    if (unpaidStatus === "failed") {
       return (
         <Typography level="body-md" sx={{ color: "#d32f2f" }}>
           Could not load your order. Please refresh the page.

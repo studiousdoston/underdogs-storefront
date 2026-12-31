@@ -1,20 +1,11 @@
 import Button from "@mui/joy/Button";
-import { OrderStatus } from "@/lib/enums/order.enum";
-import { ORDER_STATUS_NAMES, type OrderFilter } from "@/lib/utils/orderHistory";
+import { ORDER_FILTERS, type OrderFilter } from "@/lib/utils/orderFilter";
+import { ORDER_STATUS_NAMES } from "@/lib/utils/orderHistory";
 import styles from "./OrderFilters.module.css";
 
-const FILTERS: { value: OrderFilter; label: string }[] = [
-  { value: "ALL", label: "All" },
-  { value: OrderStatus.PAID, label: ORDER_STATUS_NAMES[OrderStatus.PAID] },
-  {
-    value: OrderStatus.DELIVERED,
-    label: ORDER_STATUS_NAMES[OrderStatus.DELIVERED],
-  },
-  {
-    value: OrderStatus.CANCELLED,
-    label: ORDER_STATUS_NAMES[OrderStatus.CANCELLED],
-  },
-];
+function getLabel(filter: OrderFilter): string {
+  return filter === "ALL" ? "All" : ORDER_STATUS_NAMES[filter];
+}
 
 type OrderFiltersProps = {
   value: OrderFilter;
@@ -25,16 +16,16 @@ type OrderFiltersProps = {
 export function OrderFilters({ value, onChange }: OrderFiltersProps) {
   return (
     <div className={styles.filters} role="group" aria-label="Filter orders">
-      {FILTERS.map((f) => (
+      {ORDER_FILTERS.map((filter) => (
         <Button
-          key={f.value}
+          key={filter}
           size="sm"
-          variant={f.value === value ? "solid" : "outlined"}
+          variant={filter === value ? "solid" : "outlined"}
           color="neutral"
-          aria-pressed={f.value === value}
-          onClick={() => onChange(f.value)}
+          aria-pressed={filter === value}
+          onClick={() => onChange(filter)}
         >
-          {f.label}
+          {getLabel(filter)}
         </Button>
       ))}
     </div>

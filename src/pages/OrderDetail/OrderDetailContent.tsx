@@ -15,7 +15,7 @@ type OrderDetailContentProps = {
 // fresh copy loads; the loading message only when there is nothing to show yet
 export function OrderDetailContent({ orderId }: OrderDetailContentProps) {
   const dispatch = useAppDispatch();
-  const { orders, current, currentId, currentError } = useAppSelector(
+  const { history, current, currentId, currentError } = useAppSelector(
     (state) => state.order,
   );
 
@@ -26,7 +26,8 @@ export function OrderDetailContent({ orderId }: OrderDetailContentProps) {
   // Until this order's request starts, current/currentError describe the last one
   const isThisRequest = currentId === orderId;
   const freshOrder = isThisRequest ? current : null;
-  const order = freshOrder ?? orders.find((o) => o._id === orderId) ?? null;
+  const listOrder = history.orders.find((o) => o._id === orderId);
+  const order = freshOrder ?? listOrder ?? null;
 
   // A 404 wins over the list copy: the order is gone or not this member's
   if (isThisRequest && currentError === "NOT_FOUND") return <OrderNotFound />;

@@ -34,7 +34,7 @@ function impossible(message: string): ReviewSubjectResult {
   return { status: "impossible", message };
 }
 
-// Without an order id: the latest orders, as on My orders
+// Without an order id: the latest orders
 async function loadOrders(orderId: string | null): Promise<OrderDto[]> {
   if (!orderId) return (await orderService.getMyOrders()).data;
   try {

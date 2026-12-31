@@ -12,6 +12,7 @@ type ReviewedProductInfoProps = {
   product: ReviewedProduct | null; // null: the store no longer has it
   color?: ProductColor;
   size: string;
+  note?: ReactNode; // a line under color and size
   children?: ReactNode; // on the right, or below on phones
 };
 
@@ -20,6 +21,7 @@ export function ReviewedProductInfo({
   product,
   color,
   size,
+  note,
   children,
 }: ReviewedProductInfoProps) {
   const name = product?.name ?? GONE_PRODUCT_NAME;
@@ -53,6 +55,7 @@ export function ReviewedProductInfo({
         <Typography level="body-sm">
           {formatColorAndSize(color, size)}
         </Typography>
+        {note}
       </div>
       {children}
     </div>

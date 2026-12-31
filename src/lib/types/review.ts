@@ -53,6 +53,7 @@ export type ProductToReview = {
   orderItemId: string;
   itemColor?: ProductColor;
   itemSize: ItemSize;
+  order: { _id: string; date: string }; // when it was paid, ISO date
   product: ReviewedProduct;
 };
 

@@ -5,21 +5,41 @@ import {
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
 import { getApiErrorMessage, isNotFoundError } from "@/lib/utils/apiError";
-import {
-  addRunningRequest,
-  isRunningRequest,
-  removeRunningRequest,
-  type RunningRequests,
-} from "@/lib/utils/runningRequests";
+import { findCheckoutOrder } from "@/lib/utils/checkout";
+import type { OrderFilter } from "@/lib/utils/orderFilter";
+import { OrderStatus } from "@/lib/enums/order.enum";
 import { isLoginOver } from "@/features/auth/memberSlice";
 
 const orderService = new OrderService();
 
-//* FETCH ALL (all statuses; frontend buckets by tab)
-export const fetchMyOrders = createAsyncThunk("order/fetchMine", async () => {
-  const result = await orderService.getMyOrders();
-  return result.data;
-});
+//* FETCH UNPAID (the order Checkout shows, also for the bar on My orders)
+export const fetchUnpaidOrder = createAsyncThunk(
+  "order/fetchUnpaid",
+  async () => {
+    const { data } = await orderService.getMyOrders(OrderStatus.IN_CART);
+    return findCheckoutOrder(data);
+  },
+);
+
+//* FETCH HISTORY (one page of My orders)
+type HistoryQuery = { page: number; filter: OrderFilter };
+type HistoryPage = { orders: OrderDto[]; total: number; hasOrders: boolean };
+
+export const fetchOrderHistory = createAsyncThunk<HistoryPage, HistoryQuery>(
+  "order/fetchHistory",
+  async ({ page, filter }) => {
+    const { data, total } = await orderService.getOrderHistory(page, filter);
+    const hasOrders = total > 0 || (await hasOrdersOutside(filter));
+    return { orders: data, total, hasOrders };
+  },
+);
+
+// Only asked when a filter is empty: is there no order at all, or only none here?
+async function hasOrdersOutside(filter: OrderFilter): Promise<boolean> {
+  if (filter === "ALL") return false;
+  const { total } = await orderService.getOrderHistory(1, "ALL");
+  return total > 0;
+}
 
 //* FETCH ONE (the order details page)
 export type OrderLoadError = "NOT_FOUND" | "FAILED";
@@ -78,9 +98,16 @@ export const deleteOrder = createAsyncThunk(
 type Status = "idle" | "loading" | "succeeded" | "failed";
 
 type OrderState = {
-  orders: OrderDto[];
-  status: Status;
-  runningRequests: RunningRequests; // list loads; answers after logout are ignored
+  //* Checkout and the bar on My orders
+  unpaid: OrderDto | null; // kept while loading again and after a failure
+  unpaidStatus: Status;
+  unpaidRequestId: string | null; // only the latest request may set unpaid
+  //* My orders page
+  history: HistoryPage & {
+    filter: OrderFilter; // the filter that total belongs to
+    status: Status;
+    requestId: string | null; // only the latest request may set the page
+  };
   //* Order details page
   current: OrderDto | null;
   currentId: string | null; // the order last asked for; current belongs to it
@@ -89,10 +116,23 @@ type OrderState = {
   currentRequestId: string | null; // only the latest request may set current
 };
 
+// Paid or cancelled: Checkout has nothing to show anymore
+function forgetUnpaidOrder(state: OrderState, orderId: string) {
+  if (state.unpaid?._id === orderId) state.unpaid = null;
+}
+
 const initialState: OrderState = {
-  orders: [],
-  status: "idle",
-  runningRequests: {},
+  unpaid: null,
+  unpaidStatus: "idle",
+  unpaidRequestId: null,
+  history: {
+    orders: [],
+    total: 0,
+    hasOrders: true,
+    filter: "ALL",
+    status: "idle",
+    requestId: null,
+  },
   current: null,
   currentId: null,
   currentStatus: "idle",
@@ -106,20 +146,32 @@ const orderSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMyOrders.pending, (state, action) => {
-        addRunningRequest(state, action);
-        state.status = "loading";
+      .addCase(fetchUnpaidOrder.pending, (state, action) => {
+        state.unpaidStatus = "loading";
+        state.unpaidRequestId = action.meta.requestId;
       })
-      .addCase(fetchMyOrders.fulfilled, (state, action) => {
-        if (!isRunningRequest(state, action)) return;
-        removeRunningRequest(state, action);
-        state.status = "succeeded";
-        state.orders = action.payload;
+      .addCase(fetchUnpaidOrder.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.unpaidRequestId) return;
+        state.unpaid = action.payload;
+        state.unpaidStatus = "succeeded";
       })
-      .addCase(fetchMyOrders.rejected, (state, action) => {
-        if (!isRunningRequest(state, action)) return;
-        removeRunningRequest(state, action);
-        state.status = "failed";
+      .addCase(fetchUnpaidOrder.rejected, (state, action) => {
+        if (action.meta.requestId !== state.unpaidRequestId) return;
+        state.unpaidStatus = "failed";
+      })
+      .addCase(fetchOrderHistory.pending, ({ history }, action) => {
+        history.status = "loading";
+        history.requestId = action.meta.requestId;
+      })
+      .addCase(fetchOrderHistory.fulfilled, ({ history }, action) => {
+        if (action.meta.requestId !== history.requestId) return;
+        Object.assign(history, action.payload);
+        history.filter = action.meta.arg.filter;
+        history.status = "succeeded";
+      })
+      .addCase(fetchOrderHistory.rejected, ({ history }, action) => {
+        if (action.meta.requestId !== history.requestId) return;
+        history.status = "failed";
       })
       // Clears the previous order, so it never shows while the next one loads
       .addCase(fetchOrderById.pending, (state, action) => {
@@ -140,12 +192,10 @@ const orderSlice = createSlice({
         state.currentError = action.payload ?? "FAILED";
       })
       .addCase(payOrder.fulfilled, (state, action) => {
-        const idx = state.orders.findIndex((o) => o._id === action.payload._id);
-        if (idx !== -1)
-          state.orders[idx] = { ...state.orders[idx], ...action.payload };
+        forgetUnpaidOrder(state, action.payload._id);
       })
       .addCase(deleteOrder.fulfilled, (state, action) => {
-        state.orders = state.orders.filter((o) => o._id !== action.payload);
+        forgetUnpaidOrder(state, action.payload);
       })
       // The next customer must not see these orders
       .addMatcher(isLoginOver, () => initialState);

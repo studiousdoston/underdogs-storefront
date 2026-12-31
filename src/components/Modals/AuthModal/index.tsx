@@ -30,6 +30,7 @@ export function AuthModal() {
     const state: AuthRouteState = {
       mode,
       from: location.pathname + location.search,
+      fromState: location.state,
       likeProductId: likeProductId ?? undefined,
     };
     close();

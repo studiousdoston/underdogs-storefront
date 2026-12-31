@@ -22,10 +22,12 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `lib/kakaoPostcode.ts` – Kakao's Korean address search: `loadKakaoPostcode()` (script loaded on first use, once; retried after an error or 10 s timeout) and `embedKakaoPostcode()`. Use `t1.kakaocdn.net` and `kakao.Postcode`, never the old `daum` names. Never hide the Kakao logo.
 - `lib/sessionGuard.ts` – `startSessionGuard()` (called in `main.tsx`): axios interceptors that log the customer out when the backend answers 401 (see "End of a login").
 - `lib/unsavedChanges.ts` – `useUnsavedChanges(hasChanges, onLeave)`: asks before another page opens (links, Back); closing or reloading the tab shows the browser's question. `AuthModal` asks before logging out (`hasUnsavedChanges`, `confirmLeaving`) and closes the menu first with `flushSync`, else the page stays hidden from screen readers.
+- `lib/usePageParam.ts` – the page of a list in the URL (`?page=2`, none for page 1; other parameters stay; wrong values = page 1): `usePageParam()` and `useLastPageLimit(page, setPage, lastPage)` (a page past the end is replaced with the last one; `null` = not known yet). Used by My likes, My orders and My reviews.
+- `lib/useKeptHeight.ts` – a list keeps its height while its next page loads, so the page doesn't jump (My orders, product reviews).
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
 - `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart. `ProductCard` shows `ColorDots` under the photo from 2 colors up ("Colors: Black, White" for screen readers), else an empty row of the same height, so the names line up. `CardRating` does the same with the stars: "★★★★★ (12)", an empty row without reviews.
 - `components/ProductLink` – link around the photo or the name of an order or cart item, with its color (underlined on hover). Used by `OrderItemRow`, `OrderPhotos`, `OrderTitle` and `CartItem`.
-- `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states. `components/LoadError` – "Could not load {what}..." + "Try again" (Addresses, My likes, reviews).
+- `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states. `components/LoadError` – "Could not load {what}..." + "Try again" (Addresses, My likes, My orders, reviews).
 - `components/PhotoPicker` – button with a hidden file input (profile photo, review photos).
 - `components/Stars` – only shows a rating, also an average like 4.3; choosing is `StarPicker` on the review page.
 - `components/ReviewBody` – text (with line breaks) and small photos of a written review; with `onOpenPhoto` the photos are buttons. `components/StoreReply` – the store's reply. Both used by My Page and the product page.
@@ -33,7 +35,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/ColorDot` – the round picture of a color (hidden from screen readers; the parent gives the name). Used by `ColorDots` and `ColorSelector`.
 - `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer; `action` = what stands on the right of the "Size:" line, whose height is fixed) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
-- `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
+- `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` and the product reviews (page in local state), My likes, My orders and My reviews (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage`, `getPageItems` (a page of an already loaded list) in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
 - `components/FormField` – label + Joy `Input`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
@@ -85,7 +87,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `sessionGuard` remembers `member.loginNumber` (goes up when a login ends) for each request sent by a logged-in customer. The first 401 of that login dispatches `sessionExpired` and shows the backend's message once. Requests of guests (also the login check on app load) and late answers of an earlier login log nobody out.
 - `/member/login`, `/member/signup` and `/member/logout` are not guarded. A 401 on logout means the login was already over, so the `logout` thunk counts it as success.
 - Errors of an ended login are marked (`lib/utils/sessionErrors.ts`): `sweetErrorHandling` and `cart/checkout` skip them, so the message never shows twice.
-- Answers that come after the end of a login are ignored: `order` (list) and `address` keep `runningRequests` (`lib/utils/runningRequests.ts`), `like` and the order details use their own request ids.
+- Answers that come after the end of a login are ignored: `address` keeps `runningRequests` (`lib/utils/runningRequests.ts`), `order`, `like` and `review` use their own request ids.
 - A wrong password inside the account (change password, delete account) must stay a 400 in the backend; a 401 would log the customer out.
 
 ## Where state lives
@@ -94,7 +96,8 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. The end of a login clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
   - `product.current/currentId/related/status/error`. Only the latest requests (`currentRequestId`, `relatedRequestId`) may set them; the page shows them only when `currentId` is its own id and resets them when it closes.
   - `cart.items/checkoutStatus/error/shipping/shippingStatus` (an item is one product + `itemColor` + size, see `isSameItem`; carts saved before colors have no `itemColor`: `refreshCart` gives them the first color and its photo and merges equal items; `error` is shown in CartDrawer, null after a 401 already shown by `sessionGuard`; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
-  - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
+  - `order.unpaid/unpaidStatus` – the unpaid order (`fetchUnpaidOrder`, `GET /member/mine?orderStatus=IN_CART`, picked by `findCheckoutOrder`), for Checkout and the bar on My orders. Kept while loading again; null after it was paid or cancelled. Only the latest request (`unpaidRequestId`) may set it.
+  - `order.history` – the page of My orders loaded last (`fetchOrderHistory({ page, filter })`, `GET /member/orders`): `orders`, `total` and its `filter`, `hasOrders` (false = no order in any status; an empty filter asks for "All" once to know it), `status`, `requestId` (only the latest may set it). The order details show their order from here until the fresh copy is loaded.
   - `OrderDto.orderDelivery` is 0 until the order is paid: "not decided yet", never "free". `isShippingUndecided(order)` (`lib/utils/orderTotals.ts`) also covers orders cancelled before they were paid.
   - `OrderItemDto.itemColor` is missing on old orders; `OrderItemRow` then shows no color (`formatOrderItemDetails`).
   - `OrderDto` has `createdAt`, optional `orderPaidAt` (missing on old orders) and optional `orderAddress` (address copy saved when paid).
@@ -103,33 +106,38 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `like.likedIds` (map of liked product ids), `like.pending` (running like/unlike per product, with the heart's previous state), `like.clickedSinceLoad`, `like.loadRequestId`, `like.status`.
     - `likeProduct` / `unlikeProduct` (`PUT` / `DELETE /member/likes/:productId`) are optimistic; a failure puts back only that product and shows `getApiErrorMessage` as a popup. `condition` skips a click while that product's request runs.
     - `fetchLikedIds` (`GET /member/likes/ids`) ignores answers of an older load or after logout, and keeps the state of products clicked since the load started (and of products whose request was already running when it started).
-  - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
+  - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `fromState` = the router state of that page, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true, state: fromState })`. Nothing is stored in localStorage or the URL.
   - `review.mine` (`{ reviews, toReview }`; kept while loading again, null after a failure, so the buttons disappear), `review.status`, `review.deletingId`. Only the latest load (`loadRequestId`) may set it.
   - `order` (including the details page order), `address`, `like` and `review` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
 - localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). `underdogs_size_unit` ("cm" or "inches", the size guide's unit; without localStorage it is kept until a reload). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
-- Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
+- Component state: listing filters/sort/page, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
 - Flow: CartDrawer "Checkout" → `cart/checkout` (`POST /member/orders/bulk`, clears the local cart) → navigate to `/checkout` → choose address → Pay.
 - `index.tsx`: shows "Loading..." until `member.status` settles, then `LoginPrompt` (`components/LoginPrompt`) for guests or `CheckoutContent`.
-- `CheckoutContent`: `useCheckoutData` loads the order and the shipping settings on mount; its `reload()` (after "Try again" or a failed payment) also loads the addresses; `findCheckoutOrder()` (`lib/utils/checkout.ts`) picks the IN_CART order with items, else `EmptyCheckout` (or an error if loading failed). Layout (`SummaryLayout`): `DeliveryAddress` + `OrderItems` left, `CheckoutSummary` right (last on phones).
+- `CheckoutContent`: `useCheckoutData` loads the unpaid order (`order.unpaid`) and the shipping settings on mount; its `reload()` (after "Try again" or a failed payment) also loads the addresses. Without an IN_CART order with items (`findCheckoutOrder()` in `lib/utils/checkout.ts`): `EmptyCheckout` (or an error if loading failed). Layout (`SummaryLayout`): `DeliveryAddress` + `OrderItems` left, `CheckoutSummary` right (last on phones).
 - `DeliveryAddress/`: fetches addresses; switches between summary, list (radio → `selectAddress`, edit/delete/make default) and form. With no saved address it shows the add form directly. Add/update errors show inside the form; delete/default errors are popups.
 - `CheckoutSummary`: `useCheckoutTotals(order)` gives one result for the shipping line, the total, the Pay button and the payment (`getCheckoutTotals`: saved `orderTotal` + the fee for the selected address). Without totals (loading, failed → `PricesError`, no address → "Choose an address") no total is shown and Pay is disabled. Pay sends `payOrder({ orderId, addressId, shippingFee })` with the fee shown (the backend answers 400 if it differs), then navigates to `/orders`. After a failed payment Pay stays disabled until `reload()` is done. "Cancel order" deletes the order after a confirm dialog.
 
 ## My orders page (`pages/Orders`, route `/orders`)
 - History of paid orders; it never pays. Reached from the account menu (`AuthModal` "My orders" button, logged in only) and after paying.
 - `index.tsx`: same layout and login handling as Checkout (title "My orders", `LoginPrompt` for guests), then `OrderHistory`.
-- `OrderHistory`: dispatches `fetchMyOrders()` and shows "Loading..." until this page's own load ends (no stale or empty flash), an error text if it failed. Then `UnpaidOrderBar` (light yellow, from `findCheckoutOrder()`, links to `/checkout`, shows only the products' total), `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `OrderList` of `OrderBox`es; `EmptyOrders` when there is no history order at all, "No orders here." when only the filter is empty.
+- Page and filter live in the URL (`/orders?status=DELIVERED&page=2`): `usePageParam` and `useOrderFilterParam` (none for "All", unknown = "All", a new filter drops the page). Filters and texts in `lib/utils/orderFilter.ts`; "All" leaves `status` out of the request (an empty one is a 400).
+- The backend filters and sorts: 10 per page, newest first, no unpaid orders and none that were cancelled before they were paid.
+- `OrderHistory`: "Loading your orders..." until both the first page and the unpaid order are answered. Then `UnpaidOrderBar` (light yellow, on every page and filter, links to `/checkout`, shows only the products' total; no bar if its load failed) and `OrderPages`, or `EmptyOrders` when there is no order at all (`hasOrders`).
+  - `useOrderHistory(page, filter)` waits for its own request, so old orders in Redux never show. `useUnpaidOrder` loads once per visit; "Try again" repeats it only if it failed.
+  - `OrderPages`: `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `Pagination` stay while `OrderList` between them loads, fails (`LoadError`) or is empty ("No delivered orders."). A new page scrolls to the list and moves the focus there; a filter keeps the focus.
+- Links from the list to an order carry the router state `OrderRouteState` (`ordersUrl` = this page and filter; `lib/utils/orderUrl.ts`), also "Write a review" when it opens the order. New links from the list to an order must pass it too.
 - `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), `OrderTitle` (only the product name is a link; each photo links to its own product) and total with shipping, "View details" link to `/orders/:id`, `OrderReviewLink` (see "Reviews").
-- Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `formatMoreItems`, `formatItemCount`, `ORDER_STATUS_NAMES`.
+- Helpers in `lib/utils/orderHistory.ts`: `formatOrderDate` (`orderPaidAt ?? createdAt`: "30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `formatMoreItems`, `formatItemCount`, `ORDER_STATUS_NAMES`.
 
 ## My likes page (`pages/Likes`, route `/likes`)
 - Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
 - `index.tsx`: same layout and login handling as Orders (`LoginPrompt` "Please log in to see your likes.").
 - `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LoadError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
 - `useLikedProducts(page, limit)`: each answer carries its request key (page + attempt), so older answers never replace newer ones; loading is derived from the key. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
-- `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
+- The page is in the URL (`usePageParam`).
 
 ## My Page (`pages/MyPage`, route `/my-page`)
 - Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Sections use `MyPageSection` (box, title, optional note).
@@ -151,11 +159,11 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - Expired login: `features/review/reviewDraft.ts` keeps the typed values and photos in memory only and gives them back to the same customer. Forgotten after leaving, saving, logout, reload, or another customer's login. Never store it: it has height and weight.
   - The thank you text differs for a review hidden by the store or a product that is gone (`product: null`).
 - Buttons read `review.mine` (loaded by `useLoadMyReviews`; nothing while loading or after an error). `OrderItemReviewLink` on order details; `OrderReviewLink` on My orders (one product to review → form, more → order; `getOrderReviewUrl` counts products, not items).
-- My Page `Reviews/`: "Products to review" (only if there are any), then "My reviews". A hidden review can be changed, not deleted.
+- My Page `Reviews/`: `ProductsToReview` (only if there are any; the first 3, then "Show all (8)" / "Show less"; `BoughtOn`: "Bought on 27 December 2026 · Order #A1B2C3" from `toReview[].order`), then `WrittenReviews` (10 per page, page in the URL, cut in the browser because the order buttons need all reviews). A hidden review can be changed, not deleted.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
-- `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.
-- `OrderDetailContent`: dispatches `fetchOrderById(id)`. Shows the fresh `current` once loaded, else the same-id order from `order.orders` right away; "Loading..." only when neither exists (e.g. after a refresh). `OrderNotFound` on 404 (even over the list copy), an error text on other failures only when nothing is shown; redirects IN_CART orders to `/checkout`.
+- `index.tsx`: "Back to my orders" link (`getOrdersUrl(location.state)`: the page and filter it was opened from, else `/orders`; also in `OrderNotFound`), then the same login handling as Checkout, then `OrderDetailContent`.
+- `OrderDetailContent`: dispatches `fetchOrderById(id)`. Shows the fresh `current` once loaded, else the same-id order from `order.history` right away; "Loading..." only when neither exists (e.g. after a refresh). `OrderNotFound` on 404 (even over the list copy), an error text on other failures only when nothing is shown; redirects IN_CART orders to `/checkout`.
 - `OrderDetails`: `OrderHeading` (title "Order #XXXXXX", date, status), then `SummaryLayout` with `OrderAddressBox` (the order's saved `orderAddress`, never the member's current addresses) + `OrderItems`, and `OrderSummaryBox` (`PriceSummary`, no shipping line when `isShippingUndecided`; no actions).
 
 ## Code style
@@ -193,7 +201,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
 - `StoreHeader` and `Footer` are wider than a phone screen (about 100px too wide at 375px).
-- `getMyOrders` fetches max 50 orders, so older history is not shown.
+- `OrderService.getMyOrders` fetches max 50 orders; without a status it is only used by the review page, for links without an order id.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
 - `CartItem.module.css` defines `.qty` twice.
 - oxlint warnings: `set-state-in-effect` (SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).

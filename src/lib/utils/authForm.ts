@@ -7,6 +7,7 @@ export type AuthMode = "login" | "signup";
 export type AuthRouteState = {
   mode?: AuthMode;
   from?: string; // pathname + search to return to; "/" when missing
+  fromState?: unknown; // router state of that page
   likeProductId?: string; // a guest's heart click, liked after login or signup
 };
 
