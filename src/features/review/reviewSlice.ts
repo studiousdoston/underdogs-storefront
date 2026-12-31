@@ -13,6 +13,7 @@ const reviewService = new ReviewService();
 type ReviewState = {
   mine: MyReviews | null; // kept while loading again; null after a failure
   status: "idle" | "loading" | "succeeded" | "failed"; // of the load
+  isOutdated: boolean; // the last quiet load failed, mine is the old list
   loadRequestId: string | null; // only the latest load may set mine
   deletingId: string | null; // one delete at a time
 };
@@ -20,6 +21,7 @@ type ReviewState = {
 const initialState: ReviewState = {
   mine: null,
   status: "idle",
+  isOutdated: false,
   loadRequestId: null,
   deletingId: null,
 };
@@ -30,8 +32,14 @@ type DeleteThunkConfig = {
   rejectValue: string;
 };
 
-//* FETCH (reviews and the products that can be reviewed)
-export const fetchMyReviews = createAsyncThunk("review/fetchMine", async () => {
+//* FETCH (reviews and the products that can be reviewed). quiet: the list
+// already shown stays if it fails
+type LoadOptions = { quiet: boolean };
+
+export const fetchMyReviews = createAsyncThunk<
+  MyReviews,
+  LoadOptions | undefined
+>("review/fetchMine", async () => {
   return await reviewService.getMyReviews();
 });
 
@@ -67,9 +75,15 @@ const reviewSlice = createSlice({
         if (action.meta.requestId !== state.loadRequestId) return;
         state.mine = action.payload;
         state.status = "succeeded";
+        state.isOutdated = false;
       })
       .addCase(fetchMyReviews.rejected, (state, action) => {
         if (action.meta.requestId !== state.loadRequestId) return;
+        if (action.meta.arg?.quiet && state.mine) {
+          state.status = "succeeded";
+          state.isOutdated = true;
+          return;
+        }
         state.mine = null;
         state.status = "failed";
       })

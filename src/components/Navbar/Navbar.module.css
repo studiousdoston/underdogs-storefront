@@ -1,5 +1,5 @@
+/* The width comes from fullBleed */
 .header {
-  width: 100%;
   height: 500px;
   background-image: url("/wide-header.webp");
   background-size: cover;

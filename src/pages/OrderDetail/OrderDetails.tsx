@@ -15,7 +15,7 @@ type OrderDetailsProps = {
 // Title, date and status; then address + items left, summary right
 export function OrderDetails({ order }: OrderDetailsProps) {
   const canReview = isDelivered(order);
-  useLoadMyReviews(canReview);
+  useLoadMyReviews(canReview ? 1 : 0);
 
   return (
     <>

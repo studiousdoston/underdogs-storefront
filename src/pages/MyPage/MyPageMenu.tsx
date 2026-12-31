@@ -1,16 +1,24 @@
 import { Link, NavLink } from "react-router-dom";
+import type { NewsPage } from "@/lib/types/news";
+import { MenuEntryName } from "./MenuEntryName";
 import styles from "./MyPageMenu.module.css";
 
+type MenuEntry = {
+  to: string;
+  name: string;
+  news?: NewsPage; // shows the red dot
+};
+
 // One entry per section; its route is a child of /my-page in App.tsx
-const SECTIONS = [
+const SECTIONS: MenuEntry[] = [
   { to: "/my-page", name: "Profile" },
   { to: "/my-page/addresses", name: "Addresses" },
-  { to: "/my-page/reviews", name: "My reviews" },
+  { to: "/my-page/reviews", name: "My reviews", news: "reviews" },
   { to: "/my-page/security", name: "Security" },
 ];
 
-const OTHER_PAGES = [
-  { to: "/orders", name: "My orders" },
+const OTHER_PAGES: MenuEntry[] = [
+  { to: "/orders", name: "My orders", news: "orders" },
   { to: "/likes", name: "My likes" },
 ];
 
@@ -18,17 +26,17 @@ export function MyPageMenu() {
   return (
     <nav className={styles.menu} aria-label="My Page">
       {/* end: /my-page is not active on /my-page/...; NavLink sets aria-current */}
-      {SECTIONS.map(({ to, name }) => (
+      {SECTIONS.map(({ to, name, news }) => (
         <NavLink key={to} to={to} end className={styles.link}>
-          {name}
+          <MenuEntryName name={name} news={news} />
         </NavLink>
       ))}
 
       <hr className={styles.line} />
 
-      {OTHER_PAGES.map(({ to, name }) => (
+      {OTHER_PAGES.map(({ to, name, news }) => (
         <Link key={to} to={to} className={styles.link}>
-          {name}
+          <MenuEntryName name={name} news={news} />
         </Link>
       ))}
     </nav>

@@ -1,0 +1,30 @@
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.shown {
+  display: inline-flex;
+}
+
+/* The white ring keeps it easy to see on photos and dark backgrounds */
+.dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #e01e1e;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.onCorner {
+  top: -2px;
+  right: -2px;
+}
+
+.afterText {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}

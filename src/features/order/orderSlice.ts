@@ -22,7 +22,11 @@ export const fetchUnpaidOrder = createAsyncThunk(
 );
 
 //* FETCH HISTORY (one page of My orders)
-type HistoryQuery = { page: number; filter: OrderFilter };
+type HistoryQuery = {
+  page: number;
+  filter: OrderFilter;
+  quiet: boolean; // this page is already shown and stays if the load fails
+};
 type HistoryPage = { orders: OrderDto[]; total: number; hasOrders: boolean };
 
 export const fetchOrderHistory = createAsyncThunk<HistoryPage, HistoryQuery>(
@@ -105,7 +109,8 @@ type OrderState = {
   //* My orders page
   history: HistoryPage & {
     filter: OrderFilter; // the filter that total belongs to
-    status: Status;
+    status: Status; // a quiet load only changes it when it succeeds
+    isOutdated: boolean; // the last quiet load failed
     requestId: string | null; // only the latest request may set the page
   };
   //* Order details page
@@ -131,6 +136,7 @@ const initialState: OrderState = {
     hasOrders: true,
     filter: "ALL",
     status: "idle",
+    isOutdated: false,
     requestId: null,
   },
   current: null,
@@ -160,7 +166,7 @@ const orderSlice = createSlice({
         state.unpaidStatus = "failed";
       })
       .addCase(fetchOrderHistory.pending, ({ history }, action) => {
-        history.status = "loading";
+        if (!action.meta.arg.quiet) history.status = "loading";
         history.requestId = action.meta.requestId;
       })
       .addCase(fetchOrderHistory.fulfilled, ({ history }, action) => {
@@ -168,10 +174,12 @@ const orderSlice = createSlice({
         Object.assign(history, action.payload);
         history.filter = action.meta.arg.filter;
         history.status = "succeeded";
+        history.isOutdated = false;
       })
       .addCase(fetchOrderHistory.rejected, ({ history }, action) => {
         if (action.meta.requestId !== history.requestId) return;
-        history.status = "failed";
+        if (action.meta.arg.quiet) history.isOutdated = true;
+        else history.status = "failed";
       })
       // Clears the previous order, so it never shows while the next one loads
       .addCase(fetchOrderById.pending, (state, action) => {

@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { Search, ShoppingCart, User, Heart } from "lucide-react";
+import { Search, ShoppingCart, Heart } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
 
-import { useAuthModal } from "../../context/AuthModalContext";
+import { AccountButton } from "@/components/AccountButton";
 import { useSearchModal } from "../../context/SearchModalContext";
 import { useCartModal } from "../../context/CartModalContext";
 import { Badge } from "@mui/joy";
@@ -13,7 +13,6 @@ import styles from "./Navbar.module.css";
 import "../../css/globals.css";
 
 export function Navbar() {
-  const { open } = useAuthModal();
   const { openSearch } = useSearchModal();
   const { openCart } = useCartModal();
   const { items } = useAppSelector((state) => state.cart);
@@ -59,14 +58,7 @@ export function Navbar() {
             <Heart size={22} />
           </IconButton>
 
-          <IconButton
-            variant="plain"
-            size="sm"
-            className={styles.icon}
-            onClick={open}
-          >
-            <User size={22} />
-          </IconButton>
+          <AccountButton className={styles.icon} />
 
           <Badge
             badgeContent={cartCount}

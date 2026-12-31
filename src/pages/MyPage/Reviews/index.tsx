@@ -1,6 +1,7 @@
 import Typography from "@mui/joy/Typography";
 import { LoadError } from "@/components/LoadError";
 import { MessageWithLink } from "@/components/MessageWithLink";
+import { useNewsPage } from "@/features/news/useNewsPage";
 import { fetchMyReviews } from "@/features/review/reviewSlice";
 import { useLoadMyReviews } from "@/features/review/useLoadMyReviews";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -11,10 +12,12 @@ const TITLE = "My reviews";
 
 export function Reviews() {
   const dispatch = useAppDispatch();
-  const { mine, status } = useAppSelector((state) => state.review);
-  useLoadMyReviews();
+  const { mine, status, isOutdated } = useAppSelector((state) => state.review);
+  const loadNumber = useNewsPage("reviews", isOutdated);
+  useLoadMyReviews(loadNumber);
 
-  if (status === "failed") {
+  // Before the first load it would be the error of another page
+  if (status === "failed" && loadNumber > 0) {
     return (
       <MyPageSection title={TITLE}>
         <LoadError

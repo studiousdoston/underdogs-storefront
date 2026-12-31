@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { Search, User, ShoppingCart, Heart } from "lucide-react";
+import { Search, ShoppingCart, Heart } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
 import Badge from "@mui/joy/Badge";
-import { useAuthModal } from "../../context/AuthModalContext";
+import { AccountButton } from "@/components/AccountButton";
 import { useSearchModal } from "../../context/SearchModalContext";
 import { useCartModal } from "../../context/CartModalContext";
 import { useAppSelector } from "../../hooks";
@@ -11,7 +11,6 @@ import { useAppSelector } from "../../hooks";
 import styles from "./StoreHeader.module.css";
 
 export function StoreHeader() {
-  const { open } = useAuthModal();
   const { openSearch } = useSearchModal();
   const { openCart } = useCartModal();
   const { items } = useAppSelector((state) => state.cart);
@@ -47,9 +46,7 @@ export function StoreHeader() {
             <Heart size={22} />
           </IconButton>
 
-          <IconButton variant="plain" size="sm" onClick={open}>
-            <User size={22} />
-          </IconButton>
+          <AccountButton />
 
           <Badge badgeContent={cartCount} size="sm" invisible={cartCount === 0}>
             <IconButton variant="plain" size="sm" onClick={openCart}>

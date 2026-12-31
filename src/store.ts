@@ -6,6 +6,7 @@ import orderReducer from "./features/order/orderSlice";
 import addressReducer from "./features/address/addressSlice";
 import likeReducer from "./features/like/likeSlice";
 import reviewReducer from "./features/review/reviewSlice";
+import newsReducer from "./features/news/newsSlice";
 export const store = configureStore({
   reducer: {
     member: memberReducer,
@@ -15,6 +16,7 @@ export const store = configureStore({
     address: addressReducer,
     like: likeReducer,
     review: reviewReducer,
+    news: newsReducer,
   },
 });
 

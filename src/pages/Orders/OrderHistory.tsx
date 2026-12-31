@@ -1,5 +1,7 @@
 import Typography from "@mui/joy/Typography";
+import { useNewsPage } from "@/features/news/useNewsPage";
 import { useLoadMyReviews } from "@/features/review/useLoadMyReviews";
+import { useAppSelector } from "@/hooks";
 import { useLastPageLimit, usePageParam } from "@/lib/usePageParam";
 import { EmptyOrders } from "./EmptyOrders";
 import { OrderPages } from "./OrderPages";
@@ -13,10 +15,14 @@ import styles from "./OrderHistory.module.css";
 export function OrderHistory() {
   const { page, setPage } = usePageParam();
   const { filter, setFilter } = useOrderFilterParam();
-  const history = useOrderHistory(page, filter);
+  const isOutdated = useAppSelector(
+    ({ order, review }) => order.history.isOutdated || review.isOutdated,
+  );
+  const loadNumber = useNewsPage("orders", isOutdated);
+  const history = useOrderHistory(page, filter, loadNumber);
   const unpaid = useUnpaidOrder();
   useLastPageLimit(page, setPage, history.lastPage);
-  useLoadMyReviews(); // for the "Write a review" buttons
+  useLoadMyReviews(loadNumber); // for the "Write a review" buttons
 
   function handleRetry() {
     history.retry();

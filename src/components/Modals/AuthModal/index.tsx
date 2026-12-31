@@ -6,6 +6,7 @@ import Button from "@mui/joy/Button";
 import IconButton from "@mui/joy/IconButton";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { NewsDot } from "@/components/NewsDot";
 import styles from "./AuthModal.module.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks";
@@ -109,14 +110,14 @@ export function AuthModal() {
                 variant="outlined"
                 onClick={() => goToPage("/my-page")}
               >
-                My Page
+                <NewsDot label="My Page" page="reviews" />
               </Button>
               <Button
                 size="lg"
                 variant="outlined"
                 onClick={() => goToPage("/orders")}
               >
-                My orders
+                <NewsDot label="My orders" page="orders" />
               </Button>
               <Button
                 size="lg"
