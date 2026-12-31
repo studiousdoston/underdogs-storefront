@@ -21,6 +21,7 @@ import {
 import { createCartItem } from "@/lib/utils/cartItems";
 import { AddToCartButton } from "./AddToCartButton";
 import { MissingColorNote } from "./MissingColorNote";
+import { SizeGuide } from "./SizeGuide";
 import { useProductChoice } from "./useProductChoice";
 import styles from "./ProductDetail.module.css";
 
@@ -92,6 +93,7 @@ export function ProductOverview({ product }: ProductOverviewProps) {
             sizes={sizes}
             selected={selectedSize}
             onSelect={selectSize}
+            action={<SizeGuide product={product} selectedSize={selectedSize} />}
           />
         )}
         <div className={styles.cartRow}>

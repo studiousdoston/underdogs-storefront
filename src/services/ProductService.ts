@@ -8,6 +8,7 @@ import type {
   GetAccessoriesResponse,
 } from "@/lib/types/accessories";
 import type { Product } from "@/lib/types/product";
+import type { SizeGuide } from "@/lib/types/sizeGuide";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
 
@@ -72,6 +73,19 @@ class ProductService {
       return result.data.data;
     } catch (err) {
       console.log("ERROR, getProductById:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getSizeGuide -------
+  // null: there is no table for this product
+  public async getSizeGuide(id: string): Promise<SizeGuide | null> {
+    try {
+      const url = `${this.path}/product/${id}/size-guide`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getSizeGuide:", err);
       throw err;
     }
   }

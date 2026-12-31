@@ -2,6 +2,15 @@
   margin: 24px 0 8px;
 }
 
+/* Fixed height, so nothing moves when the action appears later */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin-bottom: 8px;
+}
+
 .sizes {
   display: flex;
   flex-wrap: wrap;

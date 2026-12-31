@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Typography from "@mui/joy/Typography";
 import type { SizeStock } from "@/lib/types/productColor";
 import { getSizeStock } from "@/lib/types/product";
@@ -9,14 +10,21 @@ type SizeSelectorProps = {
   sizes: SizeStock[];
   selected: string | null;
   onSelect: (size: string) => void;
+  action?: ReactNode; // on the right of the "Size:" line, e.g. the size guide
 };
 
-export function SizeSelector({ sizes, selected, onSelect }: SizeSelectorProps) {
+export function SizeSelector({
+  sizes,
+  selected,
+  onSelect,
+  action,
+}: SizeSelectorProps) {
   return (
     <div className={styles.wrapper}>
-      <Typography level="title-sm" sx={{ mb: 1 }}>
-        Size:
-      </Typography>
+      <div className={styles.header}>
+        <Typography level="title-sm">Size:</Typography>
+        {action}
+      </div>
       <div className={styles.sizes} role="group" aria-label="Size">
         {sizes.map(({ size, stock }) => (
           <button

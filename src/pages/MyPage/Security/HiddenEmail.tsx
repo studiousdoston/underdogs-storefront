@@ -1,8 +1,9 @@
 import { useAppSelector } from "@/hooks";
+import "@/css/globals.css";
 import styles from "./HiddenEmail.module.css";
 
 // Tells password managers which account a password form is for; Chrome asks for
-// it. Skipped by Tab and screen readers
+// it (display: none could make browsers skip it). Skipped by Tab and screen readers
 export function HiddenEmail() {
   const email = useAppSelector((state) => state.member.user?.memberEmail);
 
@@ -15,7 +16,7 @@ export function HiddenEmail() {
         readOnly
         tabIndex={-1}
         aria-hidden
-        className={styles.input}
+        className="visuallyHidden"
       />
     </div>
   );

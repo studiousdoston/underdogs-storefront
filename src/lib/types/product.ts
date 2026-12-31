@@ -1,6 +1,6 @@
 import type { Cloth } from "./clothes";
 import type { Accessory } from "./accessories";
-import { AccessoryStatus } from "../enums/accessories.enum";
+import { AccessoryCategory, AccessoryStatus } from "../enums/accessories.enum";
 import { ClothStatus } from "../enums/clothes.enum";
 import type { ProductColor } from "../enums/product.enum";
 import type { ColorEntry, SizeStock } from "./productColor";
@@ -10,6 +10,12 @@ const BACKEND_URL = import.meta.env.VITE_SERVER_API as string;
 
 export function isCloth(product: Product): product is Cloth {
   return "clothCategory" in product;
+}
+
+export function isShoes(product: Product): boolean {
+  return (
+    !isCloth(product) && product.accessoryCategory === AccessoryCategory.SHOES
+  );
 }
 
 // The backend still sends a deleted product when it is asked for by id

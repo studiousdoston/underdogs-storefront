@@ -26,7 +26,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/ProductLink` – link around the photo or the name of an order or cart item, with its color (underlined on hover). Used by `OrderItemRow`, `OrderPhotos`, `OrderTitle` and `CartItem`.
 - `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states.
 - `components/ColorDot` – the round picture of a color (hidden from screen readers; the parent gives the name). Used by `ColorDots` and `ColorSelector`.
-- `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer) – used on the product page.
+- `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer; `action` = what stands on the right of the "Size:" line, whose height is fixed) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
@@ -37,7 +37,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/MemberAvatar` – round member photo in any `size`; the first letter of the username without a photo or when it can't be loaded (My Page, account drawer).
 - Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines with city, region and country name; a missing country is South Korea; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
-- `css/globals.css` – global classes like `fullBleed`; `index.css` / `App.css` – base styles.
+- `css/globals.css` – global classes like `fullBleed` and `visuallyHidden` (text only for screen readers); `index.css` / `App.css` – base styles.
 
 ## Fonts
 - Two fonts, set only in `src/theme.ts`; never set a `font-family` in pages or components.
@@ -52,7 +52,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows. Methods that send a password (`signup`, `login`, `changePassword`, `deleteAccount`) log only `getApiErrorMessage(err)`, because the axios error contains the sent data.
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
-- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm`, the size guide (`useSizeGuide`) and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` instead of reading fields directly.
 - Photos, sizes and stock come only from the colors (`clothColors` / `accessoryColors`: `ColorEntry` in `lib/types/productColor.ts`), through `getProductColors`, `findProductColor` (unknown → first color), `getColorImages`, `getProductImage` (cards, search) and `getSizeStock`. Never use the backend's old `clothImages`, `clothVariants`, `accessoryImages`, `accessoryVariants`. A product without colors shows the placeholder photo and "Sold out".
 
@@ -60,6 +60,11 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `index.tsx` loads the product; `ProductOverview` shows photos, color, size and `AddToCartButton` ("Choose a size" / "Add to cart" / "Sold out" when every size of the color is 0).
 - `useProductColor`: the color lives in the URL (set with `replace`, so Back leaves the product); none or unknown → first color. A real color the product no longer has → first color plus `MissingColorNote` ("This product is no longer available in Black." with a link to the shop). `useProductChoice`: color + size; the size stays if the new color has it in stock, else it is cleared.
 - `ProductUnavailable` ("This product is no longer available." + "Shop clothes") on `product.error`: `"NOT_FOUND"` (404, or a product with status DELETED, which the backend still sends) or `"FAILED"` (other text).
+- `SizeGuide/`: the "Size guide" button (only when there is a table; nothing while loading or after an error) and its window.
+  - `useSizeGuide(productId)` calls `ProductService.getSizeGuide` (`GET /product/:id/size-guide`, `null` = no table) directly; the answer is kept with its product id, so the table of another product never shows.
+  - `SizeGuideModal` (Joy `Modal`: Escape, click outside, focus back on the button), `UnitSwitch`, `SizeGuideTable` (scrolls sideways, size column stays) and `SizeGuideTableRow` (the chosen size: background + hidden ", your size"). The backend leaves out sizes without numbers, so the chosen size may have no row.
+  - `lib/utils/sizeGuide.ts`: the only cm → inches calculation (`formatMeasurement`; "–" = empty) and `getMeasureNote` ("Measured flat, in cm"; shoes: "In cm").
+  - `lib/utils/lengthUnit.ts` + `useLengthUnit`: the saved unit, else inches for `en-US` browsers, else cm.
 - `ProductGallery` has the color as `key`, so another color starts at its first photo.
 
 ## End of a login
@@ -90,7 +95,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
   - `order` (including the details page order), `address` and `like` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
-- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
+- localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). `underdogs_size_unit` ("cm" or "inches", the size guide's unit; without localStorage it is kept until a reload). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
 - Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
