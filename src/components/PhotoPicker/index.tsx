@@ -1,27 +1,32 @@
-import { useRef, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent, type Ref } from "react";
 import Button from "@mui/joy/Button";
-import { PHOTO_ACCEPT } from "@/lib/utils/memberPhoto";
 
 type PhotoPickerProps = {
   label: string;
-  loading: boolean;
-  disabled: boolean;
-  onPick: (photo: File) => void;
+  accept: string; // file types, see getPhotoAccept
+  multiple?: boolean;
+  loading?: boolean;
+  disabled?: boolean;
+  buttonRef?: Ref<HTMLButtonElement>; // e.g. to focus the button
+  onPick: (photos: File[]) => void; // never empty
 };
 
 // Button that opens the file picker of a hidden file input
 export function PhotoPicker({
   label,
-  loading,
-  disabled,
+  accept,
+  multiple = false,
+  loading = false,
+  disabled = false,
+  buttonRef,
   onPick,
 }: PhotoPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    const photo = e.target.files?.[0];
+    const photos = Array.from(e.target.files ?? []);
     e.target.value = ""; // else choosing the same file again fires no change
-    if (photo) onPick(photo);
+    if (photos.length > 0) onPick(photos);
   }
 
   return (
@@ -29,12 +34,14 @@ export function PhotoPicker({
       <input
         ref={inputRef}
         type="file"
-        accept={PHOTO_ACCEPT}
+        accept={accept}
+        multiple={multiple}
         aria-label={label}
         hidden
         onChange={handleChange}
       />
       <Button
+        ref={buttonRef}
         variant="outlined"
         loading={loading}
         disabled={disabled}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Typography from "@mui/joy/Typography";
 import type { OrderItemDto } from "@/services/OrderService";
 import {
@@ -15,10 +16,15 @@ import styles from "./OrderItemRow.module.css";
 type OrderItemRowProps = {
   item: OrderItemDto;
   showImage?: boolean; // shows the product photo on the left
+  action?: ReactNode; // under the details, e.g. "Write a review"
 };
 
 //* Name, color, size and quantity on the left; price per item and line total on the right
-export function OrderItemRow({ item, showImage = false }: OrderItemRowProps) {
+export function OrderItemRow({
+  item,
+  showImage = false,
+  action,
+}: OrderItemRowProps) {
   const product = { productId: item.productId, color: item.itemColor };
 
   return (
@@ -37,6 +43,7 @@ export function OrderItemRow({ item, showImage = false }: OrderItemRowProps) {
           <ProductLink {...product}>{item.itemName}</ProductLink>
         </Typography>
         <Typography level="body-xs">{formatOrderItemDetails(item)}</Typography>
+        {action && <div className={styles.action}>{action}</div>}
       </div>
       <div className={styles.prices}>
         <Price

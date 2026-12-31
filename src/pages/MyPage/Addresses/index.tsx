@@ -1,10 +1,10 @@
 import { useEffect } from "react";
 import Typography from "@mui/joy/Typography";
+import { LoadError } from "@/components/LoadError";
 import { fetchAddresses } from "@/features/address/addressSlice";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { MAX_ADDRESSES } from "@/lib/utils/address";
 import { MyPageSection } from "../MyPageSection";
-import { AddressesError } from "./AddressesError";
 import { SavedAddresses } from "./SavedAddresses";
 
 export function Addresses() {
@@ -18,7 +18,7 @@ export function Addresses() {
   if (status === "failed") {
     return (
       <MyPageSection title="Addresses">
-        <AddressesError onRetry={() => dispatch(fetchAddresses())} />
+        <LoadError what="your addresses" onRetry={() => dispatch(fetchAddresses())} />
       </MyPageSection>
     );
   }

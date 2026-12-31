@@ -3,6 +3,7 @@ import Button from "@mui/joy/Button";
 import Typography from "@mui/joy/Typography";
 import { FormError } from "@/components/FormError";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import {
   deletePhoto,
   selectMemberUpdateKind,
@@ -11,8 +12,11 @@ import {
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
 import type { Member } from "@/lib/types/member";
-import { validatePhoto } from "@/lib/utils/memberPhoto";
-import { PhotoPicker } from "./PhotoPicker";
+import {
+  getPhotoAccept,
+  MEMBER_PHOTO,
+  validatePhoto,
+} from "@/lib/utils/photoFile";
 import styles from "./ProfilePhoto.module.css";
 
 type ProfilePhotoProps = {
@@ -25,8 +29,8 @@ export function ProfilePhoto({ member }: ProfilePhotoProps) {
   const updateKind = useAppSelector(selectMemberUpdateKind);
   const [error, setError] = useState<string | null>(null);
 
-  async function handlePick(photo: File) {
-    const invalid = validatePhoto(photo);
+  async function handlePick([photo]: File[]) {
+    const invalid = validatePhoto(photo, MEMBER_PHOTO);
     setError(invalid);
     if (invalid) return;
 
@@ -55,6 +59,7 @@ export function ProfilePhoto({ member }: ProfilePhotoProps) {
         <div className={styles.buttons}>
           <PhotoPicker
             label={member.memberImage ? "Change photo" : "Add a photo"}
+            accept={getPhotoAccept(MEMBER_PHOTO)}
             loading={updateKind === "uploadPhoto"}
             disabled={updateKind !== null}
             onPick={handlePick}

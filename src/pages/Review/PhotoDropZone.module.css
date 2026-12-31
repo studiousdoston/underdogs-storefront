@@ -1,0 +1,15 @@
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 16px;
+  border: 1px dashed #bbb;
+  border-radius: 8px;
+}
+
+.over {
+  border-color: #111;
+  background-color: #f5f5f5;
+}

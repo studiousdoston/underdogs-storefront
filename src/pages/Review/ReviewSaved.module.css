@@ -1,0 +1,17 @@
+.saved {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* Focused by the page, not by the customer */
+.message:focus {
+  outline: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

@@ -9,6 +9,7 @@ import {
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
 import { OrderStatusLabel } from "@/components/OrderStatusLabel";
+import { OrderReviewLink } from "./OrderReviewLink";
 import { OrderPhotos } from "./OrderPhotos";
 import { OrderTitle } from "./OrderTitle";
 import styles from "./OrderBox.module.css";
@@ -17,7 +18,7 @@ type OrderBoxProps = {
   order: OrderDto; // never IN_CART: the list leaves unpaid orders out
 };
 
-// Date, number and status on top; photos, title and total, then View details
+// Date, number and status on top; photos, title and total, then the buttons
 export function OrderBox({ order }: OrderBoxProps) {
   const total = getTotalToPay(order.orderTotal, order.orderDelivery);
 
@@ -41,14 +42,16 @@ export function OrderBox({ order }: OrderBoxProps) {
             Total {formatMoney(total)}
           </Typography>
         </div>
-        <Button
-          component={Link}
-          to={`/orders/${order._id}`}
-          variant="outlined"
-          className={styles.details}
-        >
-          View details
-        </Button>
+        <div className={styles.actions}>
+          <OrderReviewLink order={order} />
+          <Button
+            component={Link}
+            to={`/orders/${order._id}`}
+            variant="outlined"
+          >
+            View details
+          </Button>
+        </div>
       </div>
     </article>
   );

@@ -1,0 +1,28 @@
+.form,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.form {
+  max-width: 640px;
+}
+
+/* min-width 0: fieldsets don't shrink on phones by default */
+.fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.submit {
+  align-self: flex-start;
+}
+
+@media (max-width: 600px) {
+  .submit {
+    align-self: stretch;
+  }
+}

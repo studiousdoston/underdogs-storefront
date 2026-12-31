@@ -5,6 +5,7 @@ import styles from "./MyPageMenu.module.css";
 const SECTIONS = [
   { to: "/my-page", name: "Profile" },
   { to: "/my-page/addresses", name: "Addresses" },
+  { to: "/my-page/reviews", name: "My reviews" },
   { to: "/my-page/security", name: "Security" },
 ];
 

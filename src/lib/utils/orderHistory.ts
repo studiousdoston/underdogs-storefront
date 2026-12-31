@@ -1,5 +1,6 @@
 import type { OrderDto, OrderItemDto } from "@/services/OrderService";
 import { OrderStatus } from "@/lib/enums/order.enum";
+import { formatDate } from "@/lib/utils/date";
 
 // Statuses shown on the My orders page; unpaid (IN_CART) orders never are
 export type HistoryStatus = Exclude<OrderStatus, OrderStatus.IN_CART>;
@@ -11,13 +12,6 @@ export const ORDER_STATUS_NAMES: Record<HistoryStatus, string> = {
   [OrderStatus.CANCELLED]: "Cancelled",
 };
 
-// No timeZone option: the browser formats in the customer's own time zone
-const ORDER_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
 // When the order was paid; old orders have no orderPaidAt, so use createdAt
 function getOrderDateValue(order: OrderDto): string {
   return order.orderPaidAt ?? order.createdAt;
@@ -25,7 +19,7 @@ function getOrderDateValue(order: OrderDto): string {
 
 // "30 December 2026"
 export function formatOrderDate(order: OrderDto): string {
-  return ORDER_DATE_FORMAT.format(new Date(getOrderDateValue(order)));
+  return formatDate(getOrderDateValue(order));
 }
 
 // Last 6 characters of the id in capitals, e.g. "4F9A1C"

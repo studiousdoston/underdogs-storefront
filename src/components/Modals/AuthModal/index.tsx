@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import Drawer from "@mui/joy/Drawer";
 import Typography from "@mui/joy/Typography";
@@ -8,6 +9,8 @@ import { MemberAvatar } from "@/components/MemberAvatar";
 import styles from "./AuthModal.module.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks";
+import { clearReviewDraft } from "@/features/review/reviewDraft";
+import { confirmLeaving, hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { logout } from "@/features/auth/memberSlice";
 import type { AuthMode, AuthRouteState } from "@/lib/utils/authForm";
 import {
@@ -39,9 +42,19 @@ export function AuthModal() {
     navigate(path);
   }
 
+  // The menu closes first: it would lie over the question. flushSync: at once,
+  // else both hide the page from screen readers and it stays hidden
+  async function mayLogOut(): Promise<boolean> {
+    if (!hasUnsavedChanges()) return true;
+    flushSync(close);
+    return await confirmLeaving();
+  }
+
   const handleLogout = async () => {
+    if (!(await mayLogOut())) return;
     try {
       await dispatch(logout()).unwrap();
+      clearReviewDraft();
       sweetTopSmallSuccessAlert("Logged out");
       close();
     } catch (err) {

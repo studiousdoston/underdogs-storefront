@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 ## Project
-UNDERDOGS storefront: a customer-facing shop for gym clothes and accessories (browse, search, product detail, collabs, cart, checkout with delivery address, orders, login/signup).
-Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (`BrowserRouter`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, see Fonts), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
+UNDERDOGS storefront: a customer-facing shop for gym clothes and accessories (browse, search, product detail, collabs, cart, checkout with delivery address, orders, own reviews, login/signup).
+Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (data router: `createBrowserRouter`, needed for `useBlocker`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, see Fonts), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
 Backend is a separate API (not in this repo); auth is cookie-based (`withCredentials: true` on every axios call).
 
 ## Working rules
@@ -12,19 +12,23 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Folder structure (`src/`)
 - `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
-- `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
-- `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`; exports `RootState`, `AppDispatch`.
+- `App.tsx` – context providers, the router (unknown addresses stay empty; `components/AppLayout` is around every page: `<Outlet />` + global `AuthModal`/`SearchModal`/`CartDrawer`) with the routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/reviews/new/:orderItemId`, `/reviews/:id/edit`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes); dispatches `fetchMe()` on mount, and `fetchLikedIds()` (plus `dropOtherReviewDrafts`) whenever `member.user._id` becomes a member.
+- `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`, `review`; exports `RootState`, `AppDispatch`.
 - `hooks.ts` – typed `useAppDispatch` / `useAppSelector` (use these, not raw react-redux hooks).
-- `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like).
-- `services/` – one class per domain (`MemberService`, `ProductService`, `OrderService`, `CartService`, `AddressService`, `SettingService`, `LikeService`) wrapping axios calls.
+- `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like, review).
+- `services/` – one class per domain (`MemberService`, `ProductService`, `OrderService`, `CartService`, `AddressService`, `SettingService`, `LikeService`, `ReviewService`) wrapping axios calls.
 - `context/` – UI-only open/close state for the three global modals.
-- `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `color` (`PRODUCT_COLORS`: the only list with the name and CSS color of each `ProductColor`, same values as the backend's admin pages; `getColorName`; `parseColor`; `formatColorAndSize`: "Black, M"), `productUrl` (`getProductUrl(id, color?)`: the only place that builds `/product/<id>?color=black`), `cartItems` (`isSameItem`, `createCartItem`, `addMissingColor`, `mergeSameItems`), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`).
+- `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `color` (`PRODUCT_COLORS`: the only list with the name and CSS color of each `ProductColor`, same values as the backend's admin pages; `getColorName`; `parseColor`; `formatColorAndSize`: "Black, M"), `productUrl` (`getProductUrl(id, color?)`: the only place that builds `/product/<id>?color=black`), `cartItems` (`isSameItem`, `createCartItem`, `addMissingColor`, `mergeSameItems`), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`, `date` (`formatDate`: "30 December 2026"), `photoFile` (`validatePhoto` with the rule `MEMBER_PHOTO` or `REVIEW_PHOTO` (also AVIF), 5 MB), `reviewForm`, `reviewRating`, `reviewUrl`, `myReviews`; see "Reviews").
 - `lib/kakaoPostcode.ts` – Kakao's Korean address search: `loadKakaoPostcode()` (script loaded on first use, once; retried after an error or 10 s timeout) and `embedKakaoPostcode()`. Use `t1.kakaocdn.net` and `kakao.Postcode`, never the old `daum` names. Never hide the Kakao logo.
 - `lib/sessionGuard.ts` – `startSessionGuard()` (called in `main.tsx`): axios interceptors that log the customer out when the backend answers 401 (see "End of a login").
+- `lib/unsavedChanges.ts` – `useUnsavedChanges(hasChanges, onLeave)`: asks before another page opens (links, Back); closing or reloading the tab shows the browser's question. `AuthModal` asks before logging out (`hasUnsavedChanges`, `confirmLeaving`) and closes the menu first with `flushSync`, else the page stays hidden from screen readers.
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
 - `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart. `ProductCard` shows `ColorDots` under the photo from 2 colors up ("Colors: Black, White" for screen readers), else an empty row of the same height, so the names line up.
 - `components/ProductLink` – link around the photo or the name of an order or cart item, with its color (underlined on hover). Used by `OrderItemRow`, `OrderPhotos`, `OrderTitle` and `CartItem`.
-- `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states.
+- `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states. `components/LoadError` – "Could not load {what}..." + "Try again" (Addresses, My likes, reviews).
+- `components/PhotoPicker` – button with a hidden file input (profile photo, review photos).
+- `components/Stars` – only shows a rating, also an average like 4.3; choosing is `StarPicker` on the review page.
+- `components/ReviewLink` – button link "Write a review" / "Change my review"; the product name is in its label for screen readers.
 - `components/ColorDot` – the round picture of a color (hidden from screen readers; the parent gives the name). Used by `ColorDots` and `ColorSelector`.
 - `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer; `action` = what stands on the right of the "Size:" line, whose height is fixed) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
@@ -35,7 +39,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/AddressForm` and `components/AddressActions` (Edit / Delete / Make default buttons) – shared by Checkout and My Page, together with the hook `features/address/useAddressActions(onChanged?)` (`saveNew`, `saveChanges`, `remove` with confirm dialog, `makeDefault`). The pages decide which view opens next.
 - `AddressForm` depends on the country: `CountrySelect` (`useCountries` → `GET /settings/countries`, "Try again" on failure, form stays usable), then `KoreanAddressFields` (with `AddressSearch`) or `ForeignAddressFields`. Another country clears the fields, the saved country brings its values back (`getValuesForCountry`). A search result clears Details only when it replaces a different address (`applyFoundAddress`). KR never has city/region. `validateAddressForm` has the same rules, order and messages as the backend's `Address.service.ts`; in PATCH, `""` removes a field.
 - `components/MemberAvatar` – round member photo in any `size`; the first letter of the username without a photo or when it can't be loaded (My Page, account drawer).
-- Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos), `components/AddressText` (address lines with city, region and country name; a missing country is South Korea; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
+- Shared by Checkout and OrderDetail: `components/SummaryLayout` (main column + summary column, one column under 860px), `components/OrderItems` ("Items" box of `OrderItemRow`s with photos; `renderAction` puts something under an item, e.g. the review button), `components/AddressText` (address lines with city, region and country name; a missing country is South Korea; takes a saved address or an order's address copy). `components/OrderStatusLabel` is shared by Orders and OrderDetail.
 - `pages/<Name>/index.tsx` + `<Name>.module.css` – route pages; page-only subcomponents nest inside (e.g. `pages/Home/BrandVideo`).
 - `css/globals.css` – global classes like `fullBleed` and `visuallyHidden` (text only for screen readers); `index.css` / `App.css` – base styles.
 
@@ -69,7 +73,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 
 ## End of a login
 - Three ways, all in `memberSlice`: `logout.fulfilled`, `accountDeleted` (after the backend deleted the account) and `sessionExpired` (a 401). Slices use the shared matchers, never `logout.fulfilled` directly:
-  - `isLoginOver` (all three): clears `member.user`/`update` and resets `order`, `address` and `like`. `member.status` stays, so pages show their login prompt.
+  - `isLoginOver` (all three): clears `member.user`/`update` and resets `order`, `address`, `like` and `review`. `member.status` stays, so pages show their login prompt.
   - `isCustomerLeaving` (logout and account deleted): also empties the cart, in localStorage too. After a 401 the cart stays, so the customer can log in again and continue.
 - `sessionGuard` remembers `member.loginNumber` (goes up when a login ends) for each request sent by a logged-in customer. The first 401 of that login dispatches `sessionExpired` and shows the backend's message once. Requests of guests (also the login check on app load) and late answers of an earlier login log nobody out.
 - `/member/login`, `/member/signup` and `/member/logout` are not guarded. A 401 on logout means the login was already over, so the `logout` thunk counts it as success.
@@ -93,7 +97,8 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
     - `likeProduct` / `unlikeProduct` (`PUT` / `DELETE /member/likes/:productId`) are optimistic; a failure puts back only that product and shows `getApiErrorMessage` as a popup. `condition` skips a click while that product's request runs.
     - `fetchLikedIds` (`GET /member/likes/ids`) ignores answers of an older load or after logout, and keeps the state of products clicked since the load started (and of products whose request was already running when it started).
   - Like after login: `AuthModal` navigates to `/auth` with router state `AuthRouteState` (`lib/utils/authForm.ts`: `mode`, `from` = pathname + search, `likeProductId`). After a successful login/signup the Auth page dispatches `likeProduct` once (not awaited) and `navigate(from ?? "/", { replace: true })`. Nothing is stored in localStorage or the URL.
-  - `order` (including the details page order), `address` and `like` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
+  - `review.mine` (`{ reviews, toReview }`; kept while loading again, null after a failure, so the buttons disappear), `review.status`, `review.deletingId`. Only the latest load (`loadRequestId`) may set it.
+  - `order` (including the details page order), `address`, `like` and `review` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
 - localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). `underdogs_size_unit` ("cm" or "inches", the size guide's unit; without localStorage it is kept until a reload). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
 - Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
@@ -109,13 +114,13 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - History of paid orders; it never pays. Reached from the account menu (`AuthModal` "My orders" button, logged in only) and after paying.
 - `index.tsx`: same layout and login handling as Checkout (title "My orders", `LoginPrompt` for guests), then `OrderHistory`.
 - `OrderHistory`: dispatches `fetchMyOrders()` and shows "Loading..." until this page's own load ends (no stale or empty flash), an error text if it failed. Then `UnpaidOrderBar` (light yellow, from `findCheckoutOrder()`, links to `/checkout`, shows only the products' total), `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `OrderList` of `OrderBox`es; `EmptyOrders` when there is no history order at all, "No orders here." when only the filter is empty.
-- `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), `OrderTitle` (only the product name is a link; each photo links to its own product) and total with shipping, "View details" link to `/orders/:id`.
+- `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), `OrderTitle` (only the product name is a link; each photo links to its own product) and total with shipping, "View details" link to `/orders/:id`, `OrderReviewLink` (see "Reviews").
 - Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `formatMoreItems`, `formatItemCount`, `ORDER_STATUS_NAMES`.
 
 ## My likes page (`pages/Likes`, route `/likes`)
 - Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
 - `index.tsx`: same layout and login handling as Orders (`LoginPrompt` "Please log in to see your likes.").
-- `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LikesError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
+- `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LoadError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
 - `useLikedProducts(page, limit)`: each answer carries its request key (page + attempt), so older answers never replace newer ones; loading is derived from the key. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
 - `useLikesPageParam()`: page in `?page=` (none for page 1); invalid → 1; past the last page → replaced with the last page.
 
@@ -123,12 +128,23 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Opened with "My Page" in the account drawer. `index.tsx`: same login handling as Orders, then `MyPageMenu` + `<Outlet />`. New section = one child `<Route>` in `App.tsx` + one entry in `SECTIONS` (`MyPageMenu`). Sections use `MyPageSection` (box, title, optional note).
 - `Profile/` (index route): `ProfilePhoto` (saved immediately; errors under the buttons) and `ProfileForm`. While one change runs, the buttons of the other are disabled.
 - `ProfileForm` fills its fields once from the member, so photo changes keep unsaved text; it sends only changed fields (`getProfileChanges`), an empty phone removes it.
-- `Addresses/` (`/my-page/addresses`): loading, `AddressesError` with "Try again", or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
+- `Addresses/` (`/my-page/addresses`): loading, `LoadError`, or `SavedAddresses` (list of `AddressRow`s without radios, form below it). `formId` is `"new"`, the edited address id or null; deleting the edited address closes the form.
+- `Reviews/` (`/my-page/reviews`): see "Reviews".
 - `Security/` (`/my-page/security`): two boxes, `ChangePasswordForm` and `DeleteAccount`. Both forms use `PasswordField` and `HiddenEmail`.
 - `ChangePasswordForm` has three `PasswordField`s (label + `PasswordInput`). It calls `MemberService.changePassword` (`PATCH /member/password`) directly, not through a thunk, so passwords never reach a Redux action. Errors show in the form; fields are read-only while saving; success empties them and shows "Password changed" until the next typing. `HiddenEmail` (visually hidden, read-only, `autoComplete="username"`, skipped by Tab and screen readers) is there for password managers; keep it.
 - `DeleteAccount`: the button opens `DeleteAccountForm` in the same box (not a popup); `autoFocus` moves the focus to the password and, after "Keep my account", back to the button. The form calls `MemberService.deleteAccount` (`DELETE /member/account`) directly, so the password never reaches Redux. Errors show in the box. After success: Home with `replace`, `accountDeleted()`, toast. Back may then show the My Page login prompt.
 - Phone (`lib/utils/profile.ts`): Korean numbers get hyphens while typing; text starting with "+" stays as typed. `normalizePhone` (same as the backend's; `+82 10...` → `010...`) is used to compare, check and send.
-- Helpers: `lib/utils/memberRules.ts` (the only username and new password rules, also used by signup in `authForm.ts`; login never checks the length), `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/memberPhoto.ts` (type and 5 MB check). Same rules as the backend.
+- Helpers: `lib/utils/memberRules.ts` (the only username and new password rules, also used by signup in `authForm.ts`; login never checks the length), `lib/utils/profile.ts` (validation, `formatPhone`, `toPhoneInput`), `lib/utils/photoFile.ts` (type and 5 MB check). Same rules as the backend.
+
+## Reviews
+- One review per product, only of delivered orders. `ReviewService`: `GET`/`POST /member/reviews`, `PUT`/`DELETE /member/reviews/:id`; multipart with the JSON `review` and the files `photos` (`new:0` = first file). PUT replaces everything, so all photos are always sent.
+- Review page (`pages/Review`), new or existing: `ReviewContent` → `ReviewForm` → `ReviewSaved`.
+  - `loadReviewSubject` (`features/review`) loads what the review is about, once per visit and not from Redux. New: the item from `toReview`, else from the order in `?order=` (or the latest orders), because `toReview` has only the newest item of a product. Already reviewed → redirect to the edit page.
+  - `useReviewForm`: values, checks (`lib/utils/reviewForm.ts`, same rules and messages as the backend's `reviewInput.ts`), sending. It calls the service directly; after saving, the page dispatches `fetchMyReviews`.
+  - Expired login: `features/review/reviewDraft.ts` keeps the typed values and photos in memory only and gives them back to the same customer. Forgotten after leaving, saving, logout, reload, or another customer's login. Never store it: it has height and weight.
+  - The thank you text differs for a review hidden by the store or a product that is gone (`product: null`).
+- Buttons read `review.mine` (loaded by `useLoadMyReviews`; nothing while loading or after an error). `OrderItemReviewLink` on order details; `OrderReviewLink` on My orders (one product to review → form, more → order; `getOrderReviewUrl` counts products, not items).
+- My Page `Reviews/`: "Products to review" (only if there are any), then "My reviews". A hidden review can be changed, not deleted.
 
 ## Order details page (`pages/OrderDetail`, route `/orders/:id`)
 - `index.tsx`: "Back to my orders" link, then the same login handling as Checkout, then `OrderDetailContent`.
@@ -151,7 +167,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Apply this to new and changed code only. Do not refactor other code unless asked.
 
 ## User feedback (errors / success)
-- All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
+- All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; optional 3rd and 4th argument: the texts of the two buttons; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`, `ReviewPhotos`, `ReviewActions`, `confirmLeaving`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
 - Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike), `sessionGuard` (login ended by the backend), `DeleteAccountForm` (toast).
 - Loading/empty/error states are inline `Typography` text ("Loading...", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
 - Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).
@@ -170,6 +186,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used. `normalizeCollab` is unused.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
 - `ProductCard` shows a fake count of 48 when `soldCount === 0`; ratings are hard-coded to 5 stars everywhere.
+- `StoreHeader` and `Footer` are wider than a phone screen (about 100px too wide at 375px).
 - `getMyOrders` fetches max 50 orders, so older history is not shown.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
 - `CartItem.module.css` defines `.qty` twice.

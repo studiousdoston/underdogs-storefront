@@ -1,0 +1,20 @@
+.stars {
+  position: relative;
+  display: inline-flex;
+  color: #dcdcdc;
+}
+
+.row {
+  display: flex;
+}
+
+.row svg {
+  flex-shrink: 0;
+}
+
+.filled {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: #111;
+}

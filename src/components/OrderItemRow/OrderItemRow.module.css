@@ -31,3 +31,8 @@
   flex-direction: column;
   align-items: flex-end;
 }
+
+/* Empty when the action shows nothing */
+.action:not(:empty) {
+  margin-top: 8px;
+}

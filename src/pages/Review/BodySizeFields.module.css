@@ -1,0 +1,6 @@
+/* Side by side; below each other on narrow phones */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}

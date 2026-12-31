@@ -66,6 +66,7 @@ export const sweetConfirmDialog = async (
   title: string,
   text: string,
   confirmText: string = "Yes",
+  cancelText: string = "Keep it",
 ): Promise<boolean> => {
   const result = await Swal.fire({
     icon: "warning",
@@ -73,7 +74,7 @@ export const sweetConfirmDialog = async (
     text,
     showCancelButton: true,
     confirmButtonText: confirmText,
-    cancelButtonText: "Keep it",
+    cancelButtonText: cancelText,
   });
   return result.isConfirmed;
 };

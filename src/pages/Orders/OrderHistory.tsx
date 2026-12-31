@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Typography from "@mui/joy/Typography";
 import { useAppDispatch, useAppSelector } from "@/hooks";
 import { fetchMyOrders } from "@/features/order/orderSlice";
+import { useLoadMyReviews } from "@/features/review/useLoadMyReviews";
 import { findCheckoutOrder } from "@/lib/utils/checkout";
 import { getHistoryOrders, type OrderFilter } from "@/lib/utils/orderHistory";
 import { UnpaidOrderBar } from "./UnpaidOrderBar";
@@ -18,6 +19,7 @@ export function OrderHistory() {
   // Orders already in Redux may be stale, so wait for this page's own load
   // instead of flashing the empty message or old orders
   const [firstLoadDone, setFirstLoadDone] = useState(false);
+  useLoadMyReviews(); // for the "Write a review" buttons
 
   useEffect(() => {
     dispatch(fetchMyOrders()).finally(() => setFirstLoadDone(true));

@@ -32,9 +32,16 @@
   min-width: 0;
 }
 
-/* Phones: own line under the total, full width */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Phones: under the total, full width, below each other */
 @media (max-width: 600px) {
-  .details {
+  .actions {
+    flex-direction: column;
     width: 100%;
   }
 }

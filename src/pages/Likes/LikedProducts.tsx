@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useAppSelector } from "@/hooks";
+import { LoadError } from "@/components/LoadError";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Pagination } from "@/components/Pagination";
 import { getLastPage } from "@/lib/utils/pagination";
 import { useLikedProducts } from "./useLikedProducts";
 import { useLikesPageParam } from "./useLikesPageParam";
-import { LikesError } from "./LikesError";
 import { EmptyLikes } from "./EmptyLikes";
 
 const LIMIT = 8;
@@ -36,7 +36,7 @@ export function LikedProducts() {
     gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  if (failed) return <LikesError onRetry={retry} />;
+  if (failed) return <LoadError what="your likes" onRetry={retry} />;
   if (loading || waitingForLikes) return <ProductGrid products={[]} loading />;
   if (total === 0) return <EmptyLikes />;
 

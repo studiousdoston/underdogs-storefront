@@ -1,0 +1,11 @@
+/* Same centered width as the Orders page; the form itself is narrower */
+.page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 0 64px;
+}
+
+.title {
+  text-transform: uppercase;
+}
