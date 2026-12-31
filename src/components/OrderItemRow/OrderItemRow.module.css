@@ -8,10 +8,14 @@
 
 /* Same look as the cart item photos, a bit smaller */
 .image {
+  display: block;
   width: 64px;
   height: 80px;
   object-fit: cover;
   border-radius: 6px;
+}
+
+.photoLink {
   flex-shrink: 0;
 }
 

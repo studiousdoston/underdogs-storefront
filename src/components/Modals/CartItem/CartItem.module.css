@@ -7,10 +7,14 @@
 }
 
 .image {
+  display: block;
   width: 80px;
   height: 96px;
   object-fit: cover;
   border-radius: 6px;
+}
+
+.photoLink {
   flex-shrink: 0;
 }
 

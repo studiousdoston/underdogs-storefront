@@ -3,6 +3,7 @@ import {
   AccessorySize,
   AccessoryStatus,
 } from "../enums/accessories.enum";
+import type { ColorEntry } from "./productColor";
 
 export interface Accessory {
   _id: string;
@@ -12,9 +13,8 @@ export interface Accessory {
   accessoryPrice: number;
   accessoryDiscount?: number; // percent off, e.g. 20 = -20%
   accessoryCategory: AccessoryCategory;
-  accessoryVariants: AccessoryVariant[];
+  accessoryColors?: ColorEntry<AccessoryVariant>[]; // missing on products without colors yet
   accessoryDescription: string;
-  accessoryImages: string[];
   accessorySoldNum: number;
   createdAt: string;
   updatedAt: string;

@@ -1,38 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
-import Button from "@mui/joy/Button";
 import { StoreHeader } from "../../components/StoreHeader";
-import { ProductGallery } from "../../components/ProductGallery";
-import { SizeSelector } from "../../components/SizeSelector";
 import { ProductSection } from "../../components/ProductSection";
 import { ProductCardLink } from "@/components/ProductCardLink";
-import { LikeButton } from "@/components/LikeButton";
 import { toCardProduct } from "@/lib/utils/normalizeProducts";
 import { Footer } from "../../components/Footer";
-import { Price } from "@/components/Price";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
   fetchProductById,
   fetchRelatedProducts,
   resetProduct,
 } from "../../features/product/productSlice";
-import {
-  getProductName,
-  getProductPrice,
-  getProductDiscount,
-  getProductFinalPrice,
-  getProductDescription,
-  getProductImages,
-  getProductVariants,
-  getProductSoldNum,
-  isCloth,
-} from "../../lib/types/product";
-
+import { ProductOverview } from "./ProductOverview";
+import { ProductUnavailable } from "./ProductUnavailable";
 import styles from "./ProductDetail.module.css";
-import { useCartModal } from "@/context/CartModalContext";
-import { ItemSize, ItemType } from "@/lib/enums/order.enum";
-import { addItem } from "@/features/cart/cartSlice";
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -40,41 +22,30 @@ export default function ProductDetail() {
   const {
     current: product,
     related,
-    status,
+    error,
   } = useAppSelector((state) => state.product);
   const dispatch = useAppDispatch();
-
-  const { openCart } = useCartModal();
-
-  function handleAddToCart() {
-    if (!selectedSize || !product) return;
-
-    dispatch(
-      addItem({
-        productId: product._id,
-        itemType: isCloth(product) ? ItemType.CLOTH : ItemType.ACCESSORY,
-        itemSize: selectedSize as ItemSize,
-        itemQuantity: 1,
-        itemName: getProductName(product),
-        itemPrice: getProductFinalPrice(product), // discounted, matches backend total
-        itemOriginalPrice: getProductPrice(product),
-        itemDiscount: getProductDiscount(product),
-        imageUrl: getProductImages(product)[0],
-      }),
-    );
-    openCart();
-  }
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
     dispatch(resetProduct());
-    setSelectedSize(null);
     dispatch(fetchProductById(id));
     dispatch(fetchRelatedProducts({ id, limit: 4 }));
   }, [id, dispatch]);
 
-  if (status === "loading" || status === "idle" || !product) {
+  if (error) {
+    return (
+      <>
+        <StoreHeader />
+        <div className={styles.top}>
+          <ProductUnavailable error={error} />
+        </div>
+        <Footer />
+      </>
+    );
+  }
+
+  if (!product) {
     return (
       <>
         <StoreHeader />
@@ -86,66 +57,11 @@ export default function ProductDetail() {
     );
   }
 
-  if (status === "failed") {
-    return (
-      <>
-        <StoreHeader />
-        <div className={styles.top}>
-          <Typography level="body-md">Product not found.</Typography>
-        </div>
-        <Footer />
-      </>
-    );
-  }
-
-  const variants = getProductVariants(product);
-
   return (
     <>
       <StoreHeader />
 
-      <div className={styles.top}>
-        <ProductGallery images={getProductImages(product)} />
-
-        <div className={styles.info}>
-          {/* Spacing via sx: Joy's Typography margin beats CSS modules */}
-          <Typography
-            level="h1"
-            sx={{ mb: 1.5, lineHeight: 1.1, overflowWrap: "anywhere" }}
-          >
-            {getProductName(product)}
-          </Typography>
-          <Price
-            price={getProductPrice(product)}
-            discount={getProductDiscount(product)}
-            level="title-lg"
-            sx={{ mb: 1 }}
-          />
-          <Typography level="body-sm" sx={{ mb: 3 }}>
-            ★★★★★ ({getProductSoldNum(product)})
-          </Typography>
-          <Typography level="body-sm">
-            {getProductDescription(product)}
-          </Typography>
-
-          <SizeSelector
-            sizes={variants}
-            selected={selectedSize}
-            onSelect={setSelectedSize}
-          />
-          <div className={styles.cartRow}>
-            <Button
-              size="lg"
-              className={styles.addToCart}
-              disabled={!selectedSize}
-              onClick={handleAddToCart}
-            >
-              Add to Cart
-            </Button>
-            <LikeButton productId={product._id} iconSize={26} />
-          </div>
-        </div>
-      </div>
+      <ProductOverview product={product} />
 
       <ProductSection title="You may also like">
         {related.map((item) => (

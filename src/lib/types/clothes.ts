@@ -1,14 +1,19 @@
-import type { ClothCategory, ClothVariant } from "../enums/clothes.enum";
+import type {
+  ClothCategory,
+  ClothStatus,
+  ClothVariant,
+} from "../enums/clothes.enum";
+import type { ColorEntry } from "./productColor";
 
 export type Cloth = {
   _id: string;
+  clothStatus: ClothStatus;
   clothName: string;
   clothPrice: number;
   clothDiscount?: number; // percent off, e.g. 20 = -20%
   clothCategory: ClothCategory;
   clothDescription: string;
-  clothVariants: ClothVariant[];
-  clothImages: string[];
+  clothColors?: ColorEntry<ClothVariant>[]; // missing on products without colors yet
   clothSoldNum?: number;
   createdAt: string;
 };

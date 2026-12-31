@@ -6,11 +6,11 @@ import { formatMoney, getTotalToPay } from "@/lib/utils/price";
 import {
   formatOrderDate,
   getOrderNumber,
-  getOrderTitle,
   type HistoryStatus,
 } from "@/lib/utils/orderHistory";
 import { OrderStatusLabel } from "@/components/OrderStatusLabel";
 import { OrderPhotos } from "./OrderPhotos";
+import { OrderTitle } from "./OrderTitle";
 import styles from "./OrderBox.module.css";
 
 type OrderBoxProps = {
@@ -36,9 +36,7 @@ export function OrderBox({ order }: OrderBoxProps) {
       <div className={styles.body}>
         <OrderPhotos items={order.items} />
         <div className={styles.info}>
-          <Typography level="title-md" className={styles.title}>
-            {getOrderTitle(order.items)}
-          </Typography>
+          <OrderTitle items={order.items} />
           <Typography level="body-sm">
             Total {formatMoney(total)}
           </Typography>

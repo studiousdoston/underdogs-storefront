@@ -1,3 +1,4 @@
+import type { ProductColor } from "../enums/product.enum";
 import { ItemSize, ItemType, OrderStatus } from "../enums/order.enum.js";
 
 
@@ -6,6 +7,7 @@ export type OrderItem = {
   orderId: string;
   productId: string;
   itemType: ItemType;
+  itemColor?: ProductColor; // missing on old orders
   itemSize: ItemSize;
   itemQuantity: number;
   itemPriceAtPurchase: number;
@@ -32,6 +34,7 @@ export interface OrderInquiry {
 export interface AddToCartInput {
   productId: string;
   itemType: ItemType;
+  itemColor?: ProductColor; // may be left out if the product has one color
   itemSize: ItemSize;
   itemQuantity: number;
 }

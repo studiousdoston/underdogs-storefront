@@ -1,13 +1,14 @@
 import Typography from "@mui/joy/Typography";
 import type { OrderItemDto } from "@/services/OrderService";
 import {
+  formatOrderItemDetails,
   getOrderItemDiscount,
   getOrderItemImageUrl,
   getOrderItemLineTotal,
   getOrderItemOriginalPrice,
 } from "@/lib/utils/orderTotals";
 import { formatMoney } from "@/lib/utils/price";
-import { formatSize } from "@/lib/utils/size";
+import { ProductLink } from "../ProductLink";
 import { Price } from "../Price";
 import styles from "./OrderItemRow.module.css";
 
@@ -16,22 +17,26 @@ type OrderItemRowProps = {
   showImage?: boolean; // shows the product photo on the left
 };
 
-//* Name, size and quantity on the left; price per item and line total on the right
+//* Name, color, size and quantity on the left; price per item and line total on the right
 export function OrderItemRow({ item, showImage = false }: OrderItemRowProps) {
+  const product = { productId: item.productId, color: item.itemColor };
+
   return (
     <div className={styles.row}>
       {showImage && (
-        <img
-          src={getOrderItemImageUrl(item)}
-          alt={item.itemName}
-          className={styles.image}
-        />
+        <ProductLink {...product} className={styles.photoLink}>
+          <img
+            src={getOrderItemImageUrl(item)}
+            alt={item.itemName}
+            className={styles.image}
+          />
+        </ProductLink>
       )}
       <div className={styles.info}>
-        <Typography level="body-sm">{item.itemName}</Typography>
-        <Typography level="body-xs">
-          {formatSize(item.itemSize, true)} · Qty {item.itemQuantity}
+        <Typography level="body-sm">
+          <ProductLink {...product}>{item.itemName}</ProductLink>
         </Typography>
+        <Typography level="body-xs">{formatOrderItemDetails(item)}</Typography>
       </div>
       <div className={styles.prices}>
         <Price

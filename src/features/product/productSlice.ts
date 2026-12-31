@@ -1,16 +1,25 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import ProductService from "../../services/ProductService";
-import type { Product } from "../../lib/types/product";
+import { isProductDeleted, type Product } from "../../lib/types/product";
+import { isNotFoundError } from "@/lib/utils/apiError";
 
 const productService = new ProductService();
 
 //* FETCH PRODUCT
-export const fetchProductById = createAsyncThunk(
-  "product/fetchById",
-  async (id: string) => {
-    return await productService.getProductById(id);
-  },
-);
+export type ProductLoadError = "NOT_FOUND" | "FAILED"; // NOT_FOUND: also deleted
+
+export const fetchProductById = createAsyncThunk<
+  Product,
+  string,
+  { rejectValue: ProductLoadError }
+>("product/fetchById", async (id, { rejectWithValue }) => {
+  try {
+    const product = await productService.getProductById(id);
+    return isProductDeleted(product) ? rejectWithValue("NOT_FOUND") : product;
+  } catch (err) {
+    return rejectWithValue(isNotFoundError(err) ? "NOT_FOUND" : "FAILED");
+  }
+});
 
 //* FETCH RELATED
 export const fetchRelatedProducts = createAsyncThunk(
@@ -24,7 +33,7 @@ type ProductState = {
   current: Product | null;
   related: Product[];
   status: "idle" | "loading" | "succeeded" | "failed";
-  error: string | null;
+  error: ProductLoadError | null;
 };
 
 const initialState: ProductState = {
@@ -57,7 +66,7 @@ const productSlice = createSlice({
       })
       .addCase(fetchProductById.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error.message ?? "Failed to load product";
+        state.error = action.payload ?? "FAILED";
       })
       .addCase(fetchRelatedProducts.fulfilled, (state, action) => {
         state.related = action.payload;

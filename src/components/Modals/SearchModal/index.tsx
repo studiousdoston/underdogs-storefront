@@ -11,9 +11,10 @@ import {
   getProductName,
   getProductPrice,
   getProductDiscount,
-  getProductImages,
+  getProductImage,
   type Product,
 } from "../../../lib/types/product";
+import { getProductUrl } from "@/lib/utils/productUrl";
 import { Price } from "../../Price";
 import styles from "./SearchModal.module.css";
 
@@ -108,12 +109,12 @@ export function SearchModal() {
               results.map((item) => (
                 <Link
                   key={item._id}
-                  to={`/product/${item._id}`}
+                  to={getProductUrl(item._id)}
                   className={styles.resultItem}
                   onClick={handleClose}
                 >
                   <img
-                    src={getProductImages(item)[0]}
+                    src={getProductImage(item)}
                     alt={getProductName(item)}
                     className={styles.resultImage}
                   />

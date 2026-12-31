@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ProductCard, type Product } from "@/components/ProductCard";
+import { getProductUrl } from "@/lib/utils/productUrl";
 import { LikeButton } from "@/components/LikeButton";
 import styles from "./ProductCardLink.module.css";
 
@@ -15,7 +16,7 @@ export function ProductCardLink({ product }: ProductCardLinkProps) {
 
   return (
     <div className={styles.wrapper}>
-      <Link to={`/product/${productId}`} className={styles.link}>
+      <Link to={getProductUrl(productId)} className={styles.link}>
         <ProductCard {...card} />
       </Link>
       <div className={styles.like}>

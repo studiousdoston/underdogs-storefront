@@ -1,11 +1,20 @@
 import type { OrderDto, OrderItemDto } from "@/services/OrderService";
 import { OrderStatus } from "@/lib/enums/order.enum";
+import { getColorName } from "@/lib/utils/color";
 import { roundPrice } from "@/lib/utils/price";
+import { formatSize } from "@/lib/utils/size";
 import { resolveImageUrl } from "@/lib/types/product";
 
 // Full image URL, or the product placeholder when the item has no image
 export function getOrderItemImageUrl(item: OrderItemDto): string {
   return resolveImageUrl(item.itemImage);
+}
+
+// "Black · Size L · Qty 2"; old orders have no color
+export function formatOrderItemDetails(item: OrderItemDto): string {
+  const details = [formatSize(item.itemSize, true), `Qty ${item.itemQuantity}`];
+  if (item.itemColor) details.unshift(getColorName(item.itemColor));
+  return details.join(" · ");
 }
 
 // Old order items have no itemOriginalPrice, so they count as no discount

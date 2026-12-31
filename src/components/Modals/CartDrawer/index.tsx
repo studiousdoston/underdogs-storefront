@@ -9,7 +9,7 @@ import { useCartModal } from "../../../context/CartModalContext";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import { CartItem } from "../CartItem";
 import { CartSummary } from "../CartSummary";
-import { formatSize } from "@/lib/utils/size";
+import { formatColorAndSize } from "@/lib/utils/color";
 import styles from "./CartDrawer.module.css";
 import { useAppDispatch, useAppSelector } from "../../../hooks";
 import {
@@ -79,36 +79,19 @@ export function CartDrawer() {
           ) : (
             items.map((item) => (
               <CartItem
-                key={`${item.productId}-${item.itemSize}`}
-                name={`${item.itemName} (${formatSize(item.itemSize)})`}
+                key={`${item.productId}-${item.itemColor}-${item.itemSize}`}
+                productId={item.productId}
+                color={item.itemColor}
+                name={item.itemName}
+                details={formatColorAndSize(item.itemColor, item.itemSize)}
                 price={item.itemOriginalPrice ?? item.itemPrice}
                 discount={item.itemDiscount}
                 quantity={item.itemQuantity}
                 imageUrl={item.imageUrl}
-                onIncrease={() =>
-                  dispatch(
-                    increaseQuantity({
-                      productId: item.productId,
-                      itemSize: item.itemSize,
-                    }),
-                  )
-                }
-                onDecrease={() =>
-                  dispatch(
-                    decreaseQuantity({
-                      productId: item.productId,
-                      itemSize: item.itemSize,
-                    }),
-                  )
-                }
-                onRemove={() =>
-                  dispatch(
-                    removeItem({
-                      productId: item.productId,
-                      itemSize: item.itemSize,
-                    }),
-                  )
-                }
+                onIncrease={() => dispatch(increaseQuantity(item))}
+                onDecrease={() => dispatch(decreaseQuantity(item))}
+                onRemove={() => dispatch(removeItem(item))}
+                onOpenProduct={closeCart}
               />
             ))
           )}

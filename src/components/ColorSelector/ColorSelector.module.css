@@ -1,0 +1,33 @@
+.wrapper {
+  margin-top: 24px;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The ring around the dot shows the chosen color */
+.color {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.color:hover {
+  border-color: #ccc;
+}
+
+.colorActive,
+.colorActive:hover {
+  border-color: #000;
+}

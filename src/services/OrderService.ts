@@ -1,4 +1,5 @@
 import type { ItemSize, OrderStatus } from "@/lib/enums/order.enum";
+import type { ProductColor } from "@/lib/enums/product.enum";
 import type { AddressLines } from "@/lib/types/address";
 import axios from "axios";
 
@@ -6,7 +7,9 @@ const serverApi = import.meta.env.VITE_SERVER_API as string;
 
 export type OrderItemDto = {
   _id: string;
+  productId: string;
   itemName: string;
+  itemColor?: ProductColor; // missing on old orders
   itemSize: ItemSize;
   itemPriceAtPurchase: number; // price paid per item, after discount
   itemOriginalPrice?: number; // missing on old orders

@@ -1,0 +1,9 @@
+/* Looks like the text around it; the underline on hover shows it is a link */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

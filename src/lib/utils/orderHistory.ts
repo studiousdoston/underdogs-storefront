@@ -33,12 +33,9 @@ export function getOrderNumber(order: OrderDto): string {
   return order._id.slice(-6).toUpperCase();
 }
 
-// "Chaos Tees", or "Chaos Tees and 2 more items"
-export function getOrderTitle(items: OrderItemDto[]): string {
-  const [first, ...rest] = items;
-  if (!first) return "";
-  if (rest.length === 0) return first.itemName;
-  return `${first.itemName} and ${formatItemCount(rest.length, "more ")}`;
+// After the first product's name: " and 2 more items", or nothing
+export function formatMoreItems(count: number): string {
+  return count === 0 ? "" : ` and ${formatItemCount(count, "more ")}`;
 }
 
 // "1 item", "3 items"; prefix goes before the word, e.g. "2 more items"

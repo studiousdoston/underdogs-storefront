@@ -6,7 +6,7 @@ import { type Product } from "../../components/ProductCard";
 import { ProductCardLink } from "@/components/ProductCardLink";
 import { ProductSection } from "../../components/ProductSection";
 import { BrandVideo } from "./BrandVideo";
-import { normalizeProduct } from "@/lib/utils/normalizeProducts";
+import { toCardProduct } from "@/lib/utils/normalizeProducts";
 import { ProductCardSkeleton } from "@/components/Loader";
 import styles from "./Home.module.css";
 import { CollabCard } from "@/components/CollabCard";
@@ -34,11 +34,11 @@ export default function Home() {
         const collabsJson = await collabsRes.json();
 
         if (Array.isArray(bestSellersJson.data)) {
-          setBestSellers(bestSellersJson.data.map(normalizeProduct));
+          setBestSellers(bestSellersJson.data.map(toCardProduct));
         }
 
         if (Array.isArray(newDropsJson.data)) {
-          setNewDrops(newDropsJson.data.map(normalizeProduct));
+          setNewDrops(newDropsJson.data.map(toCardProduct));
         }
         if (Array.isArray(collabsJson.data)) {
           setCollabs(collabsJson.data);

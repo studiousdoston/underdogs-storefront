@@ -1,11 +1,27 @@
 import type { Cloth } from "./clothes";
 import type { Accessory } from "./accessories";
+import { AccessoryStatus } from "../enums/accessories.enum";
+import { ClothStatus } from "../enums/clothes.enum";
+import type { ProductColor } from "../enums/product.enum";
+import type { ColorEntry, SizeStock } from "./productColor";
 
 export type Product = Cloth | Accessory;
 const BACKEND_URL = import.meta.env.VITE_SERVER_API as string;
 
 export function isCloth(product: Product): product is Cloth {
   return "clothCategory" in product;
+}
+
+// The backend still sends a deleted product when it is asked for by id
+export function isProductDeleted(product: Product): boolean {
+  return isCloth(product)
+    ? product.clothStatus === ClothStatus.DELETED
+    : product.accessoryStatus === AccessoryStatus.DELETED;
+}
+
+// The list page of this kind of product
+export function getShopUrl(product: Product): string {
+  return isCloth(product) ? "/clothes" : "/accessories";
 }
 
 export function getProductName(product: Product): string {
@@ -48,17 +64,40 @@ export function resolveImageUrl(raw?: string): string {
   return raw.startsWith("http") ? raw : `${BACKEND_URL}/${raw}`;
 }
 
-export function getProductImages(product: Product): string[] {
-  const raw = isCloth(product) ? product.clothImages : product.accessoryImages;
-  return raw.length > 0
-    ? raw.map(resolveImageUrl)
+//* COLORS (photos, sizes and stock are read only from here)
+export function getProductColors(product: Product): ColorEntry[] {
+  return (
+    (isCloth(product) ? product.clothColors : product.accessoryColors) ?? []
+  );
+}
+
+// A color the product doesn't have is the first one; undefined only for a
+// product without colors
+export function findProductColor(
+  product: Product,
+  color: ProductColor | null,
+): ColorEntry | undefined {
+  const colors = getProductColors(product);
+  return (
+    colors.find((entry) => entry.color === color) ?? colors[0]
+  );
+}
+
+// Full URLs; the placeholder when there are no photos, so never empty
+export function getColorImages(entry: ColorEntry | undefined): string[] {
+  return entry?.images.length
+    ? entry.images.map(resolveImageUrl)
     : [resolveImageUrl(undefined)];
 }
 
-export function getProductVariants(
-  product: Product,
-): { size: string; stock: number }[] {
-  return isCloth(product) ? product.clothVariants : product.accessoryVariants;
+// The photo for cards and search results: the first one of the first color
+export function getProductImage(product: Product): string {
+  return getColorImages(getProductColors(product)[0])[0];
+}
+
+// 0 for a size that is missing or not chosen yet
+export function getSizeStock(sizes: SizeStock[], size: string | null): number {
+  return sizes.find((variant) => variant.size === size)?.stock ?? 0;
 }
 
 export function getProductSoldNum(product: Product): number {

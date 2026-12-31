@@ -1,7 +1,9 @@
 import Card from "@mui/joy/Card";
 import AspectRatio from "@mui/joy/AspectRatio";
 import Typography from "@mui/joy/Typography";
+import type { ProductColor } from "@/lib/enums/product.enum";
 import { Price } from "../Price";
+import { ColorDots } from "./ColorDots";
 import styles from "./ProductCard.module.css";
 
 export type Product = {
@@ -12,6 +14,7 @@ export type Product = {
   discount?: number;
   rating?: number;
   soldCount?: number;
+  colors?: ProductColor[];
 };
 
 export function ProductCard({
@@ -21,6 +24,7 @@ export function ProductCard({
   discount = 0,
   rating = 5,
   soldCount = 0,
+  colors = [],
 }: Omit<Product, "id">) {
   return (
     // Joy's own --Card-padding beats the CSS module; reading it from
@@ -37,6 +41,8 @@ export function ProductCard({
         {/* "-20%" badge over the image's top left corner */}
         {discount > 0 && <span className={styles.badge}>-{discount}%</span>}
       </div>
+
+      <ColorDots colors={colors} />
 
       <Typography level="body-sm" className={styles.name}>
         {name}

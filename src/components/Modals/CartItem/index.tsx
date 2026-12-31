@@ -1,11 +1,16 @@
 import { X, Plus, Minus } from "lucide-react";
 import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
+import type { ProductColor } from "@/lib/enums/product.enum";
 import { Price } from "../../Price";
+import { ProductLink } from "../../ProductLink";
 import styles from "./CartItem.module.css";
 
 type CartItemProps = {
+  productId: string;
+  color?: ProductColor;
   name: string;
+  details: string; // color and size: "Black, M"
   price: number; // original price; Price applies the discount
   discount?: number;
   quantity?: number;
@@ -13,10 +18,14 @@ type CartItemProps = {
   onIncrease?: () => void;
   onDecrease?: () => void;
   onRemove?: () => void;
+  onOpenProduct?: () => void; // the photo or the name was clicked
 };
 
 export function CartItem({
+  productId,
+  color,
   name,
+  details,
   price,
   discount = 0,
   quantity = 1,
@@ -24,12 +33,24 @@ export function CartItem({
   onIncrease,
   onDecrease,
   onRemove,
+  onOpenProduct,
 }: CartItemProps) {
+  const product = { productId, color, onClick: onOpenProduct };
+
   return (
     <div className={styles.item}>
-      <img src={imageUrl} alt={name} className={styles.image} />
+      <ProductLink {...product} className={styles.photoLink}>
+        <img
+          src={imageUrl}
+          alt={`${name}, ${details}`}
+          className={styles.image}
+        />
+      </ProductLink>
       <div className={styles.details}>
-        <Typography level="title-sm">{name}</Typography>
+        <Typography level="title-sm">
+          <ProductLink {...product}>{name}</ProductLink>
+        </Typography>
+        <Typography level="body-sm">{details}</Typography>
 
         <div className={styles.qtyRow}>
           <IconButton

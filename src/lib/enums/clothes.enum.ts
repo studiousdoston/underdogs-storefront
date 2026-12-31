@@ -11,6 +11,11 @@
 //   OTHERS: "OTHERS",
 // } as const;
 
+export enum ClothStatus {
+  ACTIVE = "ACTIVE",
+  DELETED = "DELETED",
+}
+
 export enum ClothSize {
   ONE_SIZE = "ONE_SIZE",
   S = "S",

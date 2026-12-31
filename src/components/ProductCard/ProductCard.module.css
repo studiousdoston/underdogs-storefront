@@ -37,3 +37,11 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  min-height: 12px; /* one ColorDot, also when the row is empty */
+}

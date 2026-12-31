@@ -17,7 +17,14 @@ import {
 import { isSessionError } from "@/lib/utils/sessionErrors";
 import { isCustomerLeaving } from "@/features/auth/memberSlice";
 import type { ShippingSettings } from "@/lib/types/setting";
-import { ItemSize, ItemType } from "../../lib/enums/order.enum";
+import {
+  addMissingColor,
+  isSameItem,
+  mergeSameItems,
+  type CartItemKey,
+} from "@/lib/utils/cartItems";
+import type { ProductColor } from "@/lib/enums/product.enum";
+import type { ItemSize, ItemType } from "../../lib/enums/order.enum";
 import type { RootState } from "../../store"; // adjust path to your store types
 
 const cartService = new CartService();
@@ -28,6 +35,7 @@ const STORAGE_KEY = "underdogs_cart";
 export type CartLineItem = {
   productId: string;
   itemType: ItemType;
+  itemColor?: ProductColor; // missing on items saved before colors existed
   itemSize: ItemSize;
   itemQuantity: number;
   itemName: string;
@@ -65,6 +73,7 @@ export const checkout = createAsyncThunk<
   const items = state.cart.items.map((i) => ({
     productId: i.productId,
     itemType: i.itemType,
+    itemColor: i.itemColor,
     itemSize: i.itemSize,
     itemQuantity: i.itemQuantity,
   }));
@@ -80,7 +89,7 @@ export const checkout = createAsyncThunk<
   }
 });
 
-//* REFRESH CART (current names, prices and discounts)
+//* REFRESH CART (current names, prices and discounts; a color for old items)
 export const refreshCart = createAsyncThunk(
   "cart/refresh",
   async (_, { getState }) => {
@@ -158,11 +167,7 @@ const cartSlice = createSlice({
 
     addItem: (state, action: PayloadAction<CartLineItem>) => {
       const incoming = action.payload;
-      const existing = state.items.find(
-        (i) =>
-          i.productId === incoming.productId &&
-          i.itemSize === incoming.itemSize,
-      );
+      const existing = state.items.find((i) => isSameItem(i, incoming));
       if (existing) {
         existing.itemQuantity += incoming.itemQuantity;
       } else {
@@ -172,45 +177,22 @@ const cartSlice = createSlice({
       saveCartToStorage(state.items);
     },
 
-    increaseQuantity: (
-      state,
-      action: PayloadAction<{ productId: string; itemSize: ItemSize }>,
-    ) => {
-      const item = state.items.find(
-        (i) =>
-          i.productId === action.payload.productId &&
-          i.itemSize === action.payload.itemSize,
-      );
+    increaseQuantity: (state, action: PayloadAction<CartItemKey>) => {
+      const item = state.items.find((i) => isSameItem(i, action.payload));
       if (item) item.itemQuantity += 1;
       state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
 
-    decreaseQuantity: (
-      state,
-      action: PayloadAction<{ productId: string; itemSize: ItemSize }>,
-    ) => {
-      const item = state.items.find(
-        (i) =>
-          i.productId === action.payload.productId &&
-          i.itemSize === action.payload.itemSize,
-      );
+    decreaseQuantity: (state, action: PayloadAction<CartItemKey>) => {
+      const item = state.items.find((i) => isSameItem(i, action.payload));
       if (item && item.itemQuantity > 1) item.itemQuantity -= 1;
       state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
 
-    removeItem: (
-      state,
-      action: PayloadAction<{ productId: string; itemSize: ItemSize }>,
-    ) => {
-      state.items = state.items.filter(
-        (i) =>
-          !(
-            i.productId === action.payload.productId &&
-            i.itemSize === action.payload.itemSize
-          ),
-      );
+    removeItem: (state, action: PayloadAction<CartItemKey>) => {
+      state.items = state.items.filter((i) => !isSameItem(i, action.payload));
       state.error = null; // cart changed, so drop the old checkout error
       saveCartToStorage(state.items);
     },
@@ -240,8 +222,11 @@ const cartSlice = createSlice({
       .addCase(refreshCart.fulfilled, (state, action) => {
         for (const item of state.items) {
           const product = action.payload.find((p) => p._id === item.productId);
-          if (product) applyCurrentPrices(item, product);
+          if (!product) continue;
+          applyCurrentPrices(item, product);
+          addMissingColor(item, product);
         }
+        state.items = mergeSameItems(state.items);
         saveCartToStorage(state.items);
       })
       // Keeps the old settings, so the cart's note doesn't flicker; Checkout

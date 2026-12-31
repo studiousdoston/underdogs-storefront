@@ -5,6 +5,11 @@ UNDERDOGS storefront: a customer-facing shop for gym clothes and accessories (br
 Stack: React 19 + TypeScript (~6.0) + Vite 8, Redux Toolkit + react-redux, React Router 7 (`BrowserRouter`), MUI Joy UI (`@mui/joy`, theme in `src/theme.ts`, see Fonts), axios, sweetalert2, lucide-react icons, oxlint. `@mui/material` is installed only for `CssBaseline` in `main.tsx`.
 Backend is a separate API (not in this repo); auth is cookie-based (`withCredentials: true` on every axios call).
 
+## Working rules
+- Before changing code, first show a short plan and wait for the user's ok.
+- Shared logic instead of copies: reuse what exists, or move it to one shared place.
+- Every deleting or removing action asks first (`sweetConfirmDialog`, or its own confirm step like `DeleteAccount`). Exceptions: removing an item from the cart, and unliking (a switch).
+
 ## Folder structure (`src/`)
 - `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
 - `App.tsx` – context providers, routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes), global `AuthModal`/`SearchModal`/`CartDrawer`; dispatches `fetchMe()` on mount, and `fetchLikedIds()` whenever `member.user._id` becomes a member.
@@ -13,11 +18,15 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like).
 - `services/` – one class per domain (`MemberService`, `ProductService`, `OrderService`, `CartService`, `AddressService`, `SettingService`, `LikeService`) wrapping axios calls.
 - `context/` – UI-only open/close state for the three global modals.
-- `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`).
+- `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `color` (`PRODUCT_COLORS`: the only list with the name and CSS color of each `ProductColor`, same values as the backend's admin pages; `getColorName`; `parseColor`; `formatColorAndSize`: "Black, M"), `productUrl` (`getProductUrl(id, color?)`: the only place that builds `/product/<id>?color=black`), `cartItems` (`isSameItem`, `createCartItem`, `addMissingColor`, `mergeSameItems`), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`).
 - `lib/kakaoPostcode.ts` – Kakao's Korean address search: `loadKakaoPostcode()` (script loaded on first use, once; retried after an error or 10 s timeout) and `embedKakaoPostcode()`. Use `t1.kakaocdn.net` and `kakao.Postcode`, never the old `daum` names. Never hide the Kakao logo.
 - `lib/sessionGuard.ts` – `startSessionGuard()` (called in `main.tsx`): axios interceptors that log the customer out when the backend answers 401 (see "End of a login").
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
-- `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart.
+- `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart. `ProductCard` shows `ColorDots` under the photo from 2 colors up ("Colors: Black, White" for screen readers), else an empty row of the same height, so the names line up.
+- `components/ProductLink` – link around the photo or the name of an order or cart item, with its color (underlined on hover). Used by `OrderItemRow`, `OrderPhotos`, `OrderTitle` and `CartItem`.
+- `components/MessageWithLink` – a message with a button link under it (`ProductUnavailable`); use it for new empty or "not found" states.
+- `components/ColorDot` – the round picture of a color (hidden from screen readers; the parent gives the name). Used by `ColorDots` and `ColorSelector`.
+- `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` (page in local state) and My likes (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage` in `lib/utils/pagination.ts`.
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
@@ -44,7 +53,14 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
 - Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm` and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
-- Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` or `normalizeProduct()` instead of reading fields directly.
+- Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` instead of reading fields directly.
+- Photos, sizes and stock come only from the colors (`clothColors` / `accessoryColors`: `ColorEntry` in `lib/types/productColor.ts`), through `getProductColors`, `findProductColor` (unknown → first color), `getColorImages`, `getProductImage` (cards, search) and `getSizeStock`. Never use the backend's old `clothImages`, `clothVariants`, `accessoryImages`, `accessoryVariants`. A product without colors shows the placeholder photo and "Sold out".
+
+## Product page (`pages/ProductDetail`, route `/product/:id?color=white`)
+- `index.tsx` loads the product; `ProductOverview` shows photos, color, size and `AddToCartButton` ("Choose a size" / "Add to cart" / "Sold out" when every size of the color is 0).
+- `useProductColor`: the color lives in the URL (set with `replace`, so Back leaves the product); none or unknown → first color. A real color the product no longer has → first color plus `MissingColorNote` ("This product is no longer available in Black." with a link to the shop). `useProductChoice`: color + size; the size stays if the new color has it in stock, else it is cleared.
+- `ProductUnavailable` ("This product is no longer available." + "Shop clothes") on `product.error`: `"NOT_FOUND"` (404, or a product with status DELETED, which the backend still sends) or `"FAILED"` (other text).
+- `ProductGallery` has the color as `key`, so another color starts at its first photo.
 
 ## End of a login
 - Three ways, all in `memberSlice`: `logout.fulfilled`, `accountDeleted` (after the backend deleted the account) and `sessionExpired` (a 401). Slices use the shared matchers, never `logout.fulfilled` directly:
@@ -61,9 +77,10 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `member.user` (current member or null), `member.status` (the `fetchMe` login check; pages wait for it before treating someone as a guest).
   - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. The end of a login clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
   - `product.current/related/status/error`.
-  - `cart.items/checkoutStatus/error/shipping/shippingStatus` (`error` is shown in CartDrawer, null after a 401 already shown by `sessionGuard`; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
+  - `cart.items/checkoutStatus/error/shipping/shippingStatus` (an item is one product + `itemColor` + size, see `isSameItem`; carts saved before colors have no `itemColor`: `refreshCart` gives them the first color and its photo and merges equal items; `error` is shown in CartDrawer, null after a 401 already shown by `sessionGuard`; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
   - `order.orders/status` (all statuses; the Orders page and Checkout filter them).
   - `OrderDto.orderDelivery` is 0 until the order is paid: "not decided yet", never "free". `isShippingUndecided(order)` (`lib/utils/orderTotals.ts`) also covers orders cancelled before they were paid.
+  - `OrderItemDto.itemColor` is missing on old orders; `OrderItemRow` then shows no color (`formatOrderItemDetails`).
   - `OrderDto` has `createdAt`, optional `orderPaidAt` (missing on old orders) and optional `orderAddress` (address copy saved when paid).
   - `order.current/currentId/currentStatus/currentError` – the order details page (`fetchOrderById`, `GET /member/:id`). Pending clears `current`; only the latest request (`currentRequestId`) may set it. `currentError` is `"NOT_FOUND"` (404) or `"FAILED"`.
   - `address.addresses/status/selectedAddressId` (`selectedAddressId` is the address for this order, not the default; kept while it still exists; adding selects the new address). After every successful change on My Page, `selectDefaultAddress` resets it, so Checkout starts with the default.
@@ -74,7 +91,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `order` (including the details page order), `address` and `like` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
 - localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
-- Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size, Checkout's address view (summary/list/form) and paying flag.
+- Component state: listing filters/sort/page, Orders status filter, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
 - Flow: CartDrawer "Checkout" → `cart/checkout` (`POST /member/orders/bulk`, clears the local cart) → navigate to `/checkout` → choose address → Pay.
@@ -87,8 +104,8 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - History of paid orders; it never pays. Reached from the account menu (`AuthModal` "My orders" button, logged in only) and after paying.
 - `index.tsx`: same layout and login handling as Checkout (title "My orders", `LoginPrompt` for guests), then `OrderHistory`.
 - `OrderHistory`: dispatches `fetchMyOrders()` and shows "Loading..." until this page's own load ends (no stale or empty flash), an error text if it failed. Then `UnpaidOrderBar` (light yellow, from `findCheckoutOrder()`, links to `/checkout`, shows only the products' total), `OrderFilters` (All / Preparing = PAID / Delivered / Cancelled) and `OrderList` of `OrderBox`es; `EmptyOrders` when there is no history order at all, "No orders here." when only the filter is empty.
-- `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), title and total with shipping, "View details" link to `/orders/:id`.
-- Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `getOrderTitle`, `formatItemCount`, `ORDER_STATUS_NAMES`.
+- `OrderBox`: date, order number, `OrderStatusLabel` (Joy `Chip`: blue/green/grey), `OrderPhotos` (3 photos + "+N"), `OrderTitle` (only the product name is a link; each photo links to its own product) and total with shipping, "View details" link to `/orders/:id`.
+- Helpers in `lib/utils/orderHistory.ts`: `getHistoryOrders(orders, filter)` (no IN_CART, newest `orderPaidAt ?? createdAt` first), `formatOrderDate` ("30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `formatMoreItems`, `formatItemCount`, `ORDER_STATUS_NAMES`.
 
 ## My likes page (`pages/Likes`, route `/likes`)
 - Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
@@ -131,7 +148,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 ## User feedback (errors / success)
 - All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
 - Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike), `sessionGuard` (login ended by the backend), `DeleteAccountForm` (toast).
-- Loading/empty/error states are inline `Typography` text ("Loading...", "Product not found.", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
+- Loading/empty/error states are inline `Typography` text ("Loading...", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
 - Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).
 
 ## Commands
@@ -148,9 +165,8 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used. `normalizeCollab` is unused.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
 - `ProductCard` shows a fake count of 48 when `soldCount === 0`; ratings are hard-coded to 5 stars everywhere.
-- `ProductDetail` shows "Loading..." when status is `failed` and product is null, so "Product not found." is unreachable.
 - `getMyOrders` fetches max 50 orders, so older history is not shown.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
 - `CartItem.module.css` defines `.qty` twice.
-- oxlint warnings: `set-state-in-effect` (ProductDetail, SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).
+- oxlint warnings: `set-state-in-effect` (SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).
 - Commented-out `ClothType` code in `lib/enums/clothes.enum.ts`; stray "adjust path to your store types" comment in `cartSlice.ts`.
