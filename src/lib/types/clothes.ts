@@ -18,15 +18,3 @@ export type Cloth = {
   clothReviewCount?: number;
   createdAt: string;
 };
-
-export type GetClothesParams = {
-  sort?: "price_asc" | "price_desc" | "newest" | "popular";
-  category?: string;
-  page?: number;
-  limit?: number;
-};
-
-export type GetClothesResponse = {
-  data: Cloth[];
-  total: number;
-};

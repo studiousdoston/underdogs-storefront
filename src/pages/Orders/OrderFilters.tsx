@@ -1,33 +1,24 @@
-import Button from "@mui/joy/Button";
+import { FilterButtons } from "@/components/FilterButtons";
 import { ORDER_FILTERS, type OrderFilter } from "@/lib/utils/orderFilter";
 import { ORDER_STATUS_NAMES } from "@/lib/utils/orderHistory";
-import styles from "./OrderFilters.module.css";
 
-function getLabel(filter: OrderFilter): string {
-  return filter === "ALL" ? "All" : ORDER_STATUS_NAMES[filter];
-}
+const OPTIONS = ORDER_FILTERS.map((value) => ({
+  value,
+  name: value === "ALL" ? "All" : ORDER_STATUS_NAMES[value],
+}));
 
 type OrderFiltersProps = {
   value: OrderFilter;
   onChange: (filter: OrderFilter) => void;
 };
 
-// One button per status; the chosen one is solid
 export function OrderFilters({ value, onChange }: OrderFiltersProps) {
   return (
-    <div className={styles.filters} role="group" aria-label="Filter orders">
-      {ORDER_FILTERS.map((filter) => (
-        <Button
-          key={filter}
-          size="sm"
-          variant={filter === value ? "solid" : "outlined"}
-          color="neutral"
-          aria-pressed={filter === value}
-          onClick={() => onChange(filter)}
-        >
-          {getLabel(filter)}
-        </Button>
-      ))}
-    </div>
+    <FilterButtons
+      label="Filter orders"
+      options={OPTIONS}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

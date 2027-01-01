@@ -9,9 +9,14 @@ import { ProductCardSkeleton } from "../Loader";
 type ProductGridProps = {
   products: Product[];
   loading?: boolean;
+  emptyText?: string;
 };
 
-export function ProductGrid({ products, loading }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  loading,
+  emptyText = "No products available.",
+}: ProductGridProps) {
   if (loading)
     return (
       <div className={styles.grid}>
@@ -24,7 +29,7 @@ export function ProductGrid({ products, loading }: ProductGridProps) {
   if (products.length === 0)
     return (
       <div className={styles.empty}>
-        <Typography level="body-lg">No products available.</Typography>
+        <Typography level="body-lg">{emptyText}</Typography>
       </div>
     );
 

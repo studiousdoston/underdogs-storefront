@@ -9,3 +9,13 @@
 .gridArea {
   flex: 1;
 }
+
+/* As high as with the button, so the list doesn't move when it comes */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 32px;
+  margin-bottom: 16px;
+}

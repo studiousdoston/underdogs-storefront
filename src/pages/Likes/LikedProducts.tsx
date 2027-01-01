@@ -3,28 +3,18 @@ import { useAppSelector } from "@/hooks";
 import { LoadError } from "@/components/LoadError";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Pagination } from "@/components/Pagination";
-import { useLastPageLimit, usePageParam } from "@/lib/usePageParam";
-import { getLastPage } from "@/lib/utils/pagination";
 import { useLikedProducts } from "./useLikedProducts";
 import { EmptyLikes } from "./EmptyLikes";
-
-const LIMIT = 8;
 
 // Skeletons, an error, the empty message, or the grid with page numbers
 export function LikedProducts() {
   const gridRef = useRef<HTMLDivElement>(null);
-  const { page, setPage } = usePageParam();
-  const { loading, failed, products, total, retry } = useLikedProducts(
-    page,
-    LIMIT,
-  );
+  const { page, setPage, loading, failed, products, total, totalPages, retry } =
+    useLikedProducts();
   // Wait for the liked ids too, so cards never show empty hearts first;
   // if they fail ("failed"), the products still show
   const likeStatus = useAppSelector((state) => state.like.status);
   const waitingForLikes = likeStatus === "idle" || likeStatus === "loading";
-  const lastPage = getLastPage(total, LIMIT);
-
-  useLastPageLimit(page, setPage, loading || failed ? null : lastPage);
 
   function handlePageChange(next: number) {
     setPage(next);
@@ -40,7 +30,7 @@ export function LikedProducts() {
       <ProductGrid products={products} />
       <Pagination
         page={page}
-        totalPages={lastPage}
+        totalPages={totalPages}
         onChange={handlePageChange}
       />
     </div>

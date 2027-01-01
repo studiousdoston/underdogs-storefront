@@ -19,20 +19,9 @@
   justify-content: space-between;
 }
 
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex: 1;
-  justify-content: flex-start;
-}
-
+/* Size and weight come from MainMenu */
 .link {
-  text-decoration: none;
   color: #2b2b30;
-  /* Same size as in StoreHeader, so the menu does not jump between pages */
-  font-size: 17px;
-  font-weight: 600;
   position: relative;
   padding: 4px 0; /* the same above and below keeps the text centered */
 }

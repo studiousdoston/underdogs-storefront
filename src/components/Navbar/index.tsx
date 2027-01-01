@@ -4,6 +4,7 @@ import Typography from "@mui/joy/Typography";
 import IconButton from "@mui/joy/IconButton";
 
 import { AccountButton } from "@/components/AccountButton";
+import { MainMenu } from "@/components/MainMenu";
 import { useSearchModal } from "../../context/SearchModalContext";
 import { useCartModal } from "../../context/CartModalContext";
 import { Badge } from "@mui/joy";
@@ -22,14 +23,7 @@ export function Navbar() {
   return (
     <header className={`fullBleed ${styles.header}`}>
       <div className={styles.inner}>
-        <nav className={styles.nav}>
-          <Link to="/clothes" className={styles.link}>
-            Clothes
-          </Link>
-          <Link to="/accessories" className={styles.link}>
-            Accessories
-          </Link>
-        </nav>
+        <MainMenu linkClassName={styles.link} />
 
         <Link to="/" className={styles.logo}>
           <Typography level="h4">Underdogs</Typography>

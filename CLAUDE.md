@@ -12,10 +12,10 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 
 ## Folder structure (`src/`)
 - `main.tsx` – Redux `Provider` → Joy `CssVarsProvider` → `CssBaseline` → `App`.
-- `App.tsx` – context providers, the router (unknown addresses stay empty; `components/AppLayout` is around every page: `<Outlet />` + global `AuthModal`/`SearchModal`/`CartDrawer`, and `useNewsChecks()`) with the routes (`/`, `/auth`, `/clothes`, `/accessories`, `/product/:id`, `/orders`, `/orders/:id`, `/reviews/new/:orderItemId`, `/reviews/:id/edit`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes); dispatches `fetchMe()` on mount, and `fetchLikedIds()` (plus `dropOtherReviewDrafts`) whenever `member.user._id` becomes a member.
-- `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`, `review`, `news`; exports `RootState`, `AppDispatch`.
+- `App.tsx` – context providers, the router (unknown addresses stay empty; `components/AppLayout` is around every page: `<Outlet />` + global `AuthModal`/`SearchModal`/`CartDrawer`, `useNewsChecks()`, and `fetchMenu()` once) with the routes (`/`, `/auth`, the shop pages from `SHOP_PAGES`, `/product/:id`, `/orders`, `/orders/:id`, `/reviews/new/:orderItemId`, `/reviews/:id/edit`, `/collabs/:collabSlug`, `/checkout`, `/likes`, `/my-page` with child routes); dispatches `fetchMe()` on mount, and `fetchLikedIds()` (plus `dropOtherReviewDrafts`) whenever `member.user._id` becomes a member.
+- `store.ts` – store with slices `member`, `product`, `cart`, `order`, `address`, `like`, `review`, `news`, `menu`; exports `RootState`, `AppDispatch`.
 - `hooks.ts` – typed `useAppDispatch` / `useAppSelector` (use these, not raw react-redux hooks).
-- `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like, review, news).
+- `features/<domain>/<name>Slice.ts` – RTK slices + `createAsyncThunk` thunks (auth/member, cart, order, product, address, like, review, news, menu).
 - `services/` – one class per domain (`MemberService`, `ProductService`, `OrderService`, `CartService`, `AddressService`, `SettingService`, `LikeService`, `ReviewService`, `NewsService`) wrapping axios calls.
 - `context/` – UI-only open/close state for the three global modals.
 - `lib/` – `config.ts` (`Messages`), `sweetAlert.ts` (alert helpers), `enums/`, `types/` (backend shapes + `Product = Cloth | Accessory` helpers in `types/product.ts`), `utils/` (normalizers to the card `Product` shape, `price`, `size` (`formatSize`: "One size" / "Size L" text for every size customers see), `color` (`PRODUCT_COLORS`: the only list with the name and CSS color of each `ProductColor`, same values as the backend's admin pages; `getColorName`; `parseColor`; `formatColorAndSize`: "Black, M"), `productUrl` (`getProductUrl(id, color?)`: the only place that builds `/product/<id>?color=black`), `cartItems` (`isSameItem`, `createCartItem`, `addMissingColor`, `mergeSameItems`), `cartTotals`/`orderTotals`, `address`, `country` (`DEFAULT_COUNTRY`, `isKorea`, `getCountryName` with `Intl.DisplayNames`), `shipping` (`getShippingFee`, the only fee rule, same as the backend's; Korea is free from `freeShippingFrom`, abroad always `shippingFeeAbroad`; `formatShippingFee`; free shipping note helpers), `checkout`, `apiError`, `date` (`formatDate`: "30 December 2026"), `photoFile` (`validatePhoto` with the rule `MEMBER_PHOTO` or `REVIEW_PHOTO` (also AVIF), 5 MB), `reviewForm`, `reviewRating`, `reviewUrl`, `myReviews`, `productReviews` (`formatAverage`, `formatReviewCount`, `formatBodySize`); see "Reviews"; `scrollToAndFocus`: scrolls to an element with `tabIndex={-1}` and moves the focus there).
@@ -23,7 +23,9 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `lib/sessionGuard.ts` – `startSessionGuard()` (called in `main.tsx`): axios interceptors that log the customer out when the backend answers 401 (see "End of a login").
 - `lib/unsavedChanges.ts` – `useUnsavedChanges(hasChanges, onLeave)`: asks before another page opens (links, Back); closing or reloading the tab shows the browser's question. `AuthModal` asks before logging out (`hasUnsavedChanges`, `confirmLeaving`) and closes the menu first with `flushSync`, else the page stays hidden from screen readers.
 - `lib/usePageParam.ts` – the page of a list in the URL (`?page=2`, none for page 1; other parameters stay; wrong values = page 1): `usePageParam()` and `useLastPageLimit(page, setPage, lastPage)` (a page past the end is replaced with the last one; `null` = not known yet). Used by My likes, My orders and My reviews.
-- `lib/useKeptHeight.ts` – a list keeps its height while its next page loads, so the page doesn't jump (My orders, product reviews).
+- `lib/useKeptHeight.ts` – a list keeps its height while its next page loads, so the page doesn't jump (used through `useListArea`).
+- `lib/useProductPage.ts` – one page (8) of a product list from a `load(page, limit)` function: page in the URL, only the answer of the latest request, last page limit, total, retry. Used by the shop pages and My likes. `load` must be the same function until the list itself changes.
+- `lib/useListPosition.ts` + `lib/utils/listPosition.ts` – Back and a refresh return to the same place of a list; see "Shop pages".
 - `components/<Name>/index.tsx` + `<Name>.module.css` – shared UI; `components/Modals/` holds the drawers, `CartItem` and `CartSummary`.
 - `components/ProductCardLink` – the one way to show a product card: `<Link>` around `ProductCard` plus a `LikeButton` beside it, placed over the photo's top right (a button may not sit inside an `<a>`). Used by `ProductGrid`, Home and ProductDetail; takes the card shape (`toCardProduct()` in `lib/utils/normalizeProducts.ts` builds it from a backend product). Skeletons and collab cards have no heart. `ProductCard` shows `ColorDots` under the photo from 2 colors up ("Colors: Black, White" for screen readers), else an empty row of the same height, so the names line up. `CardRating` does the same with the stars: "★★★★★ (12)", an empty row without reviews.
 - `components/ProductLink` – link around the photo or the name of an order or cart item, with its color (underlined on hover). Used by `OrderItemRow`, `OrderPhotos`, `OrderTitle` and `CartItem`.
@@ -36,7 +38,10 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer; `action` = what stands on the right of the "Size:" line, whose height is fixed) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
 - `components/NewsDot` – the label (or `icon`) of a button or link with the red dot; see "News". `components/AccountButton` – the person icon of both headers ("My account"), opens the account menu.
-- `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by `ProductListing` and the product reviews (page in local state), My likes, My orders and My reviews (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage`, `getPageItems` (a page of an already loaded list) in `lib/utils/pagination.ts`.
+- `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by the product reviews (page in local state), `ProductListing`, My likes, My orders and My reviews (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage`, `getPageItems` (a page of an already loaded list) in `lib/utils/pagination.ts`.
+- `components/ListArea` + `useListArea` – around one page of a list with page numbers: keeps its height while loading, a new page scrolls and moves the focus to it, "Try again" moves the focus. Used by `ProductListing`, My orders and the product reviews.
+- `components/FilterButtons` – one button per choice, the chosen one solid (My orders, Accessories).
+- `components/MainMenu` – the links Men, Women, Accessories of both headers; see "Shop pages".
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
 - `components/FormField` – label + Joy `Input`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
@@ -53,7 +58,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
   - `body` = Pretendard: everything else, also box titles (`title-lg`, e.g. "Your Cart", "Items").
 - `index.css` passes the body font on to plain HTML, buttons, inputs and the SweetAlert popups. `CssBaseline` sets no font, because Joy's theme has no `body1`.
 - Pretendard comes from the `pretendard` package (variable font, dynamic subset, imported in `main.tsx`), so the browser downloads only the letters it needs. Bebas Neue comes from Google Fonts (`index.html`).
-- `Navbar` (Home) and `StoreHeader` (other pages) have the same order (Clothes, Accessories; search, likes, account, cart) and the same menu text size. Change both together, so the menu doesn't jump between pages.
+- `Navbar` (Home) and `StoreHeader` (other pages) share their links and text size in `components/MainMenu`. The rest has the same order (search, likes, account, cart); change both together, so the header doesn't jump between pages.
 
 ## Data flow
 Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
@@ -64,6 +69,16 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` instead of reading fields directly.
 - Photos, sizes and stock come only from the colors (`clothColors` / `accessoryColors`: `ColorEntry` in `lib/types/productColor.ts`), through `getProductColors`, `findProductColor` (unknown → first color), `getColorImages`, `getProductImage` (cards, search) and `getSizeStock`. Never use the backend's old `clothImages`, `clothVariants`, `accessoryImages`, `accessoryVariants`. A product without colors shows the placeholder photo and "Sold out".
 - Stars and number of reviews of a product come only from `getProductRating` / `getProductReviewCount` (missing fields = 0). They are not kept anywhere else: cards and the product page load again when they open, so they are new after writing, changing or deleting a review.
+
+## Shop pages (`pages/Shop`: `/clothes`, `/men`, `/women`, `/accessories`)
+- One page and one `components/ProductListing` for all four. `SHOP_PAGES` in `lib/utils/shopPages.ts` is the only list of them (address, menu name, title, sentence, photo, `type` for the request, `person`, `menuParts`); routes, header and pages read it. `/clothes` is not in the header; other pages link to it.
+- `PageIntro` removes a photo that can't be loaded, with its space (`/women.webp` is added to `public/` by the owner).
+- Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows all three links, the filters show everything. Women is in the header only with categories for women (unisex clothes count); its place stays free while loading.
+- Address: `/women?category=LEGGINGS&sort=popular&page=2`, also `sale=true` and `for=men|women` (Accessories). `useShopFilters` reads and writes it with `lib/utils/shopFilters.ts`; newest first is not in the address, wrong values are ignored, a new filter drops the page and is a step for Back.
+- `FilterSidebar`: `FilterButtons` (Accessories), `FilterSection` "Sort by" and "Product type" (closed: "Product type: Leggings"; start closed up to 860px), "Only sale". `useFilterChoices` shows only what the menu data has for this page, plus a filter that is on. The menu data has one category list for all accessories, so with Men or Women a category can be empty.
+- `ListingHeader`: number of products and "Clear filters" (the sorting stays). An error shows `LoadError`.
+- `useListPosition` remembers for each visit (router key + address) where the list stood and how high it was: in memory, in sessionStorage (`underdogs_list_positions`) for a refresh. Measured from the list, so a missing photo above it changes nothing. A newly opened shop page starts at the top.
+- Category names come only from `getCategoryName` (`lib/utils/category.ts`): "Sports bras", "Bottles & shakers".
 
 ## Product page (`pages/ProductDetail`, route `/product/:id?color=white`)
 - `index.tsx` loads the product; `ProductOverview` shows photos, color, size and `AddToCartButton` ("Choose a size" / "Add to cart" / "Sold out" when every size of the color is 0).
@@ -113,7 +128,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `order` (including the details page order), `address`, `like`, `review` and `news` reset to their initial state when a login ends (`isLoginOver`, see "End of a login").
 - React context: only modal visibility – `useAuthModal()` (`isOpen/open/close`, plus `openToLike(productId)` / `likeProductId` for a guest's heart click; `close()` forgets it; keep `open()` argument-free, it is used as `onClick={open}`), `useSearchModal()` (`isOpenSearch/...`), `useCartModal()` (`isOpenCart/...`).
 - localStorage: `underdogs_cart` (cart items; loaded as initial state, saved inside every cart reducer, emptied on logout and account deletion). `underdogs_size_unit` ("cm" or "inches", the size guide's unit; without localStorage it is kept until a reload). The member is not stored; `removeOldMemberData()` in `main.tsx` deletes the `memberData` copy of earlier versions.
-- Component state: listing filters/sort/page, search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
+- Component state: search query/results, Home page data, selected size (the color is in the URL), Checkout's address view (summary/list/form) and paying flag.
 
 ## Checkout page (`pages/Checkout`, route `/checkout`)
 - Flow: CartDrawer "Checkout" → `cart/checkout` (`POST /member/orders/bulk`, clears the local cart) → navigate to `/checkout` → choose address → Pay.
@@ -138,7 +153,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
 - `index.tsx`: same layout and login handling as Orders (`LoginPrompt` "Please log in to see your likes.").
 - `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LoadError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
-- `useLikedProducts(page, limit)`: each answer carries its request key (page + attempt), so older answers never replace newer ones; loading is derived from the key. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
+- `useLikedProducts()` uses `useProductPage`. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
 - The page is in the URL (`usePageParam`).
 
 ## My Page (`pages/MyPage`, route `/my-page`)
@@ -194,7 +209,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; optional 3rd and 4th argument: the texts of the two buttons; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`, `ReviewPhotos`, `ReviewActions`, `confirmLeaving`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
 - Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike), `sessionGuard` (login ended by the backend), `DeleteAccountForm` (toast).
 - Loading/empty/error states are inline `Typography` text ("Loading...", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
-- Many fetch failures only `console.log`/`console.error` and show nothing to the user (ProductListing, SearchModal, Home, CollabDetail).
+- Many fetch failures only `console.log`/`console.error` and show nothing to the user (SearchModal, Home, CollabDetail).
 
 ## Commands
 - `npm install`
@@ -204,14 +219,18 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `npm run preview` – serve the built app
 - Env (`.env`, git-ignored): `VITE_SERVER_API` – backend base URL. No test setup exists.
 
-## Known issues, unfinished work, inconsistencies (as of 2026-12-29)
+## Known issues, unfinished work, inconsistencies (as of 2027-01-01)
 - `pages/Home` hard-codes `http://localhost:3030/product` and uses `fetch` instead of `ProductService` / `VITE_SERVER_API`.
 - `lib/config.ts` exports `serverApi` from `VITE_API_URL`, which is not defined in `.env` and is unused; services each re-read `VITE_SERVER_API`.
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
-- `StoreHeader` and `Footer` are wider than a phone screen (about 100px too wide at 375px).
+- Phone layout (planned as its own step; measured at 375px, where the content is 279px wide):
+  - Both headers need about 515px: Men, Women, Accessories, logo and icons stand in one row and the logo touches the links.
+  - `Footer` needs about 390px; its four columns don't wrap.
+  - `ProductGrid` always has 4 columns, also on My likes and the collab pages.
+  - On the shop pages the filters (220px) stay left of the products, so the page is about 860px wide and scrolls sideways.
 - `OrderService.getMyOrders` fetches max 50 orders; without a status it is only used by the review page, for links without an order id.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
 - `CartItem.module.css` defines `.qty` twice.
-- oxlint warnings: `set-state-in-effect` (SearchModal, ProductListing, CollabDetail) and `only-export-components` (all three contexts).
+- oxlint warnings: `set-state-in-effect` (SearchModal, CollabDetail) and `only-export-components` (all three contexts).
 - Commented-out `ClothType` code in `lib/enums/clothes.enum.ts`; stray "adjust path to your store types" comment in `cartSlice.ts`.

@@ -6,8 +6,7 @@ import {
   RouterProvider,
 } from "react-router-dom";
 import Home from "./pages/Home";
-import Clothes from "./pages/Clothes";
-import Accessories from "./pages/Accessories";
+import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
 import Orders from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
@@ -29,6 +28,7 @@ import { fetchMe } from "./features/auth/memberSlice";
 import { fetchLikedIds } from "./features/like/likeSlice";
 import { dropOtherReviewDrafts } from "./features/review/reviewDraft";
 import { useAppDispatch, useAppSelector } from "./hooks";
+import { SHOP_PAGES } from "./lib/utils/shopPages";
 
 import "./App.css";
 
@@ -39,8 +39,14 @@ const router = createBrowserRouter(
     <Route element={<AppLayout />}>
       <Route path="/auth" element={<Auth />} />
       <Route path="/" element={<Home />} />
-      <Route path="/clothes" element={<Clothes />} />
-      <Route path="/accessories" element={<Accessories />} />
+      {/* key: another shop page starts fresh */}
+      {Object.values(SHOP_PAGES).map((page) => (
+        <Route
+          key={page.path}
+          path={page.path}
+          element={<Shop key={page.path} page={page} />}
+        />
+      ))}
       <Route path="/product/:id" element={<ProductDetail />} />
       <Route path="/orders" element={<Orders />} />
       <Route path="/orders/:id" element={<OrderDetail />} />

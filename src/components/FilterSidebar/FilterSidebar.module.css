@@ -1,31 +1,64 @@
-/* FilterSidebar.module.css */
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
   width: 220px;
   flex-shrink: 0;
 }
 
-.heading {
-  margin-top: 20px;
-  margin-bottom: 6px;
+/* Real buttons that look like plain text */
+.toggle,
+.option {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.heading:first-child {
-  margin-top: 0;
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  color: inherit;
+}
+
+.arrow {
+  flex-shrink: 0;
+}
+
+.open {
+  transform: rotate(180deg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "display" above would show the closed list */
+.options[hidden] {
+  display: none;
 }
 
 .option {
   font-size: 15px;
   color: #555;
-  cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .option:hover {
   color: #000;
 }
+
 .active {
   font-weight: 700;
   text-decoration: underline;

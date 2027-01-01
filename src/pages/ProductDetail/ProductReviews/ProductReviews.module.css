@@ -3,9 +3,8 @@
   scroll-margin-top: 16px;
 }
 
-/* They only get the focus from a click on the rating or a page number */
-.section:focus,
-.listArea:focus {
+/* It only gets the focus from a click on the rating */
+.section:focus {
   outline: none;
 }
 
@@ -19,7 +18,6 @@
 
 .listArea {
   margin-top: 20px;
-  scroll-margin-top: 16px;
 }
 
 .list {

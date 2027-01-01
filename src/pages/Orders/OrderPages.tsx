@@ -1,12 +1,10 @@
-import { useRef } from "react";
+import { ListArea } from "@/components/ListArea";
+import { useListArea } from "@/components/ListArea/useListArea";
 import { Pagination } from "@/components/Pagination";
 import type { OrderFilter } from "@/lib/utils/orderFilter";
-import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
-import { useKeptHeight } from "@/lib/useKeptHeight";
 import { OrderFilters } from "./OrderFilters";
 import { OrderList } from "./OrderList";
 import type { useOrderHistory } from "./useOrderHistory";
-import styles from "./OrderHistory.module.css";
 
 type OrderPagesProps = {
   history: ReturnType<typeof useOrderHistory>;
@@ -26,37 +24,22 @@ export function OrderPages({
   onFilterChange,
   onRetry,
 }: OrderPagesProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const { keepHeight, minHeight } = useKeptHeight(listRef, loading);
+  const { listRef, minHeight, keepHeight, handlePage, handleRetry } =
+    useListArea({ loading, setPage: onPageChange, retry: onRetry });
 
   function handleFilter(next: OrderFilter) {
     keepHeight();
     onFilterChange(next);
   }
 
-  function handlePage(next: number) {
-    keepHeight();
-    onPageChange(next);
-    scrollToAndFocus(listRef.current);
-  }
-
-  // The button disappears, so the focus goes to the list
-  function handleRetry() {
-    onRetry();
-    listRef.current?.focus({ preventScroll: true });
-  }
-
   return (
     <>
       <OrderFilters value={filter} onChange={handleFilter} />
-      <div
+      <ListArea
         ref={listRef}
-        tabIndex={-1}
-        role="group"
-        aria-label={`Orders, page ${page}`}
-        aria-busy={loading}
-        className={styles.listArea}
-        style={{ minHeight }}
+        minHeight={minHeight}
+        label={`Orders, page ${page}`}
+        loading={loading}
       >
         <OrderList
           orders={orders}
@@ -65,7 +48,7 @@ export function OrderPages({
           failed={failed}
           onRetry={handleRetry}
         />
-      </div>
+      </ListArea>
       <Pagination page={page} totalPages={totalPages} onChange={handlePage} />
     </>
   );

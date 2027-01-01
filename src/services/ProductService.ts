@@ -1,12 +1,10 @@
 import axios from "axios";
 import type {
-  GetClothesParams,
-  GetClothesResponse,
-} from "../lib/types/clothes";
-import type {
-  GetAccessoriesParams,
-  GetAccessoriesResponse,
-} from "@/lib/types/accessories";
+  CatalogParams,
+  CatalogType,
+  ProductPage,
+} from "@/lib/types/catalog";
+import type { Menu } from "@/lib/types/menu";
 import type { Product } from "@/lib/types/product";
 import type { SizeGuide } from "@/lib/types/sizeGuide";
 
@@ -19,36 +17,33 @@ class ProductService {
     this.path = serverApi;
   }
 
-  //! ------- getClothes -------
-  public async getClothes(
-    params: GetClothesParams,
-  ): Promise<GetClothesResponse> {
+  //! ------- getCatalogPage -------
+  public async getCatalogPage(
+    type: CatalogType,
+    params: CatalogParams,
+  ): Promise<ProductPage> {
     try {
-      const url = `${this.path}/product/clothes`;
+      const url = `${this.path}/product/${type}`;
       const result = await axios.get(url, { params, withCredentials: true });
       return result.data;
     } catch (err) {
-      console.log("ERROR, getClothes:", err);
+      console.log("ERROR, getCatalogPage:", err);
       throw err;
     }
   }
 
-  //! ------- getAccessories -------
-  public async getAccessories(
-    params: GetAccessoriesParams,
-  ): Promise<GetAccessoriesResponse> {
+  //! ------- getMenu -------
+  // What each part of the shop has: categories with products, sale, one photo
+  public async getMenu(): Promise<Menu> {
     try {
-      const url = `${this.path}/product/accessories`;
-      const result = await axios.get(url, { params, withCredentials: true });
-      return result.data;
+      const url = `${this.path}/product/menu`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
     } catch (err) {
-      console.log("ERROR, getAccessories:", err);
+      console.log("ERROR, getMenu:", err);
       throw err;
     }
   }
-
-  
-
 
   //! ------- searchProducts -------
   public async searchProducts(query: string, limit = 6): Promise<Product[]> {

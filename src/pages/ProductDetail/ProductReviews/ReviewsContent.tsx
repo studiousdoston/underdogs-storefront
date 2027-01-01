@@ -1,12 +1,11 @@
-import { useRef } from "react";
 import Button from "@mui/joy/Button";
 import Typography from "@mui/joy/Typography";
+import { ListArea } from "@/components/ListArea";
+import { useListArea } from "@/components/ListArea/useListArea";
 import { LoadError } from "@/components/LoadError";
 import { MessageWithLink } from "@/components/MessageWithLink";
 import { Pagination } from "@/components/Pagination";
-import { useKeptHeight } from "@/lib/useKeptHeight";
 import { MY_REVIEWS_URL } from "@/lib/utils/reviewUrl";
-import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
 import { RatingSummary } from "./RatingSummary";
 import { ReviewList } from "./ReviewList";
 import { useProductReviews } from "./useProductReviews";
@@ -29,24 +28,12 @@ export function ReviewsContent({ productId }: ReviewsContentProps) {
     togglePhotos,
     retry,
   } = useProductReviews(productId);
-  const listRef = useRef<HTMLDivElement>(null);
-  const { keepHeight, minHeight } = useKeptHeight(listRef, loading);
+  const { listRef, minHeight, keepHeight, handlePage, handleRetry } =
+    useListArea({ loading, setPage, retry });
 
   function handleFilter() {
     keepHeight();
     togglePhotos();
-  }
-
-  function handlePage(newPage: number) {
-    keepHeight();
-    setPage(newPage);
-    scrollToAndFocus(listRef.current);
-  }
-
-  // The button disappears, so the focus goes to the list
-  function handleRetry() {
-    retry();
-    listRef.current?.focus({ preventScroll: true });
   }
 
   if (!summary) {
@@ -78,14 +65,12 @@ export function ReviewsContent({ productId }: ReviewsContentProps) {
         >
           With photos
         </Button>
-        <div
+        <ListArea
           ref={listRef}
-          tabIndex={-1}
-          role="group"
-          aria-label={`Reviews, page ${page}`}
-          aria-busy={loading}
+          minHeight={minHeight}
+          label={`Reviews, page ${page}`}
+          loading={loading}
           className={styles.listArea}
-          style={{ minHeight }}
         >
           <ReviewList
             reviews={reviews}
@@ -93,7 +78,7 @@ export function ReviewsContent({ productId }: ReviewsContentProps) {
             failed={failed}
             onRetry={handleRetry}
           />
-        </div>
+        </ListArea>
         <Pagination page={page} totalPages={totalPages} onChange={handlePage} />
       </div>
     </div>

@@ -1,89 +1,93 @@
-// ProductListing.tsx
-import { useEffect, useRef, useState } from "react";
-import ProductService from "@/services/ProductService";
-import type { Accessory } from "@/lib/types/accessories";
-import type { Cloth } from "@/lib/types/clothes";
-import { FilterSidebar } from "../FilterSidebar";
-import { ProductGrid } from "../ProductGrid";
+import { FilterSidebar } from "@/components/FilterSidebar";
+import { ListArea } from "@/components/ListArea";
+import { useListArea } from "@/components/ListArea/useListArea";
+import { LoadError } from "@/components/LoadError";
 import { Pagination } from "@/components/Pagination";
+import { ProductGrid } from "@/components/ProductGrid";
+import { fetchMenu } from "@/features/menu/menuSlice";
+import { useAppDispatch } from "@/hooks";
+import { useListPosition } from "@/lib/useListPosition";
+import { hasShopFilters, type ShopFilters } from "@/lib/utils/shopFilters";
+import type { ShopPage } from "@/lib/utils/shopPages";
+import { ListingHeader } from "./ListingHeader";
+import { useCatalog } from "./useCatalog";
+import { useFilterChoices } from "./useFilterChoices";
+import { useShopFilters } from "./useShopFilters";
 import styles from "./ProductListing.module.css";
 
 type ProductListingProps = {
-  typeOptions: { label: string; value: string }[];
-  productType: "cloth" | "accessory";
+  page: ShopPage;
 };
 
-const productService = new ProductService();
-const LIMIT = 8;
+// The one product list of the shop pages: filters left, products right
+export function ProductListing({ page: shopPage }: ProductListingProps) {
+  const dispatch = useAppDispatch();
+  const { filters, changeFilters, clearFilters } = useShopFilters(shopPage);
+  const choices = useFilterChoices(shopPage, filters);
+  const { page, setPage, loading, failed, products, total, totalPages, retry } =
+    useCatalog(shopPage, filters);
+  const { listRef, minHeight, keepHeight, focusList, handlePage, handleRetry } =
+    useListArea({ loading, setPage, retry: retryAll });
+  const returnHeight = useListPosition(listRef, loading);
+  const hasFilters = hasShopFilters(filters);
 
-export function ProductListing({
-  typeOptions,
-  productType,
-}: ProductListingProps) {
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [products, setProducts] = useState<Cloth[] | Accessory[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState<
-    "price_asc" | "price_desc" | "newest" | "popular"
-  >("price_asc");
-  const [category, setCategory] = useState<string | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  // The menu data too; it loads again only if it failed
+  function retryAll() {
+    retry();
+    dispatch(fetchMenu());
+  }
 
-  //* FETCHING
-  useEffect(() => {
-    setLoading(true);
-    const request =
-      productType === "cloth"
-        ? productService.getClothes({ sort, category, page, limit: LIMIT })
-        : productService.getAccessories({ sort, category, page, limit: LIMIT });
+  function handleChange(changes: Partial<ShopFilters>) {
+    keepHeight();
+    changeFilters(changes);
+  }
 
-    request
-      .then((res) => {
-        setProducts(res.data);
-        setTotal(res.total);
-      })
-      .catch((err) => console.error("fetching failed:", err))
-      .finally(() => setLoading(false));
-  }, [sort, category, page, productType]);
-
-  //* HANDLERS
-
-  const handleSortChange = (newSort: typeof sort) => {
-    setSort(newSort);
-    setPage(1);
-  };
-
-  const handleCategoryChange = (newCategory: string | undefined) => {
-    setCategory(newCategory);
-    setPage(1);
-  };
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const totalPages = Math.ceil(total / LIMIT);
+  // The button disappears, so the focus goes to the list
+  function handleClear() {
+    keepHeight();
+    clearFilters();
+    focusList();
+  }
 
   return (
     <div className={styles.listing}>
       <FilterSidebar
-        typeOptions={typeOptions}
-        sort={sort}
-        category={category}
-        onSortChange={handleSortChange}
-        onCategoryChange={handleCategoryChange}
+        filters={filters}
+        choices={choices}
+        hasPersonFilter={Boolean(shopPage.hasPersonFilter)}
+        onChange={handleChange}
       />
-      <div className={styles.gridArea} ref={gridRef}>
-        <ProductGrid products={products} loading={loading} />
-        {!loading && (
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onChange={handlePageChange}
-          />
-        )}
+      <div className={styles.gridArea}>
+        <ListingHeader
+          total={failed ? null : total}
+          loading={loading}
+          onClear={hasFilters ? handleClear : null}
+        />
+        <ListArea
+          ref={listRef}
+          minHeight={loading ? (returnHeight ?? minHeight) : undefined}
+          label={`Products, page ${page}`}
+          loading={loading}
+        >
+          {failed ? (
+            <LoadError what="the products" onRetry={handleRetry} />
+          ) : (
+            <ProductGrid
+              products={products}
+              loading={loading}
+              emptyText={
+                hasFilters
+                  ? "No products match these filters."
+                  : "There are no products here yet."
+              }
+            />
+          )}
+        </ListArea>
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onChange={handlePage}
+        />
       </div>
     </div>
   );

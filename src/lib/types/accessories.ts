@@ -25,15 +25,3 @@ export interface AccessoryVariant {
   size: AccessorySize;
   stock: number;
 }
-
-export type GetAccessoriesParams = {
-  sort?: "price_asc" | "price_desc" | "newest" | "popular";
-  category?: string;
-  page?: number;
-  limit?: number;
-};
-
-export type GetAccessoriesResponse = {
-  data: Accessory[];
-  total: number;
-};

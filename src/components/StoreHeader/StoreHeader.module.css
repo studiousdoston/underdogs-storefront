@@ -14,20 +14,9 @@
   padding: 16px 0;
 }
 
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex: 1;
-}
-
+/* Size and weight come from MainMenu */
 .link {
-  text-decoration: none;
   color: #333;
-  /* Same size as in Navbar (Home) */
-  font-size: 17px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .logo {

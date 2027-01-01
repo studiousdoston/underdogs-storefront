@@ -1,0 +1,8 @@
+.area {
+  scroll-margin-top: 16px;
+}
+
+/* It only gets the focus from a page number, "Try again" or "Clear filters" */
+.area:focus {
+  outline: none;
+}

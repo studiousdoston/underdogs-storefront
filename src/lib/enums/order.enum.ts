@@ -6,6 +6,7 @@ export enum OrderStatus {
 }
 export enum ItemSize {
   ONE_SIZE = "ONE_SIZE",
+  XS = "XS",
   S = "S",
   M = "M",
   L = "L",
