@@ -18,6 +18,13 @@ export const SORT_NAMES: Record<ProductSort, string> = {
 };
 export const PRODUCT_SORTS = Object.keys(SORT_NAMES) as ProductSort[];
 
+const NO_FILTERS: ShopFilters = {
+  category: null,
+  person: null,
+  onlySale: false,
+  sort: DEFAULT_SORT,
+};
+
 const PEOPLE: Person[] = ["men", "women"];
 
 // Only a known value gets through, never the raw one from the address
@@ -52,6 +59,15 @@ export function toShopSearch(filters: ShopFilters): URLSearchParams {
   return params;
 }
 
+// The address of a shop page with these filters: "/women?category=LEGGINGS"
+export function getShopUrl(
+  page: ShopPage,
+  filters: Partial<ShopFilters> = {},
+): string {
+  const search = toShopSearch({ ...NO_FILTERS, ...filters }).toString();
+  return search ? `${page.path}?${search}` : page.path;
+}
+
 // The same filters for the backend, without the page
 export function toCatalogFilter(
   page: ShopPage,
@@ -71,7 +87,7 @@ export function hasShopFilters(filters: ShopFilters): boolean {
 }
 
 export function clearShopFilters({ sort }: ShopFilters): ShopFilters {
-  return { category: null, person: null, onlySale: false, sort };
+  return { ...NO_FILTERS, sort };
 }
 
 // "1 product", "30 products"

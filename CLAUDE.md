@@ -37,11 +37,13 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/ColorDot` – the round picture of a color (hidden from screen readers; the parent gives the name). Used by `ColorDots` and `ColorSelector`.
 - `components/ColorSelector` ("Color: Black" + round buttons) and `components/SizeSelector` (real buttons, sold out = disabled; `LowStockNote` "Only 3 left" at 5 or fewer; `action` = what stands on the right of the "Size:" line, whose height is fixed) – used on the product page.
 - `components/LikeButton` – heart `<button>` (`aria-pressed`, "Like"/"Unlike", 40px). `memo` + boolean selectors, so it re-renders only for its own product. Guests: `openToLike(productId)`; clicks during the app-load login check are ignored. Also next to Add to Cart on ProductDetail.
-- `components/NewsDot` – the label (or `icon`) of a button or link with the red dot; see "News". `components/AccountButton` – the person icon of both headers ("My account"), opens the account menu.
+- `components/NewsDot` – the label (or `icon`) of a button or link with the red dot; see "News". `components/AccountButton` – the person icon of the header ("My account"), opens the account menu.
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by the product reviews (page in local state), `ProductListing`, My likes, My orders and My reviews (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage`, `getPageItems` (a page of an already loaded list) in `lib/utils/pagination.ts`.
 - `components/ListArea` + `useListArea` – around one page of a list with page numbers: keeps its height while loading, a new page scrolls and moves the focus to it, "Try again" moves the focus. Used by `ProductListing`, My orders and the product reviews.
 - `components/FilterButtons` – one button per choice, the chosen one solid (My orders, Accessories).
-- `components/MainMenu` – the links Men, Women, Accessories of both headers; see "Shop pages".
+- `components/StoreHeader` – the one header of every page, always at the very top of it. `isSeeThrough` = its look over the photo of the home page (only `pages/Home/HomeBanner` uses it): no background, white while a menu is open.
+- `components/MainMenu` – the words Men, Women, Accessories and Collabs of the header with their menus; see "Header menu".
+- `components/OptionalPhoto` – a photo that is removed with its space if it can't be loaded (`PageIntro`, the header menus).
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
 - `components/FormField` – label + Joy `Input`, optional helper text (address form and profile form). `components/FormError` – red error text inside a form (`null` shows nothing).
@@ -58,7 +60,6 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
   - `body` = Pretendard: everything else, also box titles (`title-lg`, e.g. "Your Cart", "Items").
 - `index.css` passes the body font on to plain HTML, buttons, inputs and the SweetAlert popups. `CssBaseline` sets no font, because Joy's theme has no `body1`.
 - Pretendard comes from the `pretendard` package (variable font, dynamic subset, imported in `main.tsx`), so the browser downloads only the letters it needs. Bebas Neue comes from Google Fonts (`index.html`).
-- `Navbar` (Home) and `StoreHeader` (other pages) share their links and text size in `components/MainMenu`. The rest has the same order (search, likes, account, cart); change both together, so the header doesn't jump between pages.
 
 ## Data flow
 Main pattern: component → `dispatch(thunk)` → service class method → `axios` to `${VITE_SERVER_API}/...` → `result.data` / `result.data.data` → reducer `extraReducers` update state → component reads via `useAppSelector`.
@@ -73,12 +74,20 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 ## Shop pages (`pages/Shop`: `/clothes`, `/men`, `/women`, `/accessories`)
 - One page and one `components/ProductListing` for all four. `SHOP_PAGES` in `lib/utils/shopPages.ts` is the only list of them (address, menu name, title, sentence, photo, `type` for the request, `person`, `menuParts`); routes, header and pages read it. `/clothes` is not in the header; other pages link to it.
 - `PageIntro` removes a photo that can't be loaded, with its space (`/women.webp` is added to `public/` by the owner).
-- Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows all three links, the filters show everything. Women is in the header only with categories for women (unisex clothes count); its place stays free while loading.
-- Address: `/women?category=LEGGINGS&sort=popular&page=2`, also `sale=true` and `for=men|women` (Accessories). `useShopFilters` reads and writes it with `lib/utils/shopFilters.ts`; newest first is not in the address, wrong values are ignored, a new filter drops the page and is a step for Back.
+- Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows the three words as links without menus and no Collabs, the filters show everything. Women is in the header only with categories for women (unisex clothes count); its place stays free while loading.
+- Address: `/women?category=LEGGINGS&sort=popular&page=2`, also `sale=true` and `for=men|women` (Accessories). `useShopFilters` reads and writes it with `lib/utils/shopFilters.ts`; links to a shop page with filters come from `getShopUrl(page, filters)` there; newest first is not in the address, wrong values are ignored, a new filter drops the page and is a step for Back.
 - `FilterSidebar`: `FilterButtons` (Accessories), `FilterSection` "Sort by" and "Product type" (closed: "Product type: Leggings"; start closed up to 860px), "Only sale". `useFilterChoices` shows only what the menu data has for this page, plus a filter that is on. The menu data has one category list for all accessories, so with Men or Women a category can be empty.
 - `ListingHeader`: number of products and "Clear filters" (the sorting stays). An error shows `LoadError`.
 - `useListPosition` remembers for each visit (router key + address) where the list stood and how high it was: in memory, in sessionStorage (`underdogs_list_positions`) for a refresh. Measured from the list, so a missing photo above it changes nothing. A newly opened shop page starts at the top.
 - Category names come only from `getCategoryName` (`lib/utils/category.ts`): "Sports bras", "Bottles & shakers".
+
+## Header menu (`components/MainMenu`)
+- `useMenuOpening` (called in `StoreHeader`) is the only place that opens and closes: after 100 ms on a word, at once from word to word, 250 ms after the mouse left; at once with Esc, a click outside, a followed link, a new page, or when the search, cart or account menu opens.
+  - It listens on the document and finds the word by `data-menu-word` on the `<li>` of `MenuItem`; the open menu is inside that `<li>`, and only a word with a menu has the attribute.
+  - `quietWord`: a word whose menu was closed under the mouse opens again only after the mouse has left it. Outside the hook, because every page has its own header.
+  - A click on Men, Women or Accessories opens the page, a tap opens the menu. Collabs is a button. The arrow buttons open and close with the keyboard and touch; a mouse click never closes.
+- The arrows are always visible (not without menu data) and stand in the 24px between the words, so the words keep their places.
+- `MenuPanel` is measured from the page, not from the header: don't give the header or `.layout` a position. `ShopMenu` = categories, "Featured", newest product; `CollabMenu` = names and the photo of the one pointed at. Their links are built in `lib/utils/shopMenu.ts`. "New" and "All men" are the same address, because newest first is the normal order.
 
 ## Product page (`pages/ProductDetail`, route `/product/:id?color=white`)
 - `index.tsx` loads the product; `ProductOverview` shows photos, color, size and `AddToCartButton` ("Choose a size" / "Add to cart" / "Sold out" when every size of the color is 0).
@@ -150,7 +159,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Helpers in `lib/utils/orderHistory.ts`: `formatOrderDate` (`orderPaidAt ?? createdAt`: "30 December 2026", browser time zone), `getOrderNumber` (last 6 of `_id`, capitals), `formatMoreItems`, `formatItemCount`, `ORDER_STATUS_NAMES`.
 
 ## My likes page (`pages/Likes`, route `/likes`)
-- Opened from the heart icon in `StoreHeader` / `Navbar` (aria-label "My likes") and the "My likes" button in the account drawer.
+- Opened from the heart icon in `StoreHeader` (aria-label "My likes") and the "My likes" button in the account drawer.
 - `index.tsx`: same layout and login handling as Orders (`LoginPrompt` "Please log in to see your likes.").
 - `LikedProducts`: `ProductGrid` + `Pagination`, 8 per page. Skeletons until both the products and the liked ids (`like.status` not idle/loading) are done; `LoadError` with "Try again" on failure (never the empty message); `EmptyLikes` with "Shop clothes".
 - `useLikedProducts()` uses `useProductPage`. The list is a snapshot: unliking keeps the card (empty heart) until the next load.
@@ -225,7 +234,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.
 - Phone layout (planned as its own step; measured at 375px, where the content is 279px wide):
-  - Both headers need about 515px: Men, Women, Accessories, logo and icons stand in one row and the logo touches the links.
+  - The header needs about 615px: the words, logo and icons stand in one row and the logo touches the words. Under about 1060px the logo is not exactly in the middle.
   - `Footer` needs about 390px; its four columns don't wrap.
   - `ProductGrid` always has 4 columns, also on My likes and the collab pages.
   - On the shop pages the filters (220px) stay left of the products, so the page is about 860px wide and scrolls sideways.

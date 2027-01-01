@@ -1,22 +1,38 @@
+/* No position here: the open menu is measured from the page (MenuPanel) */
 .header {
+  --header-height: 64px;
   width: 100%;
+}
+
+.white {
+  margin-bottom: 30px;
   border-bottom: 1px solid #eee;
   background-color: white;
-  margin-bottom: 30px;
+  color: #333;
+}
+
+/* White only while a menu is open */
+.seeThrough {
+  color: #2b2b30;
+  transition: background-color 0.15s ease-out;
+}
+
+.seeThrough.menuOpen {
+  background-color: white;
 }
 
 .inner {
-  /* max-width: 1600px;
-  margin: 0 auto; */
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 0;
 }
 
-/* Size and weight come from MainMenu */
-.link {
-  color: #333;
+/* As wide as the window, so it needs the sides that .layout gives elsewhere */
+.seeThrough .inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px 48px;
 }
 
 .logo {
@@ -35,4 +51,8 @@
   justify-content: flex-end;
 }
 
-
+@media (prefers-reduced-motion: reduce) {
+  .seeThrough {
+    transition: none;
+  }
+}

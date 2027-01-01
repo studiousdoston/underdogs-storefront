@@ -24,3 +24,13 @@ export type Menu = {
   accessories: MenuSection;
   collabs: MenuCollab[];
 };
+
+// The words in the header that open a menu
+export type MenuWord = "men" | "women" | "accessories" | "collabs";
+
+// One link in a menu of the header
+export type MenuLink = {
+  name: string;
+  url: string;
+  isSale?: boolean; // in red
+};

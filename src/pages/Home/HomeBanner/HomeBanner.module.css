@@ -1,0 +1,8 @@
+/* The width comes from fullBleed */
+.banner {
+  height: 500px;
+  margin-bottom: 50px;
+  background-image: url("/wide-header.webp");
+  background-size: cover;
+  background-position: center;
+}

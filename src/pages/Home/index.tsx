@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Footer } from "../../components/Footer";
-import { Navbar } from "../../components/Navbar";
+import { HomeBanner } from "./HomeBanner";
 import { type Product } from "../../components/ProductCard";
 import { ProductCardLink } from "@/components/ProductCardLink";
 import { ProductSection } from "../../components/ProductSection";
@@ -55,7 +55,7 @@ export default function Home() {
 
   return (
     <>
-      <Navbar />
+      <HomeBanner />
 
       <ProductSection title="Best Sellers">
         {loading ? (
