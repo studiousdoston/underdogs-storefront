@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { FormPage } from "@/components/FormPage";
+import { TitledPage } from "@/components/TitledPage";
 import { ContactForm } from "./ContactForm";
 import { ContactSent } from "./ContactSent";
 
@@ -16,12 +16,12 @@ export default function Contact() {
   const [sent, setSent] = useState<SentMessage | null>(null);
 
   return (
-    <FormPage title="Contact us">
+    <TitledPage title="Contact us">
       {sent?.visit === visit ? (
         <ContactSent guestEmail={sent.guestEmail} />
       ) : (
         <ContactForm onSent={(guestEmail) => setSent({ visit, guestEmail })} />
       )}
-    </FormPage>
+    </TitledPage>
   );
 }

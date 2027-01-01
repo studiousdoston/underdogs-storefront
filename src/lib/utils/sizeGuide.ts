@@ -1,5 +1,11 @@
 export type LengthUnit = "cm" | "inches";
 
+// The choices for FilterButtons
+export const UNIT_OPTIONS: { value: LengthUnit; name: string }[] = [
+  { value: "cm", name: "cm" },
+  { value: "inches", name: "inches" },
+];
+
 const CM_PER_INCH = 2.54;
 const EMPTY_CELL = "–";
 

@@ -1,54 +1,37 @@
 import Typography from "@mui/joy/Typography";
+import { useShopWords } from "@/features/menu/useShopWords";
+import { useAppSelector } from "@/hooks";
+import { getFooterGroups } from "@/lib/utils/footerLinks";
+import { FooterGroup } from "./FooterGroup";
+import "@/css/globals.css";
 import styles from "./Footer.module.css";
-import { Link } from "react-router-dom";
-import { CONTACT_URL } from "@/lib/utils/contactUrl";
 
+// As wide as the window; on a short page at its bottom (.layout in App.css)
 export function Footer() {
+  const words = useShopWords();
+  const hasCollabs = useAppSelector(
+    (state) => (state.menu.menu?.collabs.length ?? 0) > 0,
+  );
+
   return (
-    <footer className={styles.footer}>
+    <footer className={`fullBleed ${styles.footer}`}>
       <div className={styles.inner}>
-        <div className={styles.column}>
-          <Typography level="title-sm" className={styles.heading}>
-            Help
-          </Typography>
-          <Link to={CONTACT_URL} className={styles.link}>
-            Contact Us
-          </Link>
-          <span className={styles.link}>FAQs</span>
-          <span className={styles.link}>Shipping & Returns</span>
+        <div className={styles.top}>
+          <div>
+            <Typography level="h3" component="p" textColor="inherit">
+              Underdogs
+            </Typography>
+            <p className={styles.text}>
+              Gym wear for people who start at the bottom.
+            </p>
+          </div>
+          <nav className={styles.groups} aria-label="Footer">
+            {getFooterGroups(words, hasCollabs).map((group) => (
+              <FooterGroup key={group.name} group={group} />
+            ))}
+          </nav>
         </div>
-
-        <div className={styles.column}>
-          <Typography level="title-sm" className={styles.heading}>
-            Shop with Us
-          </Typography>
-          <Link to={"/clothes"} className={styles.link}>
-            Clothes
-          </Link>
-          <Link to={"/accessories"} className={styles.link}>
-            Accessories
-          </Link>
-          <span className={styles.link}>New Drops</span>
-        </div>
-
-        <div className={styles.column}>
-          <Link to={"/auth"} className={styles.heading}>
-            Explore our Stores
-          </Link>
-          <span className={styles.link}>Store Locator</span>
-          <span className={styles.link}>About Us</span>
-        </div>
-
-        <div className={styles.column}>
-          <Link to={"/auth"} className={styles.heading}>
-            Join Us
-          </Link>
-          <span className={styles.link}>Newsletter</span>
-          <span className={styles.link}>Careers</span>
-          <Link to={"/auth"} className={styles.link}>
-            SIGN UP
-          </Link>
-        </div>
+        <p className={styles.text}>Portfolio project, no real orders.</p>
       </div>
     </footer>
   );

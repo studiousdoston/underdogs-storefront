@@ -3,6 +3,7 @@ import { CollabCard } from "@/components/CollabCard";
 import { CollabCardSkeleton } from "@/components/Loader/CollabCardSkeleton";
 import { ProductSection } from "@/components/ProductSection";
 import type { Collab } from "@/lib/types/collab";
+import { COLLABS_ID } from "@/lib/utils/footerLinks";
 import { useLoadedLists } from "../useLoadedLists";
 
 type CollabRowProps = {
@@ -16,6 +17,7 @@ export function CollabRow({ load }: CollabRowProps) {
 
   return (
     <ProductSection
+      id={COLLABS_ID}
       title="Our Collabs"
       status={status}
       Skeleton={CollabCardSkeleton}

@@ -2,4 +2,9 @@
   max-width: 1600px;
   margin: 0 auto;
   padding: 0 48px;
+  /* At least as high as the window, so the footer (margin-top: auto) stands at
+     its bottom on a short page */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }

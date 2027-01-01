@@ -1,7 +1,7 @@
 import { SelectField, type SelectOption } from "@/components/SelectField";
+import { useCountries } from "@/lib/useCountries";
 import { getCountryName } from "@/lib/utils/country";
 import { CountriesError } from "./CountriesError";
-import { useCountries } from "./useCountries";
 
 type CountrySelectProps = {
   value: string;

@@ -1,14 +1,11 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import Typography from "@mui/joy/Typography";
-import { FilterOption } from "./FilterOption";
+import { FilterOptions, type FilterOptionsProps } from "./FilterOptions";
 import styles from "./FilterSidebar.module.css";
 
-type FilterSectionProps<T> = {
+type FilterSectionProps<T> = FilterOptionsProps<T> & {
   title: string;
-  options: { value: T; name: string }[];
-  value: T;
-  onChange: (value: T) => void;
 };
 
 // Like the media queries of pages that put their columns below each other
@@ -46,16 +43,13 @@ export function FilterSection<T extends string | null>({
           />
         </button>
       </Typography>
-      <ul id={listId} className={styles.options} hidden={!isOpen}>
-        {options.map((option) => (
-          <FilterOption
-            key={option.name}
-            name={option.name}
-            isChosen={option.value === value}
-            onChoose={() => onChange(option.value)}
-          />
-        ))}
-      </ul>
+      <FilterOptions
+        id={listId}
+        hidden={!isOpen}
+        options={options}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   );
 }

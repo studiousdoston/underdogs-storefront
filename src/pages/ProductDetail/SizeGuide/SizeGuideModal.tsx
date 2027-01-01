@@ -2,11 +2,11 @@ import Modal from "@mui/joy/Modal";
 import ModalClose from "@mui/joy/ModalClose";
 import ModalDialog from "@mui/joy/ModalDialog";
 import Typography from "@mui/joy/Typography";
+import { FilterButtons } from "@/components/FilterButtons";
+import { SizeGuideTable } from "@/components/SizeGuideTable";
 import type { SizeGuide } from "@/lib/types/sizeGuide";
-import { getMeasureNote } from "@/lib/utils/sizeGuide";
-import { SizeGuideTable } from "./SizeGuideTable";
-import { UnitSwitch } from "./UnitSwitch";
-import { useLengthUnit } from "./useLengthUnit";
+import { useLengthUnit } from "@/lib/useLengthUnit";
+import { getMeasureNote, UNIT_OPTIONS } from "@/lib/utils/sizeGuide";
 import styles from "./SizeGuide.module.css";
 
 const TITLE_ID = "size-guide-title";
@@ -46,7 +46,12 @@ export function SizeGuideModal({
               {getMeasureNote(isForShoes, unit)}
             </Typography>
           </div>
-          <UnitSwitch value={unit} onChange={changeUnit} />
+          <FilterButtons
+            label="Unit"
+            options={UNIT_OPTIONS}
+            value={unit}
+            onChange={changeUnit}
+          />
         </div>
         <SizeGuideTable guide={guide} unit={unit} selectedSize={selectedSize} />
       </ModalDialog>

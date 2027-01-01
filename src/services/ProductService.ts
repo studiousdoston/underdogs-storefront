@@ -8,7 +8,7 @@ import type {
 import type { Collab } from "@/lib/types/collab";
 import type { Menu } from "@/lib/types/menu";
 import type { Product } from "@/lib/types/product";
-import type { SizeGuide } from "@/lib/types/sizeGuide";
+import type { CategorySizeGuide, SizeGuide } from "@/lib/types/sizeGuide";
 
 const serverApi = import.meta.env.VITE_SERVER_API as string;
 
@@ -123,6 +123,19 @@ class ProductService {
       return result.data.data;
     } catch (err) {
       console.log("ERROR, getSizeGuide:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getSizeGuides -------
+  // The tables of all categories, already in the right order
+  public async getSizeGuides(): Promise<CategorySizeGuide[]> {
+    try {
+      const url = `${this.path}/product/size-guides`;
+      const result = await axios.get(url, { withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getSizeGuides:", err);
       throw err;
     }
   }

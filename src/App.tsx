@@ -16,6 +16,8 @@ import Contact from "./pages/Contact";
 import Checkout from "./pages/Checkout";
 import Likes from "./pages/Likes";
 import Review from "./pages/Review";
+import Shipping from "./pages/Shipping";
+import SizeGuide from "./pages/SizeGuide";
 import MyPage from "./pages/MyPage";
 import { Addresses } from "./pages/MyPage/Addresses";
 import { Messages } from "./pages/MyPage/Messages";
@@ -23,6 +25,7 @@ import { Profile } from "./pages/MyPage/Profile";
 import { Reviews } from "./pages/MyPage/Reviews";
 import { Security } from "./pages/MyPage/Security";
 import { AppLayout } from "./components/AppLayout";
+import { TextPage } from "./components/TextPage";
 import { AuthModalProvider } from "./context/AuthModalContext";
 import { SearchModalProvider } from "./context/SearchModalContext";
 import { CartModalProvider } from "./context/CartModalContext";
@@ -31,6 +34,12 @@ import { fetchLikedIds } from "./features/like/likeSlice";
 import { contactDraft } from "./features/contact/contactDraft";
 import { reviewDraft } from "./features/review/reviewDraft";
 import { useAppDispatch, useAppSelector } from "./hooks";
+import { OUR_STORY } from "./lib/texts/ourStory";
+import { PRIVACY } from "./lib/texts/privacy";
+import { RETURNS } from "./lib/texts/returns";
+import { SHIPPING } from "./lib/texts/shipping";
+import { SIZE_GUIDE } from "./lib/texts/sizeGuide";
+import { TERMS } from "./lib/texts/terms";
 import { SHOP_PAGES } from "./lib/utils/shopPages";
 
 import "./App.css";
@@ -58,6 +67,15 @@ const router = createBrowserRouter(
       <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path={SHIPPING.path} element={<Shipping />} />
+      <Route path={SIZE_GUIDE.path} element={<SizeGuide />} />
+      {[RETURNS, OUR_STORY, TERMS, PRIVACY].map((page) => (
+        <Route
+          key={page.path}
+          path={page.path}
+          element={<TextPage page={page} />}
+        />
+      ))}
       <Route path="/likes" element={<Likes />} />
       {/* Each My Page section is a child route */}
       <Route path="/my-page" element={<MyPage />}>

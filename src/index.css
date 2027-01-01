@@ -12,3 +12,8 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* fullBleed (globals.css) measures its width */
+#root {
+  container-type: inline-size;
+}

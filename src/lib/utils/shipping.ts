@@ -18,6 +18,13 @@ export function formatShippingFee(fee: number): string {
   return fee === 0 ? "Free" : formatMoney(fee);
 }
 
+// "$4.00, free from $70.00", or "Free" when nobody in Korea pays shipping
+export function formatKoreanShipping(settings: ShippingSettings): string {
+  if (isKoreaAlwaysFree(settings)) return formatShippingFee(0);
+  const freeFrom = formatMoney(settings.freeShippingFrom);
+  return `${formatShippingFee(settings.shippingFee)}, free from ${freeFrom}`;
+}
+
 // How much more the customer must add for free shipping in Korea (0 when reached)
 export function getAmountToFreeShipping(
   productsTotal: number,

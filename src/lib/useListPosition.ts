@@ -17,7 +17,8 @@ const FIRST_VISIT = "default"; // the router's key before any click
 // Anything the customer scrolls with
 const SCROLL_INPUTS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
-// Back and a refresh return to the same place of a list. Gives the height the
+// Back and a refresh return to the same place of a list (a new page starts at
+// the top: useOpenedPage). Gives the height the
 // list had there, to keep while it loads; undefined on a new visit
 export function useListPosition(
   listRef: RefObject<HTMLElement | null>,
@@ -31,13 +32,7 @@ export function useListPosition(
     [isReturning, visit],
   );
 
-  const isNewVisit = useRef(!isReturning); // how the page was opened
   const hasScrolled = useRef(false);
-
-  // A newly opened page starts at the top; only when it opens
-  useLayoutEffect(() => {
-    if (isNewVisit.current) window.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
 
   // Right away, while the list still loads
   useLayoutEffect(() => {

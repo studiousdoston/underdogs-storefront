@@ -9,6 +9,7 @@ import { SectionContent, type SectionStatus } from "./SectionContent";
 import styles from "./ProductSection.module.css";
 
 type ProductSectionProps<T extends string> = {
+  id?: string; // for links to this part of the page
   title: string;
   status?: SectionStatus; // without it the cards are already there
   emptyText?: string;
@@ -24,6 +25,7 @@ type ProductSectionProps<T extends string> = {
 // A title and one row of cards to scroll sideways, with the loading, error and
 // empty state of the row. The row never gets lower, so the page doesn't jump
 export function ProductSection<T extends string>({
+  id,
   title,
   status = "ready",
   emptyText,
@@ -45,7 +47,7 @@ export function ProductSection<T extends string>({
   }
 
   return (
-    <section className={styles.section}>
+    <section id={id} tabIndex={id ? -1 : undefined} className={styles.section}>
       <div className={styles.header}>
         <div className={styles.side}>
           <Typography level="h2">{title}</Typography>

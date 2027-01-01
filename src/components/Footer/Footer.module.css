@@ -1,39 +1,63 @@
+/* The width comes from fullBleed. The page above has its own space at the end */
 .footer {
-  width: 100%;
-  border-top: 1px solid #eee;
-  margin-top: 64px;
-  padding: 48px 0;
+  flex-shrink: 0;
+  margin-top: auto;
+  background-color: #1f1f1f;
+  color: #fff;
 }
 
+/* The same sides as .layout, so the content is in line with the page */
 .inner {
   max-width: 1600px;
   margin: 0 auto;
-  padding: 0 48px;
-  display: flex;
-  justify-content: space-between;
-  gap: 32px;
+  padding: 48px 48px 32px;
 }
 
-.column {
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 80px;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.links {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Two headings are links, so they get the same text size as Joy's title-sm */
-.heading {
-  font-size: 14px;
-  line-height: var(--joy-lineHeight-sm);
-  font-weight: 600;
-  margin-bottom: 4px;
-  text-decoration: none;
-  color: #555;
-  cursor: default;
-}
-
+/* inline-block: the line under it is as wide as the word */
 .link {
+  display: inline-block;
+  padding: 2px 0;
+  color: inherit;
   font-size: 14px;
-  color: #555;
-  cursor: default;
   text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Keeps its place until we know if the link is shown */
+.waiting {
+  visibility: hidden;
 }

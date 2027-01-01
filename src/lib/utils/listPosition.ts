@@ -13,7 +13,7 @@ const positions = readPositions();
 window.addEventListener("pagehide", storePositions);
 
 // A typed address or a new tab starts at the top; refresh and Back don't
-function isReturning(): boolean {
+export function isPageReturning(): boolean {
   const [entry] = performance.getEntriesByType("navigation");
   const { type } = entry as PerformanceNavigationTiming;
   return type === "reload" || type === "back_forward";
@@ -21,7 +21,7 @@ function isReturning(): boolean {
 
 function readPositions(): Map<string, ListPosition> {
   try {
-    const saved = isReturning() && sessionStorage.getItem(STORAGE_KEY);
+    const saved = isPageReturning() && sessionStorage.getItem(STORAGE_KEY);
     return new Map(saved ? JSON.parse(saved) : []);
   } catch {
     return new Map();

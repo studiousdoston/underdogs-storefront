@@ -1,12 +1,13 @@
-import type { SizeGuide } from "@/lib/types/sizeGuide";
+import type { SizeTable } from "@/lib/types/sizeGuide";
 import type { LengthUnit } from "@/lib/utils/sizeGuide";
 import { SizeGuideTableRow } from "./SizeGuideTableRow";
-import styles from "./SizeGuide.module.css";
+import styles from "./SizeGuideTable.module.css";
 
 type SizeGuideTableProps = {
-  guide: SizeGuide;
+  guide: SizeTable;
   unit: LengthUnit;
-  selectedSize: string | null;
+  selectedSize?: string | null;
+  label?: string; // for screen readers, when a page has more than one table
 };
 
 // One row per size. A wide table scrolls sideways in its own box, which takes
@@ -14,13 +15,14 @@ type SizeGuideTableProps = {
 export function SizeGuideTable({
   guide,
   unit,
-  selectedSize,
+  selectedSize = null,
+  label = "Size table",
 }: SizeGuideTableProps) {
   return (
     <div
       className={styles.scroll}
       role="region"
-      aria-label="Size table"
+      aria-label={label}
       tabIndex={0}
     >
       <table className={styles.table}>

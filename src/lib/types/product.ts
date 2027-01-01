@@ -12,10 +12,13 @@ export function isCloth(product: Product): product is Cloth {
   return "clothCategory" in product;
 }
 
+// Clothes have no such category
+export function isShoesCategory(category: string): boolean {
+  return category === AccessoryCategory.SHOES;
+}
+
 export function isShoes(product: Product): boolean {
-  return (
-    !isCloth(product) && product.accessoryCategory === AccessoryCategory.SHOES
-  );
+  return !isCloth(product) && isShoesCategory(product.accessoryCategory);
 }
 
 // The backend still sends a deleted product when it is asked for by id

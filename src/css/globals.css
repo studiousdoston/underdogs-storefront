@@ -1,10 +1,12 @@
+/* As wide as the window without its scrollbar: 100cqw is the width of #root
+   (index.css). 100vw has the scrollbar in it, so the page would scroll sideways */
 .fullBleed {
-  width: 100vw;
+  width: 100cqw;
   position: relative;
   left: 50%;
   right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
+  margin-left: -50cqw;
+  margin-right: -50cqw;
 }
 
 /* Out of sight but still in the page, e.g. text only for screen readers. The

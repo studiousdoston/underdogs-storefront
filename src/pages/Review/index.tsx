@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
-import { FormPage } from "@/components/FormPage";
+import { TitledPage } from "@/components/TitledPage";
 import { LoginPrompt } from "@/components/LoginPrompt";
 import { useAppSelector } from "@/hooks";
 import { REVIEW_ORDER_PARAM } from "@/lib/utils/reviewUrl";
@@ -15,7 +15,7 @@ export default function Review() {
   const checkingLogin = status === "idle" || status === "loading";
 
   return (
-    <FormPage title={reviewId ? "Change my review" : "Write a review"}>
+    <TitledPage title={reviewId ? "Change my review" : "Write a review"}>
       {user ? (
         <ReviewContent
           key={reviewId ?? orderItemId}
@@ -28,6 +28,6 @@ export default function Review() {
       ) : (
         <LoginPrompt text="Please log in to write a review." />
       )}
-    </FormPage>
+    </TitledPage>
   );
 }

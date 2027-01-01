@@ -1,0 +1,15 @@
+.parts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  max-width: 680px;
+}
+
+.part {
+  width: 100%;
+}
+
+.link {
+  color: inherit;
+}

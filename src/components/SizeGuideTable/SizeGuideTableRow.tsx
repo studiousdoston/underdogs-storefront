@@ -2,7 +2,7 @@ import type { SizeGuideRow } from "@/lib/types/sizeGuide";
 import { formatMeasurement, type LengthUnit } from "@/lib/utils/sizeGuide";
 import { formatSize } from "@/lib/utils/size";
 import "@/css/globals.css";
-import styles from "./SizeGuide.module.css";
+import styles from "./SizeGuideTable.module.css";
 
 type SizeGuideTableRowProps = {
   row: SizeGuideRow;

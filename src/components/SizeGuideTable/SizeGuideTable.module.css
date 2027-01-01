@@ -1,0 +1,36 @@
+.scroll {
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  background-color: #fff;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table th {
+  font-weight: 600;
+}
+
+/* The size column stays visible while the table scrolls sideways */
+.table th:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+
+.table .selected th,
+.table .selected td {
+  background-color: #ececec;
+  font-weight: 600;
+}
