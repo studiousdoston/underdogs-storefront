@@ -1,5 +1,5 @@
 .section {
-  margin: 32px 0 64px;
+  margin: 64px 0;
   scroll-margin-top: 16px;
 }
 
@@ -24,6 +24,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Nothing under the reviews: the last one has no space of its own, so the
+   footer keeps its distance */
+.section:last-of-type .listArea:last-child .list > :last-child {
+  padding-bottom: 0;
 }
 
 @media (max-width: 860px) {

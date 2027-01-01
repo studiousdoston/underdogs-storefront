@@ -50,7 +50,7 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/ProductSection` – a title and one row of cards to scroll sideways (Home, "You may also like"), with `status` for skeletons, `LoadError` (`what` = the title in small letters) and the empty text, optional choices and "See all". The row never gets lower. `ProductCardSkeleton` and `CollabCardSkeleton` are as high as their cards; change both together.
 - `components/StoreHeader` – the one header of every page, always at the very top of it. `isSeeThrough` = its look over the photo of the home page (only `pages/Home/HomeBanner` uses it): no background, white while a menu is open.
 - `components/MainMenu` – the words Men, Women, Accessories and Collabs of the header with their menus; see "Header menu".
-- `components/OptionalPhoto` – a photo that is removed with its space if it can't be loaded (`PageIntro`, the header menus).
+- `components/OptionalPhoto` – a photo that is removed with its space if it can't be loaded (`PageIntro`, the header menus, `ShopPhotos` on Home); optional `position` (object-position).
 - `components/LoginPrompt` – guest message + Log In button, text passed as a prop (Checkout, Orders, OrderDetail).
 - `components/PasswordInput` – Joy `Input` with an Eye / EyeOff show/hide button on the right (`type="button"`, "Show password"/"Hide password"), hidden by default; takes every `Input` prop except `type`/`endDecorator`. Used on the Auth page and in the change password form.
 - `components/TitledPage` (header, title, optional intro line, footer; also around the info pages), `components/SendForm` (fields locked while sending, error, button) and `components/FormDone` (the thank you, gets the focus) – the review page and the contact page.
@@ -83,8 +83,9 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Stars and number of reviews of a product come only from `getProductRating` / `getProductReviewCount` (missing fields = 0). They are not kept anywhere else: cards and the product page load again when they open, so they are new after writing, changing or deleting a review.
 
 ## Shop pages (`pages/Shop`: `/clothes`, `/men`, `/women`, `/accessories`)
-- One page and one `components/ProductListing` for all four. `SHOP_PAGES` in `lib/utils/shopPages.ts` is the only list of them (address, menu name, title, sentence, photo, `type` for the request, `person`, `menuParts`); routes, header and pages read it. `/clothes` is not in the header; other pages link to it.
-- `PageIntro` removes a photo that can't be loaded, with its space (`/women.webp` is added to `public/` by the owner).
+- One page and one `components/ProductListing` for all four. `SHOP_PAGES` in `lib/utils/shopPages.ts` is the only list of them (address, menu name, title, text, `photos`, `type` for the request, `person`, `menuParts`); routes, header and pages read it. `/clothes` is not in the header; other pages link to it.
+- `PageIntro` (title, text, `IntroPhotos`) has the only text sizes of these pages. `photos` in `SHOP_PAGES`: one or more, side by side in the same size (480px high), each with its own `position`, chosen so that no head is cut off at 1280, 1440 and 1920px; check these widths again with a new photo. A photo that can't be loaded is removed with its space, and the others take its place.
+  - `/clothes` shares `/shop-men.webp` and `/shop-women.webp` with the home page.
 - Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows the three words as links without menus and no Collabs, the filters show everything. `useShopWords` (`features/menu`) is the only rule for Women: only with categories for women (unisex clothes count), its place stays free while loading (`isWaiting`). The header and Home use it.
 - Address: `/women?category=LEGGINGS&sort=popular&page=2`, also `sale=true` and `for=men|women` (Accessories). `useShopFilters` reads and writes it with `lib/utils/shopFilters.ts`; links to a shop page with filters come from `getShopUrl(page, filters)` there; newest first is not in the address, wrong values are ignored, a new filter drops the page and is a step for Back.
 - `FilterSidebar`: `FilterButtons` (Accessories), `FilterSection` (a button around `FilterOptions`, the list of choices that the Size guide page uses too) "Sort by" and "Product type" (closed: "Product type: Leggings"; start closed up to 860px), "Only sale". `useFilterChoices` shows only what the menu data has for this page, plus a filter that is on. The menu data has one category list for all accessories, so with Men or Women a category can be empty.
@@ -107,7 +108,8 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - `globals.css`: `lineUnder` / `lineShown` (the orange line under words of the header and the choices), `darkBottom` (dark layer behind white text on a photo or video).
 
 ## Footer and info pages
-- `components/Footer`: dark, `fullBleed`, rendered by each page. `.layout` (`App.css`) is a column at least as high as the window and the footer has `margin-top: auto`, so it stands at the bottom of a short page; a page needs its own space at its end.
+- `components/Footer`: dark, `fullBleed`, rendered by each page. `.layout` (`App.css`) is a column at least as high as the window.
+  - `Footer` also has the only space above it (`.space`): exactly 64px, more on a short page, so the footer stands at the bottom of the window. It removes the bottom margin of the part right before it. A page must not add its own space at its end (no bottom padding), and nothing may stand between `.space` and the page's last part.
 - All its links come from `getFooterGroups` (`lib/utils/footerLinks.ts`). Men and Women follow `useShopWords`; Collabs (`/#collabs`, id `COLLABS_ID` on `CollabRow`) only with collabs in the menu data.
 - `components/TextPage` shows Returns, Our story, Terms and Privacy from their `TextPageData` (`lib/texts/`: path, title = name in the footer, intro, parts, `contactUrl`). A text can have links in it. New text page = one file, one entry in `App.tsx`, one in `footerLinks.ts`.
 - The privacy text says what is really saved: change it together with new data, browser storage or other companies' scripts.
@@ -124,6 +126,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - `lib/utils/sizeGuide.ts`: the only cm → inches calculation (`formatMeasurement`; "–" = empty) and `getMeasureNote` ("Measured flat, in cm"; shoes: "In cm").
   - `lib/utils/lengthUnit.ts` + `lib/useLengthUnit.ts` (also for the Size guide page): the saved unit, else inches for `en-US` browsers, else cm.
 - `RatingLink` under the price: "★ 4.6 (12 reviews)", scrolls to the reviews; "No reviews yet" is plain text.
+- `RelatedProducts`: "You may also like"; keeps its place while loading, gone without products or after an error. Then "Reviews" is the last section, and its last review has no space under it.
 - `ProductReviews/`: the section "Reviews" above "You may also like", with the product id as `key`.
   - `useProductReviews` calls `ReviewService.getProductReviews` (`GET /product/:id/reviews?page=&photos=true`, 10 per page) directly. Every change (page, filter, retry) makes a new query object and only the answer of that object is shown. The last good answer keeps the numbers and pages visible while loading or after an error. A page that is gone → the last page. Page and filter are not in the URL.
   - `ReviewsContent`: `RatingSummary` (always about all reviews) left; "With photos", `ReviewList` and `Pagination` right. A new page scrolls to the start of the list, the filter doesn't scroll; while loading the list keeps its height, so the page doesn't jump.
@@ -144,7 +147,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Redux:
   - `member.user` (current member or null), `member.status` (the `fetchMe` login check; pages wait for it before treating someone as a guest).
   - `member.update` (`{ requestId, kind }` or null) – the running My Page change (`updateProfile`, `uploadPhoto`, `deletePhoto`). Only one runs at a time (`condition`), because each answer is the whole member. The end of a login clears it, so a late answer is ignored. Read it with `selectMemberUpdateKind`.
-  - `product.current/currentId/related/status/error`. Only the latest requests (`currentRequestId`, `relatedRequestId`) may set them; the page shows them only when `currentId` is its own id and resets them when it closes.
+  - `product.current/currentId/related/relatedStatus/status/error`. Only the latest requests (`currentRequestId`, `relatedRequestId`) may set them; the page shows them only when `currentId` is its own id and resets them when it closes.
   - `cart.items/checkoutStatus/error/shipping/shippingStatus` (an item is one product + `itemColor` + size, see `isSameItem`; carts saved before colors have no `itemColor`: `refreshCart` gives them the first color and its photo and merges equal items; `error` is shown in CartDrawer, null after a 401 already shown by `sessionGuard`; `shipping` from `GET /settings/shipping`, null if not loaded; only the latest request, `shippingRequestId`, may set it). The cart never shows a fee ("Calculated at checkout"), only the note about free shipping in Korea.
   - `order.unpaid/unpaidStatus` – the unpaid order (`fetchUnpaidOrder`, `GET /member/mine?orderStatus=IN_CART`, picked by `findCheckoutOrder`), for Checkout and the bar on My orders. Kept while loading again; null after it was paid or cancelled. Only the latest request (`unpaidRequestId`) may set it.
   - `order.history` – the page of My orders loaded last (`fetchOrderHistory({ page, filter, quiet })`, `GET /member/orders`): `orders`, `total` and its `filter`, `hasOrders` (false = no order in any status; an empty filter asks for "All" once to know it), `status`, `isOutdated` (the last quiet load failed; the old page stays), `requestId` (only the latest may set it). The order details show their order from here until the fresh copy is loaded.
@@ -271,6 +274,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - The header needs about 615px: the words, logo and icons stand in one row and the logo touches the words. Under about 1060px the logo is not exactly in the middle.
   - `ProductGrid` always has 4 columns, also on My likes and the collab pages.
   - On the shop pages the filters (220px) stay left of the products, so the page is about 860px wide and scrolls sideways.
+  - The two photos of `/clothes` stay side by side, so they are very narrow.
 - `OrderService.getMyOrders` fetches max 50 orders; without a status it is only used by the review page, for links without an order id.
 - `OrderService` defines its own `OrderDto` types instead of `lib/types/order.ts`; `lib/types/order.ts` imports from `../enums/order.enum.js`.
 - `CartItem.module.css` defines `.qty` twice.

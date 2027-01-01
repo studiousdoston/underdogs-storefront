@@ -16,7 +16,7 @@ export default function Shop({ page }: ShopProps) {
       <PageIntro
         title={page.title}
         description={page.description}
-        imageUrl={page.photo}
+        photos={page.photos}
       />
       <ProductListing page={page} />
       <Footer />

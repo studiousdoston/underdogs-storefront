@@ -6,7 +6,8 @@ import { FooterGroup } from "./FooterGroup";
 import "@/css/globals.css";
 import styles from "./Footer.module.css";
 
-// As wide as the window; on a short page at its bottom (.layout in App.css)
+// As wide as the window, with the space above it. On a short page the space grows,
+// so the footer stands at the bottom of the window
 export function Footer() {
   const words = useShopWords();
   const hasCollabs = useAppSelector(
@@ -14,25 +15,28 @@ export function Footer() {
   );
 
   return (
-    <footer className={`fullBleed ${styles.footer}`}>
-      <div className={styles.inner}>
-        <div className={styles.top}>
-          <div>
-            <Typography level="h3" component="p" textColor="inherit">
-              Underdogs
-            </Typography>
-            <p className={styles.text}>
-              Gym wear for people who start at the bottom.
-            </p>
+    <>
+      <div className={styles.space} />
+      <footer className={`fullBleed ${styles.footer}`}>
+        <div className={styles.inner}>
+          <div className={styles.top}>
+            <div>
+              <Typography level="h3" component="p" textColor="inherit">
+                Underdogs
+              </Typography>
+              <p className={styles.text}>
+                Gym wear for people who start at the bottom.
+              </p>
+            </div>
+            <nav className={styles.groups} aria-label="Footer">
+              {getFooterGroups(words, hasCollabs).map((group) => (
+                <FooterGroup key={group.name} group={group} />
+              ))}
+            </nav>
           </div>
-          <nav className={styles.groups} aria-label="Footer">
-            {getFooterGroups(words, hasCollabs).map((group) => (
-              <FooterGroup key={group.name} group={group} />
-            ))}
-          </nav>
+          <p className={styles.text}>Portfolio project, no real orders.</p>
         </div>
-        <p className={styles.text}>Portfolio project, no real orders.</p>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

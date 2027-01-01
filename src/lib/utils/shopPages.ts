@@ -3,12 +3,17 @@ import { ClothCategory } from "@/lib/enums/clothes.enum";
 import type { CatalogType, Person } from "@/lib/types/catalog";
 import type { Menu } from "@/lib/types/menu";
 
+export type PagePhoto = {
+  src: string; // in public/
+  position?: string; // which part stays visible (object-position); none = center
+};
+
 export type ShopPage = {
   path: string;
   name: string; // in the menu of the header
   title: string;
   description: string;
-  photo: string; // in public/
+  photos: PagePhoto[]; // beside each other
   type: CatalogType;
   person?: Person; // the page is only for them
   hasPersonFilter?: boolean; // All, Men, Women
@@ -22,8 +27,11 @@ export const SHOP_PAGES = {
     name: "Clothes",
     title: "All Clothes",
     description:
-      "Made for heavy training and everyday life. Soft, stretchy clothes that feel good in the gym and look good outside it.",
-    photo: "/clothes.webp",
+      "Made for heavy training and everyday life. Soft, stretchy clothes that move with you in the gym and still look good outside it. Find your size, pick your color and get to work.",
+    photos: [
+      { src: "/shop-men.webp", position: "top" },
+      { src: "/shop-women.webp", position: "top" },
+    ],
     type: "clothes",
     menuParts: ["men", "women"],
   },
@@ -32,8 +40,8 @@ export const SHOP_PAGES = {
     name: "Men",
     title: "Men",
     description:
-      "Training clothes for men. Made for heavy sets and easy days.",
-    photo: "/clothes.webp",
+      "Training clothes for men who show up, also on the days nobody is watching. Shirts, joggers and hoodies for heavy sets, long runs and the quiet day after. Start where you are and wear something that keeps up.",
+    photos: [{ src: "/clothes.webp", position: "center 15%" }],
     type: "clothes",
     person: "men",
     menuParts: ["men"],
@@ -43,8 +51,8 @@ export const SHOP_PAGES = {
     name: "Women",
     title: "Women",
     description:
-      "Training clothes for women. Soft, stretchy and made to move with you.",
-    photo: "/women.webp",
+      "Training clothes for women who don't wait to feel ready. Soft, stretchy pieces that stay in place when you lift, run and stretch. Made to move with you, from the first rep to the way home.",
+    photos: [{ src: "/women.webp", position: "center 20%" }],
     type: "clothes",
     person: "women",
     menuParts: ["women"],
@@ -54,8 +62,8 @@ export const SHOP_PAGES = {
     name: "Accessories",
     title: "All Accessories",
     description:
-      "Everything around your training. Bags, socks, bottles and shakers that are easy to pack and made to last.",
-    photo: "/accessory.webp",
+      "Everything around your training. Bags, socks, bottles and shakers that are easy to pack and ready when you are. Small things, but you notice when they are missing.",
+    photos: [{ src: "/accessory.webp" }],
     type: "accessories",
     hasPersonFilter: true,
     menuParts: ["accessories"],

@@ -3,7 +3,7 @@
   align-items: flex-start; /* the text starts at the top of the photo */
   justify-content: center;
   gap: 200px;
-  padding: 32px 0;
+  padding: 32px 0 0;
 }
 
 .info {

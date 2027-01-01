@@ -6,11 +6,13 @@ const missingPhotos = new Set<string>();
 type OptionalPhotoProps = {
   src: string;
   className?: string;
+  position?: string; // object-position, if the class has none
 };
 
 // A photo beside text that already says what it shows (so no alt text). If it
 // can't be loaded, it is removed with its space
-export function OptionalPhoto({ src, className }: OptionalPhotoProps) {
+export function OptionalPhoto(props: OptionalPhotoProps) {
+  const { src, className, position } = props;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (failedSrc === src || missingPhotos.has(src)) return null;
 
@@ -19,5 +21,13 @@ export function OptionalPhoto({ src, className }: OptionalPhotoProps) {
     setFailedSrc(src);
   }
 
-  return <img src={src} alt="" className={className} onError={handleMissing} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      className={className}
+      style={{ objectPosition: position }}
+      onError={handleMissing}
+    />
+  );
 }

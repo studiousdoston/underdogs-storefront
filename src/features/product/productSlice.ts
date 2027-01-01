@@ -36,6 +36,7 @@ type ProductState = {
   currentRequestId: string | null;
   relatedRequestId: string | null;
   related: Product[];
+  relatedStatus: "idle" | "loading" | "succeeded" | "failed";
   status: "idle" | "loading" | "succeeded" | "failed";
   error: ProductLoadError | null;
 };
@@ -46,6 +47,7 @@ const initialState: ProductState = {
   currentRequestId: null,
   relatedRequestId: null,
   related: [],
+  relatedStatus: "idle",
   status: "idle",
   error: null,
 };
@@ -79,10 +81,16 @@ const productSlice = createSlice({
       .addCase(fetchRelatedProducts.pending, (state, action) => {
         state.related = [];
         state.relatedRequestId = action.meta.requestId;
+        state.relatedStatus = "loading";
       })
       .addCase(fetchRelatedProducts.fulfilled, (state, action) => {
         if (action.meta.requestId !== state.relatedRequestId) return;
+        state.relatedStatus = "succeeded";
         state.related = action.payload;
+      })
+      .addCase(fetchRelatedProducts.rejected, (state, action) => {
+        if (action.meta.requestId !== state.relatedRequestId) return;
+        state.relatedStatus = "failed";
       });
   },
 });

@@ -2,9 +2,6 @@ import { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import Typography from "@mui/joy/Typography";
 import { StoreHeader } from "../../components/StoreHeader";
-import { ProductSection } from "../../components/ProductSection";
-import { ProductCardLink } from "@/components/ProductCardLink";
-import { toCardProduct } from "@/lib/utils/normalizeProducts";
 import { Footer } from "../../components/Footer";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import {
@@ -16,6 +13,7 @@ import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
 import { ProductOverview } from "./ProductOverview";
 import { ProductReviews } from "./ProductReviews";
 import { ProductUnavailable } from "./ProductUnavailable";
+import { RelatedProducts } from "./RelatedProducts";
 import styles from "./ProductDetail.module.css";
 
 export default function ProductDetail() {
@@ -24,7 +22,6 @@ export default function ProductDetail() {
   const {
     current: product,
     currentId,
-    related,
     error,
   } = useAppSelector((state) => state.product);
   const dispatch = useAppDispatch();
@@ -82,11 +79,7 @@ export default function ProductDetail() {
         productId={product._id}
       />
 
-      <ProductSection title="You may also like">
-        {related.map((item) => (
-          <ProductCardLink key={item._id} product={toCardProduct(item)} />
-        ))}
-      </ProductSection>
+      <RelatedProducts />
 
       <Footer />
     </>

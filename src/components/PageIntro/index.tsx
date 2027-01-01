@@ -1,30 +1,33 @@
 import Typography from "@mui/joy/Typography";
-import { OptionalPhoto } from "@/components/OptionalPhoto";
+import type { PagePhoto } from "@/lib/utils/shopPages";
+import { IntroPhotos } from "./IntroPhotos";
 import styles from "./PageIntro.module.css";
-import "../../css/globals.css";
+
+// The only place with the text sizes (Joy ignores some of them in CSS modules)
+const TITLE = { fontSize: 56, lineHeight: 1.1, mb: 2 };
+const DESCRIPTION = {
+  fontSize: 18,
+  lineHeight: 1.6,
+  maxWidth: 760,
+  color: "#444",
+};
 
 type PageIntroProps = {
   title: string;
   description: string;
-  imageUrl: string; // a photo that is missing takes no space
+  photos: PagePhoto[];
 };
 
-export function PageIntro(props: PageIntroProps) {
-  const { title, description, imageUrl } = props;
-
+export function PageIntro({ title, description, photos }: PageIntroProps) {
   return (
     <section className={styles.intro}>
-      <Typography level="h3" className={styles.title}>
+      <Typography level="h3" sx={TITLE}>
         {title}
       </Typography>
-      <Typography
-        level="body-md"
-        className={styles.description}
-        sx={{ fontSize: 15 }}
-      >
+      <Typography level="body-md" sx={DESCRIPTION}>
         {description}
       </Typography>
-      <OptionalPhoto src={imageUrl} className={styles.image} />
+      <IntroPhotos photos={photos} />
     </section>
   );
 }
