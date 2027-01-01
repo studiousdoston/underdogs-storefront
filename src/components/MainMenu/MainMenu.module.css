@@ -20,7 +20,7 @@
 }
 
 .word {
-  position: relative; /* for the line and the arrow */
+  position: relative; /* for the arrow */
   padding: 4px 0;
   border: none;
   background: none;
@@ -31,32 +31,6 @@
   line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
-}
-
-.word::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 1px;
-  background-color: orange;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.25s ease;
-}
-
-.open .word::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Not after a tap: the line would stay */
-@media (hover: hover) {
-  .word:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
 }
 
 /* The arrows stand in the space between the words, so no word moves */
@@ -94,7 +68,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .word::after,
   .arrow {
     transition: none;
   }

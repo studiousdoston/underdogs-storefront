@@ -2,11 +2,33 @@
   margin-bottom: 48px;
 }
 
+/* Wraps only when the window is too narrow for both sides */
 .header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
+  column-gap: 24px;
   margin-bottom: 16px;
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 28px;
+}
+
+.side:last-child {
+  align-items: center;
+  column-gap: 16px;
+}
+
+.seeAll {
+  padding: 4px 0;
+  color: #1f1f1f;
+  font-size: 15px;
+  text-decoration: none;
 }
 
 .arrows {
@@ -29,4 +51,18 @@
 
 .row > * {
   flex: 0 0 calc((100% - 3 * 24px) / 4);
+}
+
+/* Both in the same place */
+.stack {
+  display: grid;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.hidden {
+  visibility: hidden;
 }

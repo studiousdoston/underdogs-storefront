@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
-
+import { useShopWords } from "@/features/menu/useShopWords";
+import "@/css/globals.css";
 import styles from "./BrandVideo.module.css";
-import "../../../css/globals.css";
 
 export function BrandVideo() {
+  const words = useShopWords();
+
   return (
-    <section className={`fullBleed ${styles.section}`}>
+    <section className={`fullBleed darkBottom ${styles.section}`}>
       <video
         className={styles.video}
         src="/entrance.mp4"
@@ -15,13 +17,16 @@ export function BrandVideo() {
         playsInline
       />
       <div className={styles.overlay}>
-        <span className={styles.heading}>Shop with us:</span>
-        <Link to="/clothes" className={styles.link}>
-          Clothes
-        </Link>
-        <Link to="/accessories" className={styles.link}>
-          Accessories
-        </Link>
+        <span>Shop with us:</span>
+        {words.map(({ word, page, isWaiting }) => (
+          <Link
+            key={word}
+            to={page.path}
+            className={`${styles.link} ${isWaiting ? styles.waiting : ""}`}
+          >
+            {page.name}
+          </Link>
+        ))}
       </div>
     </section>
   );

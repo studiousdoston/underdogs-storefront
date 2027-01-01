@@ -40,7 +40,8 @@ Backend is a separate API (not in this repo); auth is cookie-based (`withCredent
 - `components/NewsDot` – the label (or `icon`) of a button or link with the red dot; see "News". `components/AccountButton` – the person icon of the header ("My account"), opens the account menu.
 - `components/Pagination` – ‹ 1 … 4 5 6 … ›, real buttons with aria-labels; hidden with one page. Used by the product reviews (page in local state), `ProductListing`, My likes, My orders and My reviews (page in the URL). Helpers `getPageNumbers`, `parsePageParam`, `getLastPage`, `getPageItems` (a page of an already loaded list) in `lib/utils/pagination.ts`.
 - `components/ListArea` + `useListArea` – around one page of a list with page numbers: keeps its height while loading, a new page scrolls and moves the focus to it, "Try again" moves the focus. Used by `ProductListing`, My orders and the product reviews.
-- `components/FilterButtons` – one button per choice, the chosen one solid (My orders, Accessories).
+- `components/FilterButtons` – one button per choice, the chosen one solid (My orders, Accessories); `variant="words"`: quiet words, a line under the chosen one (Home). The choices All, Men, Women: `PERSON_OPTIONS` in `lib/utils/personOptions.ts`.
+- `components/ProductSection` – a title and one row of cards to scroll sideways (Home, "You may also like"), with `status` for skeletons, `LoadError` (`what` = the title in small letters) and the empty text, optional choices and "See all". The row never gets lower. `ProductCardSkeleton` and `CollabCardSkeleton` are as high as their cards; change both together.
 - `components/StoreHeader` – the one header of every page, always at the very top of it. `isSeeThrough` = its look over the photo of the home page (only `pages/Home/HomeBanner` uses it): no background, white while a menu is open.
 - `components/MainMenu` – the words Men, Women, Accessories and Collabs of the header with their menus; see "Header menu".
 - `components/OptionalPhoto` – a photo that is removed with its space if it can't be loaded (`PageIntro`, the header menus).
@@ -66,7 +67,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Services are instantiated at module level (`const productService = new ProductService()`); each method wraps the call in try/catch, `console.log("ERROR, <method>:", err)` and rethrows. Methods that send a password (`signup`, `login`, `changePassword`, `deleteAccount`) log only `getApiErrorMessage(err)`, because the axios error contains the sent data.
 - Thunks are mostly thin (`return await service.x()`); `orderSlice` and `addressSlice` thunks also show alerts and use `rejectWithValue`; `cart/checkout` rejects with the backend message.
 - Components check results with `.unwrap()` (AuthModal) or `thunk.fulfilled.match(result)` (CartDrawer, Checkout).
-- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm`, the size guide (`useSizeGuide`) and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) call services directly with local `useState`; `pages/Home` uses raw `fetch` against a hard-coded URL.
+- Not everything goes through Redux: `ProductListing`, `SearchModal` (300 ms debounce), `CollabDetail`, `ChangePasswordForm`, `DeleteAccountForm`, the size guide (`useSizeGuide`) and My likes (`useLikedProducts` → `LikeService.getLikedProducts`) and Home (`useLoadedLists`) call services directly with local `useState`.
 - Backend product data is denormalized per type (`clothName`/`accessoryName` …); use the getters in `lib/types/product.ts` instead of reading fields directly.
 - Photos, sizes and stock come only from the colors (`clothColors` / `accessoryColors`: `ColorEntry` in `lib/types/productColor.ts`), through `getProductColors`, `findProductColor` (unknown → first color), `getColorImages`, `getProductImage` (cards, search) and `getSizeStock`. Never use the backend's old `clothImages`, `clothVariants`, `accessoryImages`, `accessoryVariants`. A product without colors shows the placeholder photo and "Sold out".
 - Stars and number of reviews of a product come only from `getProductRating` / `getProductReviewCount` (missing fields = 0). They are not kept anywhere else: cards and the product page load again when they open, so they are new after writing, changing or deleting a review.
@@ -74,7 +75,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 ## Shop pages (`pages/Shop`: `/clothes`, `/men`, `/women`, `/accessories`)
 - One page and one `components/ProductListing` for all four. `SHOP_PAGES` in `lib/utils/shopPages.ts` is the only list of them (address, menu name, title, sentence, photo, `type` for the request, `person`, `menuParts`); routes, header and pages read it. `/clothes` is not in the header; other pages link to it.
 - `PageIntro` removes a photo that can't be loaded, with its space (`/women.webp` is added to `public/` by the owner).
-- Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows the three words as links without menus and no Collabs, the filters show everything. Women is in the header only with categories for women (unisex clothes count); its place stays free while loading.
+- Menu data: `menu` slice (`fetchMenu`, `GET /product/menu`), loaded once by `AppLayout`; only a failed load runs again ("Try again" of the list). `isAnswered` with `menu: null` = it failed: the header shows the three words as links without menus and no Collabs, the filters show everything. `useShopWords` (`features/menu`) is the only rule for Women: only with categories for women (unisex clothes count), its place stays free while loading (`isWaiting`). The header and Home use it.
 - Address: `/women?category=LEGGINGS&sort=popular&page=2`, also `sale=true` and `for=men|women` (Accessories). `useShopFilters` reads and writes it with `lib/utils/shopFilters.ts`; links to a shop page with filters come from `getShopUrl(page, filters)` there; newest first is not in the address, wrong values are ignored, a new filter drops the page and is a step for Back.
 - `FilterSidebar`: `FilterButtons` (Accessories), `FilterSection` "Sort by" and "Product type" (closed: "Product type: Leggings"; start closed up to 860px), "Only sale". `useFilterChoices` shows only what the menu data has for this page, plus a filter that is on. The menu data has one category list for all accessories, so with Men or Women a category can be empty.
 - `ListingHeader`: number of products and "Clear filters" (the sorting stays). An error shows `LoadError`.
@@ -88,6 +89,12 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
   - A click on Men, Women or Accessories opens the page, a tap opens the menu. Collabs is a button. The arrow buttons open and close with the keyboard and touch; a mouse click never closes.
 - The arrows are always visible (not without menu data) and stand in the 24px between the words, so the words keep their places.
 - `MenuPanel` is measured from the page, not from the header: don't give the header or `.layout` a position. `ShopMenu` = categories, "Featured", newest product; `CollabMenu` = names and the photo of the one pointed at. Their links are built in `lib/utils/shopMenu.ts`. "New" and "All men" are the same address, because newest first is the normal order.
+
+## Home page (`pages/Home`)
+- `HomeBanner`, `ShopPhotos` ("Shop men", "Shop women"; `/shop-men.webp` and `/shop-women.webp` are added to `public/` by the owner, a dark background without them), Best Sellers, `BrandVideo`, New Drops, `CollabRow` (gone without collabs).
+- Best Sellers and New Drops are one component, `ProductRow` (`title`, `load`, `sort`). Both mix clothes and accessories, but "See all" opens `/clothes`, `/men` or `/women`, because no page has both.
+- `useLoadedLists(firstChoice, load)`: one list per choice, loaded the first time it is chosen and kept until Home closes. Answers are saved under their own choice, so a late one never shows under another; a failed choice loads again when chosen again. The three rows load on their own.
+- `globals.css`: `lineUnder` / `lineShown` (the orange line under words of the header and the choices), `darkBottom` (dark layer behind white text on a photo or video).
 
 ## Product page (`pages/ProductDetail`, route `/product/:id?color=white`)
 - `index.tsx` loads the product; `ProductOverview` shows photos, color, size and `AddToCartButton` ("Choose a size" / "Add to cart" / "Sold out" when every size of the color is 0).
@@ -218,7 +225,7 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - All popups go through `src/lib/sweetAlert.ts`: `sweetErrorHandling(err)` (shows `err.response.data.message`, else `Messages.error1`), `sweetTopSmallSuccessAlert(msg)` (top-right toast), `sweetConfirmDialog(title, text)` (returns boolean; optional 3rd and 4th argument: the texts of the two buttons; used by `CheckoutSummary`, `useAddressActions`, `ProfilePhoto`, `ReviewPhotos`, `ReviewActions`, `confirmLeaving`), plus `sweetTopSuccessAlert` and `sweetFailureProvider`.
 - Used in: `pages/Auth` (validation with `Messages.error3`, welcome toasts), `AuthModal` (logout), `orderSlice` (pay/cancel), `addressSlice` (delete/default), `likeSlice` (failed like/unlike), `sessionGuard` (login ended by the backend), `DeleteAccountForm` (toast).
 - Loading/empty/error states are inline `Typography` text ("Loading...", "Your cart is empty.", red error text on Checkout/Orders) or `ProductCardSkeleton` from `components/Loader`.
-- Many fetch failures only `console.log`/`console.error` and show nothing to the user (SearchModal, Home, CollabDetail).
+- Many fetch failures only `console.log`/`console.error` and show nothing to the user (SearchModal, CollabDetail).
 
 ## Commands
 - `npm install`
@@ -229,7 +236,6 @@ Main pattern: component → `dispatch(thunk)` → service class method → `axio
 - Env (`.env`, git-ignored): `VITE_SERVER_API` – backend base URL. No test setup exists.
 
 ## Known issues, unfinished work, inconsistencies (as of 2027-01-01)
-- `pages/Home` hard-codes `http://localhost:3030/product` and uses `fetch` instead of `ProductService` / `VITE_SERVER_API`.
 - `lib/config.ts` exports `serverApi` from `VITE_API_URL`, which is not defined in `.env` and is unused; services each re-read `VITE_SERVER_API`.
 - `CartService.deleteOrder` (duplicate of `OrderService.deleteOrder`) and `CartService.cancelOrder` are unused; only `createOrderBulk` is used.
 - Two different `Product` types: card shape in `components/ProductCard` vs backend union in `lib/types/product.ts`.

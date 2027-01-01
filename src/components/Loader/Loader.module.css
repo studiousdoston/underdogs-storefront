@@ -3,8 +3,11 @@
   padding: 0;
 }
 
-.name {
-  margin-top: 8px;
-  text-align: center;
-  font-size: 14px;
+/* The empty rows of a ProductCard: the same heights as in its CSS */
+.colors {
+  height: 12px;
+}
+
+.rating {
+  height: 18px;
 }

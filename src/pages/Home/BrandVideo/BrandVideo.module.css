@@ -1,26 +1,3 @@
-.overlay {
-  position: absolute;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 24px;
-  z-index: 1;
-}
-
-.link {
-  color: black;
-  text-decoration: underline;
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.heading {
-  color: white;
-  font-size: 32px;
-  font-weight: 700;
-}
-
 .section {
   margin-bottom: 48px;
   overflow: hidden;
@@ -31,4 +8,33 @@
   height: 600px;
   object-fit: cover;
   display: block;
+}
+
+.overlay {
+  position: absolute;
+  bottom: 32px;
+  left: 24px;
+  right: 24px;
+  z-index: 1; /* over the dark layer */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  color: white;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.link:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* Keeps its place until we know if the store has something for women */
+.waiting {
+  visibility: hidden;
 }

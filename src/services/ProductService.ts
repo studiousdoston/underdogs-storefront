@@ -2,8 +2,10 @@ import axios from "axios";
 import type {
   CatalogParams,
   CatalogType,
+  Person,
   ProductPage,
 } from "@/lib/types/catalog";
+import type { Collab } from "@/lib/types/collab";
 import type { Menu } from "@/lib/types/menu";
 import type { Product } from "@/lib/types/product";
 import type { SizeGuide } from "@/lib/types/sizeGuide";
@@ -41,6 +43,46 @@ class ProductService {
       return result.data.data;
     } catch (err) {
       console.log("ERROR, getMenu:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getBestSellers -------
+  // Clothes and accessories; without a person for everyone
+  public async getBestSellers(person?: Person, limit = 8): Promise<Product[]> {
+    try {
+      const url = `${this.path}/product/best-sellers`;
+      const params = { for: person, limit };
+      const result = await axios.get(url, { params, withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getBestSellers:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getNewDrops -------
+  public async getNewDrops(person?: Person, limit = 8): Promise<Product[]> {
+    try {
+      const url = `${this.path}/product/new-drops`;
+      const params = { for: person, limit };
+      const result = await axios.get(url, { params, withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getNewDrops:", err);
+      throw err;
+    }
+  }
+
+  //! ------- getCollabs -------
+  public async getCollabs(limit = 8): Promise<Collab[]> {
+    try {
+      const url = `${this.path}/product/collections`;
+      const params = { limit };
+      const result = await axios.get(url, { params, withCredentials: true });
+      return result.data.data;
+    } catch (err) {
+      console.log("ERROR, getCollabs:", err);
       throw err;
     }
   }

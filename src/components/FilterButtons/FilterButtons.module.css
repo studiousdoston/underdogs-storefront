@@ -2,5 +2,30 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
+}
+
+.buttons {
   gap: 8px;
+}
+
+.words {
+  gap: 20px;
+}
+
+.word {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #666;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.word:hover,
+.chosen {
+  color: #1f1f1f;
+}
+
+.waiting {
+  visibility: hidden;
 }

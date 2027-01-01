@@ -1,7 +1,7 @@
 import Checkbox from "@mui/joy/Checkbox";
 import { FilterButtons } from "@/components/FilterButtons";
-import type { Person } from "@/lib/types/catalog";
 import { getCategoryName } from "@/lib/utils/category";
+import { PERSON_OPTIONS } from "@/lib/utils/personOptions";
 import {
   PRODUCT_SORTS,
   SORT_NAMES,
@@ -9,12 +9,6 @@ import {
 } from "@/lib/utils/shopFilters";
 import { FilterSection } from "./FilterSection";
 import styles from "./FilterSidebar.module.css";
-
-const PERSON_OPTIONS: { value: Person | "all"; name: string }[] = [
-  { value: "all", name: "All" },
-  { value: "men", name: "Men" },
-  { value: "women", name: "Women" },
-];
 
 const SORT_OPTIONS = PRODUCT_SORTS.map((value) => ({
   value,
