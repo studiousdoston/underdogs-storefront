@@ -1,3 +1,4 @@
+import type { ListPage } from "@/lib/useListPage";
 import type { Product } from "./product";
 
 // The product lists of the shop: GET /product/clothes and /product/accessories
@@ -16,8 +17,4 @@ export type CatalogParams = {
   limit: number;
 };
 
-// One page of a product list, and how many products there are on all pages
-export type ProductPage = {
-  data: Product[];
-  total: number;
-};
+export type ProductPage = ListPage<Product>;

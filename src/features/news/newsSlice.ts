@@ -22,7 +22,7 @@ type NewsState = {
 };
 
 const initialState: NewsState = {
-  news: { reviews: false, orders: false },
+  news: { reviews: false, orders: false, messages: false },
   checkNumber: 0,
   runningRequests: {},
   lastRequestAt: 0,
@@ -118,10 +118,11 @@ const newsSlice = createSlice({
 });
 
 //* SELECTORS
-// Without a page: is anything new
-export function selectHasNews(state: { news: NewsState }, page?: NewsPage) {
+// Is anything new on one of these pages; without them: on any page
+export function selectHasNews(state: { news: NewsState }, pages?: NewsPage[]) {
   const { news } = state.news;
-  return page ? news[page] : news.reviews || news.orders;
+  if (!pages) return Object.values(news).some(Boolean);
+  return pages.some((page) => news[page]);
 }
 
 export default newsSlice.reducer;

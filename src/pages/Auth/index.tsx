@@ -4,6 +4,7 @@ import Typography from "@mui/joy/Typography";
 import Input from "@mui/joy/Input";
 import Button from "@mui/joy/Button";
 import styles from "./Auth.module.css";
+import { LoginHelp } from "@/components/LoginHelp";
 import { PasswordInput } from "@/components/PasswordInput";
 import { useAppDispatch } from "@/hooks";
 import { login, signup } from "../../features/auth/memberSlice";
@@ -173,6 +174,7 @@ export default function Auth() {
             </>
           )}
         </Typography>
+        <LoginHelp />
       </div>
     </div>
   );

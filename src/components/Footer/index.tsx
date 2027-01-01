@@ -1,6 +1,7 @@
 import Typography from "@mui/joy/Typography";
 import styles from "./Footer.module.css";
 import { Link } from "react-router-dom";
+import { CONTACT_URL } from "@/lib/utils/contactUrl";
 
 export function Footer() {
   return (
@@ -10,7 +11,9 @@ export function Footer() {
           <Typography level="title-sm" className={styles.heading}>
             Help
           </Typography>
-          <span className={styles.link}>Contact Us</span>
+          <Link to={CONTACT_URL} className={styles.link}>
+            Contact Us
+          </Link>
           <span className={styles.link}>FAQs</span>
           <span className={styles.link}>Shipping & Returns</span>
         </div>

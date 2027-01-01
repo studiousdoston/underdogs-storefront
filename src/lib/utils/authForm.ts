@@ -1,6 +1,8 @@
 import { Messages } from "@/lib/config";
 import { validateNewPassword, validateNick } from "@/lib/utils/memberRules";
 
+export const AUTH_URL = "/auth";
+
 export type AuthMode = "login" | "signup";
 
 // Router state for /auth, set by the account drawer (AuthModal)

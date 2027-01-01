@@ -7,5 +7,5 @@ type MenuEntryNameProps = {
 };
 
 export function MenuEntryName({ name, news }: MenuEntryNameProps) {
-  return news ? <NewsDot label={name} page={news} /> : name;
+  return news ? <NewsDot label={name} pages={[news]} /> : name;
 }

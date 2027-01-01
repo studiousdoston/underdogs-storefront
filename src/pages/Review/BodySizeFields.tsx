@@ -1,6 +1,6 @@
 import Typography from "@mui/joy/Typography";
 import { FormField } from "@/components/FormField";
-import styles from "./BodySizeFields.module.css";
+import styles from "@/css/fieldPair.module.css";
 
 type BodySizeFieldsProps = {
   height: string;

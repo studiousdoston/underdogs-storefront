@@ -1,5 +1,6 @@
 import type { ItemSize } from "@/lib/enums/order.enum";
 import type { ProductColor } from "@/lib/enums/product.enum";
+import type { Reply } from "@/lib/types/reply";
 
 export type ReviewedProduct = {
   _id: string;
@@ -7,8 +8,6 @@ export type ReviewedProduct = {
   name: string;
   image: string | null; // photo of the bought color, else of the first color
 };
-
-export type ReviewReply = { text: string; repliedAt: string };
 
 export type OwnReview = {
   _id: string;
@@ -21,7 +20,7 @@ export type OwnReview = {
   reviewColor?: ProductColor; // missing if the order is from before the colors
   reviewSize: ItemSize;
   isHidden: boolean; // hidden by the store
-  reviewReply?: ReviewReply;
+  reviewReply?: Reply;
   createdAt: string;
 };
 

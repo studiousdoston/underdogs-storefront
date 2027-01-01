@@ -1,10 +1,11 @@
 import Typography from "@mui/joy/Typography";
-import type { ReviewReply } from "@/lib/types/review";
+import { WrittenText } from "@/components/WrittenText";
+import type { Reply } from "@/lib/types/reply";
 import { formatDate } from "@/lib/utils/date";
 import styles from "./StoreReply.module.css";
 
 type StoreReplyProps = {
-  reply: ReviewReply;
+  reply: Reply;
 };
 
 export function StoreReply({ reply }: StoreReplyProps) {
@@ -13,9 +14,7 @@ export function StoreReply({ reply }: StoreReplyProps) {
       <Typography level="title-sm">
         Reply from the store · {formatDate(reply.repliedAt)}
       </Typography>
-      <Typography level="body-sm" className={styles.text}>
-        {reply.text}
-      </Typography>
+      <WrittenText text={reply.text} level="body-sm" />
     </div>
   );
 }

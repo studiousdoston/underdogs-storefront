@@ -12,11 +12,13 @@ import Orders from "./pages/Orders";
 import OrderDetail from "./pages/OrderDetail";
 import Auth from "./pages/Auth";
 import CollabDetail from "./pages/CollabDetail";
+import Contact from "./pages/Contact";
 import Checkout from "./pages/Checkout";
 import Likes from "./pages/Likes";
 import Review from "./pages/Review";
 import MyPage from "./pages/MyPage";
 import { Addresses } from "./pages/MyPage/Addresses";
+import { Messages } from "./pages/MyPage/Messages";
 import { Profile } from "./pages/MyPage/Profile";
 import { Reviews } from "./pages/MyPage/Reviews";
 import { Security } from "./pages/MyPage/Security";
@@ -26,7 +28,8 @@ import { SearchModalProvider } from "./context/SearchModalContext";
 import { CartModalProvider } from "./context/CartModalContext";
 import { fetchMe } from "./features/auth/memberSlice";
 import { fetchLikedIds } from "./features/like/likeSlice";
-import { dropOtherReviewDrafts } from "./features/review/reviewDraft";
+import { contactDraft } from "./features/contact/contactDraft";
+import { reviewDraft } from "./features/review/reviewDraft";
 import { useAppDispatch, useAppSelector } from "./hooks";
 import { SHOP_PAGES } from "./lib/utils/shopPages";
 
@@ -54,12 +57,14 @@ const router = createBrowserRouter(
       <Route path="/reviews/:id/edit" element={<Review />} />
       <Route path="/collabs/:collabSlug" element={<CollabDetail />} />
       <Route path="/checkout" element={<Checkout />} />
+      <Route path="/contact" element={<Contact />} />
       <Route path="/likes" element={<Likes />} />
       {/* Each My Page section is a child route */}
       <Route path="/my-page" element={<MyPage />}>
         <Route index element={<Profile />} />
         <Route path="addresses" element={<Addresses />} />
         <Route path="reviews" element={<Reviews />} />
+        <Route path="messages" element={<Messages />} />
         <Route path="security" element={<Security />} />
       </Route>
       {/* Unknown addresses stay empty; without this the router shows its own page */}
@@ -81,7 +86,8 @@ function App() {
   useEffect(() => {
     if (!memberId) return;
     dispatch(fetchLikedIds());
-    dropOtherReviewDrafts(memberId);
+    reviewDraft.dropOfOthers(memberId);
+    contactDraft.dropOfOthers(memberId);
   }, [dispatch, memberId]);
 
   return (

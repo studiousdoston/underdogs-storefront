@@ -7,13 +7,15 @@ import {
 } from "@/lib/utils/orderTotals";
 import { getTotalToPay } from "@/lib/utils/price";
 import { formatShippingFee } from "@/lib/utils/shipping";
+import { OrderHelpLink } from "./OrderHelpLink";
 import styles from "./OrderSummaryBox.module.css";
 
 type OrderSummaryBoxProps = {
   order: OrderDto;
 };
 
-// Saved backend totals, so it shows what the customer paid; no actions
+// Saved backend totals, so it shows what the customer paid; no actions except
+// the link to the contact form
 export function OrderSummaryBox({ order }: OrderSummaryBoxProps) {
   // Cancelled before it was paid: products only, no "Free" shipping
   const shipping = isShippingUndecided(order)
@@ -31,6 +33,7 @@ export function OrderSummaryBox({ order }: OrderSummaryBoxProps) {
         shipping={shipping}
         total={getTotalToPay(order.orderTotal, order.orderDelivery)}
       />
+      <OrderHelpLink order={order} />
     </aside>
   );
 }

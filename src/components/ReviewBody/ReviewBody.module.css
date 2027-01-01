@@ -1,9 +1,3 @@
-/* Keeps the customer's line breaks */
-.text {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
 .photos {
   display: flex;
   flex-wrap: wrap;

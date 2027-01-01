@@ -3,7 +3,7 @@ import type { ProductToReview } from "@/lib/types/review";
 import { getNewReviewUrl } from "@/lib/utils/reviewUrl";
 import { BoughtOn } from "./BoughtOn";
 import { ReviewedProductInfo } from "./ReviewedProductInfo";
-import styles from "./Reviews.module.css";
+import styles from "../MyPageList.module.css";
 
 type ToReviewRowProps = {
   item: ProductToReview;

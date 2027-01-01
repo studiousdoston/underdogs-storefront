@@ -1,0 +1,20 @@
+/* As high as the longest text: one line, two on phones */
+.note {
+  min-height: 1.5em;
+}
+
+.login {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .note {
+    min-height: 3em;
+  }
+}

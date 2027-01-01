@@ -4,7 +4,7 @@ import Button from "@mui/joy/Button";
 import type { ProductToReview } from "@/lib/types/review";
 import { MyPageSection } from "../MyPageSection";
 import { ToReviewRow } from "./ToReviewRow";
-import styles from "./Reviews.module.css";
+import styles from "../MyPageList.module.css";
 
 const SHOWN_FIRST = 3;
 

@@ -1,7 +1,4 @@
-import FormControl from "@mui/joy/FormControl";
-import FormLabel from "@mui/joy/FormLabel";
-import Option from "@mui/joy/Option";
-import Select from "@mui/joy/Select";
+import { SelectField, type SelectOption } from "@/components/SelectField";
 import { getCountryName } from "@/lib/utils/country";
 import { CountriesError } from "./CountriesError";
 import { useCountries } from "./useCountries";
@@ -12,9 +9,14 @@ type CountrySelectProps = {
 };
 
 // The current country is always an option, also while the list isn't loaded
-function getOptions(countries: string[] | null, current: string): string[] {
-  if (!countries) return [current];
-  return countries.includes(current) ? countries : [current, ...countries];
+function getOptions(countries: string[] | null, current: string): SelectOption[] {
+  const all = countries?.includes(current)
+    ? countries
+    : [current, ...(countries ?? [])];
+  return all.map((country) => ({
+    value: country,
+    name: getCountryName(country),
+  }));
 }
 
 export function CountrySelect({ value, onChange }: CountrySelectProps) {
@@ -22,20 +24,13 @@ export function CountrySelect({ value, onChange }: CountrySelectProps) {
 
   return (
     <>
-      <FormControl required>
-        <FormLabel>Country</FormLabel>
-        <Select
-          size="lg"
-          value={value}
-          onChange={(_, country) => country && onChange(country)}
-        >
-          {getOptions(countries, value).map((country) => (
-            <Option key={country} value={country}>
-              {getCountryName(country)}
-            </Option>
-          ))}
-        </Select>
-      </FormControl>
+      <SelectField
+        label="Country"
+        required
+        value={value}
+        options={getOptions(countries, value)}
+        onChange={onChange}
+      />
       {failed && <CountriesError retrying={loading} onRetry={retry} />}
     </>
   );

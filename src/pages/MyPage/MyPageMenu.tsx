@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import type { NewsPage } from "@/lib/types/news";
+import { MY_MESSAGES_URL } from "@/lib/utils/contactUrl";
 import { MenuEntryName } from "./MenuEntryName";
 import styles from "./MyPageMenu.module.css";
 
@@ -14,6 +15,7 @@ const SECTIONS: MenuEntry[] = [
   { to: "/my-page", name: "Profile" },
   { to: "/my-page/addresses", name: "Addresses" },
   { to: "/my-page/reviews", name: "My reviews", news: "reviews" },
+  { to: MY_MESSAGES_URL, name: "My messages", news: "messages" },
   { to: "/my-page/security", name: "Security" },
 ];
 

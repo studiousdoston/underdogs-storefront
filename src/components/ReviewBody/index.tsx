@@ -1,4 +1,4 @@
-import Typography from "@mui/joy/Typography";
+import { WrittenText } from "@/components/WrittenText";
 import { resolveImageUrl } from "@/lib/types/product";
 import styles from "./ReviewBody.module.css";
 
@@ -27,11 +27,7 @@ export function ReviewBody({
 
   return (
     <>
-      {text && (
-        <Typography level="body-md" className={styles.text}>
-          {text}
-        </Typography>
-      )}
+      {text && <WrittenText text={text} />}
       {photos.length > 0 && (
         <div className={styles.photos}>
           {onOpenPhoto

@@ -40,3 +40,20 @@ export function formatItemCount(count: number, prefix = ""): string {
 export function getOrderItemCount(items: OrderItemDto[]): number {
   return items.reduce((sum, i) => sum + i.itemQuantity, 0);
 }
+
+// In My orders, and the store takes messages about it: paid once. Same rule as
+// the backend's visibleOrders.ts
+export function isInOrderHistory(order: OrderDto): boolean {
+  if (order.orderStatus === OrderStatus.IN_CART) return false;
+  return (
+    order.orderStatus !== OrderStatus.CANCELLED || Boolean(order.orderPaidAt)
+  );
+}
+
+// "#A1B2C3 · 30 December 2026 · Chaos Tees and 2 more items"
+export function formatOrderChoice(order: OrderDto): string {
+  const [first, ...rest] = order.items;
+  const parts = [`#${getOrderNumber(order)}`, formatOrderDate(order)];
+  if (first) parts.push(`${first.itemName}${formatMoreItems(rest.length)}`);
+  return parts.join(" · ");
+}

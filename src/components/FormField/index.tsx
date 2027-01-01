@@ -1,8 +1,8 @@
 import type { InputHTMLAttributes, Ref } from "react";
 import FormControl from "@mui/joy/FormControl";
-import FormHelperText from "@mui/joy/FormHelperText";
 import FormLabel from "@mui/joy/FormLabel";
 import Input from "@mui/joy/Input";
+import { FieldNote } from "@/components/FieldNote";
 
 type FormFieldProps = {
   label: string;
@@ -13,6 +13,7 @@ type FormFieldProps = {
   disabled?: boolean;
   placeholder?: string;
   helperText?: string; // small text under the input
+  error?: string | null; // red, in place of helperText
   inputProps?: Pick<
     InputHTMLAttributes<HTMLInputElement>,
     "inputMode" | "autoComplete" | "maxLength"
@@ -30,11 +31,14 @@ export function FormField({
   disabled = false,
   placeholder,
   helperText,
+  error,
   inputProps,
   inputRef,
 }: FormFieldProps) {
+  const isInvalid = Boolean(error);
+
   return (
-    <FormControl required={required} disabled={disabled}>
+    <FormControl required={required} disabled={disabled} error={isInvalid}>
       <FormLabel>{label}</FormLabel>
       <Input
         size="lg"
@@ -42,13 +46,15 @@ export function FormField({
         placeholder={placeholder}
         onChange={(e) => onChange?.(e.target.value)}
         onBlur={onBlur}
-        slotProps={{ input: { ...inputProps, ref: inputRef } }}
+        slotProps={{
+          input: {
+            ...inputProps,
+            ref: inputRef,
+            "aria-invalid": isInvalid || undefined,
+          },
+        }}
       />
-      {helperText && (
-        <FormHelperText>
-          {helperText}
-        </FormHelperText>
-      )}
+      <FieldNote error={error} text={helperText} />
     </FormControl>
   );
 }

@@ -6,18 +6,27 @@ import Button from "@mui/joy/Button";
 import IconButton from "@mui/joy/IconButton";
 import { useAuthModal } from "../../../context/AuthModalContext";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { LoginHelp } from "@/components/LoginHelp";
 import { NewsDot } from "@/components/NewsDot";
 import styles from "./AuthModal.module.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "@/hooks";
-import { clearReviewDraft } from "@/features/review/reviewDraft";
+import { reviewDraft } from "@/features/review/reviewDraft";
 import { confirmLeaving, hasUnsavedChanges } from "@/lib/unsavedChanges";
 import { logout } from "@/features/auth/memberSlice";
-import type { AuthMode, AuthRouteState } from "@/lib/utils/authForm";
+import type { NewsPage } from "@/lib/types/news";
+import {
+  AUTH_URL,
+  type AuthMode,
+  type AuthRouteState,
+} from "@/lib/utils/authForm";
 import {
   sweetErrorHandling,
   sweetTopSmallSuccessAlert,
 } from "@/lib/sweetAlert";
+
+// The news that are found on My Page
+const MY_PAGE_NEWS: NewsPage[] = ["reviews", "messages"];
 
 export function AuthModal() {
   const { isOpen, close, likeProductId } = useAuthModal();
@@ -35,7 +44,7 @@ export function AuthModal() {
       likeProductId: likeProductId ?? undefined,
     };
     close();
-    navigate("/auth", { state });
+    navigate(AUTH_URL, { state });
   }
 
   // Account pages: close the menu, then open the page
@@ -56,7 +65,7 @@ export function AuthModal() {
     if (!(await mayLogOut())) return;
     try {
       await dispatch(logout()).unwrap();
-      clearReviewDraft();
+      reviewDraft.clear();
       sweetTopSmallSuccessAlert("Logged out");
       close();
     } catch (err) {
@@ -110,14 +119,14 @@ export function AuthModal() {
                 variant="outlined"
                 onClick={() => goToPage("/my-page")}
               >
-                <NewsDot label="My Page" page="reviews" />
+                <NewsDot label="My Page" pages={MY_PAGE_NEWS} />
               </Button>
               <Button
                 size="lg"
                 variant="outlined"
                 onClick={() => goToPage("/orders")}
               >
-                <NewsDot label="My orders" page="orders" />
+                <NewsDot label="My orders" pages={["orders"]} />
               </Button>
               <Button
                 size="lg"
@@ -162,6 +171,7 @@ export function AuthModal() {
                 <span>Already have an account?</span> Log In
               </Button>
             </div>
+            <LoginHelp />
           </>
         )}
 

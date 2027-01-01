@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  clearReviewDraft,
-  findReviewDraft,
-  saveReviewDraft,
-} from "@/features/review/reviewDraft";
+import { useEffect, useState } from "react";
+import { reviewDraft } from "@/features/review/reviewDraft";
 import { useAppSelector } from "@/hooks";
+import { useFormSending } from "@/lib/useFormSending";
 import { useUnsavedChanges } from "@/lib/unsavedChanges";
 import type {
   ReviewFormValues,
   ReviewInput,
   ReviewSubject,
 } from "@/lib/types/review";
-import { getApiErrorMessage } from "@/lib/utils/apiError";
 import {
   hasReviewChanges,
   toReviewFormValues,
@@ -36,19 +32,17 @@ export function useReviewForm(subject: ReviewSubject, onSaved: () => void) {
 
   const [initial] = useState(() => toReviewFormValues(subject.review));
   const [values, setValues] = useState(
-    () => findReviewDraft(memberId, formKey) ?? initial,
+    () => reviewDraft.find(memberId, formKey) ?? initial,
   );
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const isSending = useRef(false); // true at once, before saving renders
+  const { error, setError, sending, send } = useFormSending();
 
   const hasChanges = hasReviewChanges(initial, values);
-  useUnsavedChanges(hasChanges, clearReviewDraft);
+  useUnsavedChanges(hasChanges, reviewDraft.clear);
 
   // If the login ends, this form disappears; the draft brings the values back
   useEffect(() => {
-    if (hasChanges) saveReviewDraft({ memberId, formKey, values });
-    else clearReviewDraft();
+    if (hasChanges) reviewDraft.save({ memberId, formKey, values });
+    else reviewDraft.clear();
   }, [memberId, formKey, values, hasChanges]);
 
   function setField<K extends keyof ReviewFormValues>(
@@ -59,27 +53,18 @@ export function useReviewForm(subject: ReviewSubject, onSaved: () => void) {
     setError(null); // it was about the old values
   }
 
-  async function send(rating: number) {
-    isSending.current = true;
-    setSaving(true);
-    try {
-      await sendReview(subject, toReviewInput(rating, values));
-      clearReviewDraft();
-      onSaved();
-    } catch (err) {
-      setError(getApiErrorMessage(err));
-      setSaving(false);
-    } finally {
-      isSending.current = false;
-    }
+  async function save(rating: number) {
+    await sendReview(subject, toReviewInput(rating, values));
+    reviewDraft.clear();
+    onSaved();
   }
 
   async function submit() {
-    if (isSending.current) return;
     const invalid = validateReviewForm(values);
     setError(invalid);
-    if (!invalid && values.rating !== null) await send(values.rating);
+    const { rating } = values;
+    if (!invalid && rating !== null) await send(() => save(rating));
   }
 
-  return { values, setField, hasChanges, error, saving, submit };
+  return { values, setField, hasChanges, error, saving: sending, submit };
 }

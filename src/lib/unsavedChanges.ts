@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent } from "react";
-import { useBlocker } from "react-router-dom";
+import { useBlocker, useLocation } from "react-router-dom";
 import { sweetConfirmDialog } from "@/lib/sweetAlert";
+import { AUTH_URL } from "@/lib/utils/authForm";
 
-// True while the open form has changes that are not saved
+// True while the open form has changes that logging out would lose
 let isUnsaved = false;
 
 export function hasUnsavedChanges(): boolean {
@@ -19,11 +20,23 @@ export function confirmLeaving(): Promise<boolean> {
 }
 
 // Asks before another page opens (links and Back); the browser asks itself
-// before the tab is closed or reloaded. Logging out asks in AuthModal
-export function useUnsavedChanges(hasChanges: boolean, onLeave: () => void) {
+// before the tab is closed or reloaded. Logging out asks in AuthModal.
+// staysAtLogin: for a form that guests can use too and that has a draft; its
+// changes stay when somebody logs in or out, so then nobody is asked
+export function useUnsavedChanges(
+  hasChanges: boolean,
+  onLeave: () => void,
+  { staysAtLogin = false } = {},
+) {
+  const { pathname } = useLocation();
+  // Only on the form's own page: right after leaving it, this still runs for a
+  // moment, and a quick Back must not be stopped
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      hasChanges && currentLocation.pathname !== nextLocation.pathname,
+      hasChanges &&
+      currentLocation.pathname === pathname &&
+      nextLocation.pathname !== pathname &&
+      !(staysAtLogin && nextLocation.pathname === AUTH_URL),
   );
 
   const askToLeave = useEffectEvent(async () => {
@@ -40,11 +53,11 @@ export function useUnsavedChanges(hasChanges: boolean, onLeave: () => void) {
   useEffect(() => {
     if (!hasChanges) return;
     const askBrowser = (e: BeforeUnloadEvent) => e.preventDefault();
-    isUnsaved = true;
+    isUnsaved = !staysAtLogin;
     window.addEventListener("beforeunload", askBrowser);
     return () => {
       isUnsaved = false;
       window.removeEventListener("beforeunload", askBrowser);
     };
-  }, [hasChanges]);
+  }, [hasChanges, staysAtLogin]);
 }

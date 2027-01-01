@@ -10,7 +10,7 @@ import { markNewsSeen, selectHasNews } from "./newsSlice";
 // after news or if the last quiet load failed (isOutdated)
 export function useNewsPage(page: NewsPage, isOutdated: boolean): number {
   const dispatch = useAppDispatch();
-  const hasNews = useAppSelector((state) => selectHasNews(state, page));
+  const hasNews = useAppSelector((state) => selectHasNews(state, [page]));
   const checkNumber = useAppSelector((state) => state.news.checkNumber);
   const handledCheck = useRef<number | null>(null); // null: just opened
   const [loadNumber, setLoadNumber] = useState(0);

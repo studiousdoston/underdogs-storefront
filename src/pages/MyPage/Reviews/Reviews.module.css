@@ -4,36 +4,3 @@
   flex-direction: column;
   gap: 24px;
 }
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.row {
-  padding: 20px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.row:first-child {
-  padding-top: 0;
-}
-
-.row:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.pagedList {
-  scroll-margin-top: 16px;
-}
-
-/* It only gets the focus from a page number */
-.pagedList:focus {
-  outline: none;
-}
-
-.orderLink {
-  color: inherit;
-}

@@ -1,8 +1,13 @@
-.saved {
+.done {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 20px;
+}
+
+/* A long email address wraps */
+.message {
+  overflow-wrap: anywhere;
 }
 
 /* Focused by the page, not by the customer */

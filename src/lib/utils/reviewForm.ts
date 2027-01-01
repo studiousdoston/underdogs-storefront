@@ -5,6 +5,7 @@ import type {
   ReviewPhoto,
 } from "@/lib/types/review";
 import { REVIEW_PHOTO, validatePhoto } from "@/lib/utils/photoFile";
+import { getTextLength } from "@/lib/utils/textLength";
 
 // Same limits, order and messages as the backend's reviewInput.ts
 export const MAX_REVIEW_PHOTOS = 3;
@@ -43,11 +44,6 @@ export function hasReviewChanges(
 }
 
 //* CHECKS
-// As the backend counts: without spaces at the start and the end
-export function getReviewTextLength(text: string): number {
-  return text.trim().length;
-}
-
 function validateNumber(value: string, rule: typeof HEIGHT): string | null {
   const text = value.trim();
   if (!text) return null;
@@ -62,7 +58,7 @@ function validateNumber(value: string, rule: typeof HEIGHT): string | null {
 // The message to show, or null when the review can be sent
 export function validateReviewForm(values: ReviewFormValues): string | null {
   if (values.rating === null) return "Please choose 1 to 5 stars.";
-  if (getReviewTextLength(values.text) > MAX_REVIEW_TEXT) {
+  if (getTextLength(values.text) > MAX_REVIEW_TEXT) {
     return `The review can be at most ${MAX_REVIEW_TEXT} characters.`;
   }
   return (

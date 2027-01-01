@@ -7,7 +7,7 @@ import type { MyReview } from "@/lib/types/review";
 import { formatDate } from "@/lib/utils/date";
 import { ReviewActions } from "./ReviewActions";
 import { ReviewedProductInfo } from "./ReviewedProductInfo";
-import listStyles from "./Reviews.module.css";
+import listStyles from "../MyPageList.module.css";
 import styles from "./ReviewRow.module.css";
 
 type ReviewRowProps = {
@@ -17,7 +17,7 @@ type ReviewRowProps = {
 // One review as the customer wrote it, the store's reply and the buttons
 export function ReviewRow({ review }: ReviewRowProps) {
   return (
-    <li className={`${listStyles.row} ${styles.review}`}>
+    <li className={`${listStyles.row} ${listStyles.stacked}`}>
       <ReviewedProductInfo
         product={review.product}
         color={review.reviewColor}

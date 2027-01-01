@@ -5,7 +5,7 @@ import { useLastPageLimit, usePageParam } from "@/lib/usePageParam";
 import { getLastPage, getPageItems } from "@/lib/utils/pagination";
 import { scrollToAndFocus } from "@/lib/utils/scrollToAndFocus";
 import { ReviewRow } from "./ReviewRow";
-import styles from "./Reviews.module.css";
+import styles from "../MyPageList.module.css";
 
 const REVIEWS_PER_PAGE = 10;
 
